@@ -2004,6 +2004,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 .lg-actions{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px;}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lg-m.me,:root:not([data-theme="light"]) .lg-result{background:#25235a;color:#e0e3ff;}:root:not([data-theme="light"]) .lg-result.up,:root:not([data-theme="light"]) .lg-cut{background:#3a2616;color:#ffc89a;}}
 :root[data-theme="dark"] .lg-m.me,:root[data-theme="dark"] .lg-result{background:#25235a;color:#e0e3ff;}:root[data-theme="dark"] .lg-result.up,:root[data-theme="dark"] .lg-cut{background:#3a2616;color:#ffc89a;}
+.pw-save{font-style:normal;font-size:11px;font-weight:800;color:#C2410C;background:#FFF7ED;border-radius:6px;padding:1px 6px;margin-left:4px;} /* v2.121.2 */
 </style>
 </head>
 <body>
@@ -3524,7 +3525,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='b0010c9ccd'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='9bd539a84c'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -6113,7 +6114,7 @@ function legalUrl(name){const base=(typeof lhIsStaging==='function'&&lhIsStaging
 // ── 無料／プレミアム（v2.103.0） ──
 // プレミアムは Apple のアプリ内課金（アプリ版・Mac作業）で入れる。それまでは全員が無料版
 var LH_DEV_KEY='lh_dev',LH_QUOTA_KEY='lh_quota';
-var LH_PRICE={month:'1,200円',year:'9,800円',yearPerMonth:'約817円'};
+var LH_PRICE={month:'980円',year:'9,800円',yearPerMonth:'約817円',yearSave:'2か月分おトク'}; // v2.121.2: 月額980円・年額9,800円（月額の10か月分）
 var LH_FREE_LIMITS={chat:10,photo:2,recipe:1,feedback:3};
 var LH_FEATURE_NAMES={chat:'AIチャット',think:'💭じっくり考えるモード',photo:'食事写真の分析',recipe:'食材からメニュー',feedback:'タスクのふり返り',plan:'AIの週間トレーニングメニュー',goal:'目標のAI判定',progress:'進捗のAI評価',recovery:'筋肉の回復のAI判定',shopping:'買い物リスト（AI）',fridgephoto:'写真で冷蔵庫に登録',album:'食事の写真アルバム',suggest:'AIからの提案',report:'週のAIレポート',brief:'今日のひとこと',mission:'今日のミッション',advice:'健康アドバイス'};
 // 自分で押して使う機能だけ、回数切れで案内画面を出す（ひとことなど自動のものは出さない）
@@ -6186,10 +6187,10 @@ function lhShowPaywall(opt){
     </details>
     ${pro&&native?`<div class="pw-trial">プレミアムを利用中です</div>
     <button class="aic-ok pw-manage" type="button">サブスクリプションを管理</button>`:`<div class="pw-plans" role="radiogroup" aria-label="プランを選ぶ">
-      <button type="button" class="pw-plan on" data-plan="month" role="radio" aria-checked="true"><span>月額プラン（1か月ごとに自動更新）</span><b>${esc(pm)} / 月</b></button>
-      <button type="button" class="pw-plan" data-plan="year" role="radio" aria-checked="false"><span>年額プラン（1年ごとに自動更新）</span><b>${esc(py)} / 年</b>${LH_PRICE.yearPerMonth&&!prices.year?`<small>1か月あたり${LH_PRICE.yearPerMonth}</small>`:''}</button>
+      <button type="button" class="pw-plan on" data-plan="year" role="radio" aria-checked="true"><span>年額プラン（1年ごとに自動更新）${LH_PRICE.yearSave?` <i class="pw-save">${esc(LH_PRICE.yearSave)}</i>`:''}</span><b>${esc(py)} / 年</b>${LH_PRICE.yearPerMonth&&!prices.year?`<small>1か月あたり${LH_PRICE.yearPerMonth}</small>`:''}</button>
+      <button type="button" class="pw-plan" data-plan="month" role="radio" aria-checked="false"><span>月額プラン（1か月ごとに自動更新）</span><b>${esc(pm)} / 月</b></button>
     </div>
-    <div class="pw-trial-note">はじめての方は最初の1か月無料。その後 <span class="pw-billed">${esc(pm)} / 月</span> で自動更新</div>
+    <div class="pw-trial-note">はじめての方は最初の1か月無料。その後 <span class="pw-billed">${esc(py)} / 年</span> で自動更新</div>
     <button class="aic-ok pw-buy" type="button" ${native?'':'disabled'}>${native?'無料で試してから購読する':'iPhoneアプリ版で近日開始'}</button>
     ${native?'<button class="aic-no pw-restore" type="button">購入を復元</button>':''}`}
     <button class="aic-no pw-close" type="button">閉じる</button>
@@ -6198,7 +6199,7 @@ function lhShowPaywall(opt){
   const close=()=>ov.remove();
   ov.querySelector('.pw-close').onclick=close;
   ov.addEventListener('click',e=>{if(e.target===ov)close();});
-  let plan='month';
+  let plan='year'; // v2.121.2: 年額を最初から選ぶ
   ov.querySelectorAll('.pw-plan').forEach(b=>b.onclick=()=>{
     plan=b.dataset.plan;
     ov.querySelectorAll('.pw-plan').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on?'true':'false');});
