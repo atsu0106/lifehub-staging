@@ -2005,6 +2005,42 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lg-m.me,:root:not([data-theme="light"]) .lg-result{background:#25235a;color:#e0e3ff;}:root:not([data-theme="light"]) .lg-result.up,:root:not([data-theme="light"]) .lg-cut{background:#3a2616;color:#ffc89a;}}
 :root[data-theme="dark"] .lg-m.me,:root[data-theme="dark"] .lg-result{background:#25235a;color:#e0e3ff;}:root[data-theme="dark"] .lg-result.up,:root[data-theme="dark"] .lg-cut{background:#3a2616;color:#ffc89a;}
 .pw-save{font-style:normal;font-size:11px;font-weight:800;color:#C2410C;background:#FFF7ED;border-radius:6px;padding:1px 6px;margin-left:4px;} /* v2.121.2 */
+/* ── お試し中のカード・ふり返り・課金画面の流れ（v2.122.0） ── */
+.trial-card{border:1.5px solid #4F46E5;background:linear-gradient(160deg,#EEF2FF,var(--surface) 60%);padding:14px 14px 12px;}
+.tr-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;}
+.tr-badge{font-size:10.5px;font-weight:800;letter-spacing:.04em;color:#fff;background:#4F46E5;border-radius:6px;padding:2px 7px;align-self:center;}
+.tr-head b{font-size:17px;}
+.tr-head small{color:var(--fg3);font-size:12px;}
+.tr-fold{margin-left:auto;border:0;background:none;color:var(--fg3);font:inherit;font-size:12px;cursor:pointer;}
+.tr-sub{font-size:12.5px;font-weight:700;color:var(--fg2);margin:10px 0 6px;}
+.tr-sub b{color:#4F46E5;}
+.tr-items{display:flex;flex-direction:column;gap:6px;}
+.tr-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:8px 10px;font:inherit;color:var(--fg);cursor:pointer;}
+.tr-item.done{opacity:.6;}
+.tr-ic{width:28px;height:28px;border-radius:8px;background:#EEF2FF;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.tr-item.done .tr-ic{background:#DCFCE7;color:#15803D;font-weight:800;}
+.tr-txt{display:flex;flex-direction:column;min-width:0;}
+.tr-txt b{font-size:13.5px;}
+.tr-txt small{font-size:11px;color:var(--fg3);}
+.tr-stats{font-size:12.5px;margin:10px 0 4px;}
+.tr-stats b{color:#4F46E5;}
+.tr-note{font-size:11.5px;color:var(--fg3);line-height:1.5;margin:4px 0 0;}
+.tr-sheet h3{margin:0 0 4px;font-size:19px;}
+.tr-lead{font-size:14px;margin:0 0 12px;}
+.tr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 10px;}
+.tr-grid div{background:var(--bg);border-radius:12px;padding:10px 4px;text-align:center;}
+.tr-grid b{display:block;font-size:20px;color:#4F46E5;}
+.tr-grid small{font-size:10.5px;color:var(--fg3);}
+.tr-list{list-style:none;margin:0 0 10px;padding:0;font-size:13px;line-height:1.8;}
+.tr-list li{color:var(--fg3);}
+.tr-list li.done{color:var(--fg);font-weight:700;}
+.tr-sheet .tr-note{margin:0 0 12px;font-size:12.5px;color:var(--fg2);}
+.pw-steps-h{font-size:11.5px;font-weight:700;color:var(--fg2);margin:10px 0 4px;}
+.pw-steps{list-style:none;margin:0 0 10px;padding:0 0 0 14px;border-left:2px solid #C7D2FE;}
+.pw-steps li{position:relative;display:flex;flex-direction:column;padding:0 0 8px 6px;font-size:12px;}
+.pw-steps li::before{content:'';position:absolute;left:-21px;top:3px;width:10px;height:10px;border-radius:50%;background:#4F46E5;}
+.pw-steps li b{font-size:12px;}
+.pw-steps li span{color:var(--fg3);font-size:11.5px;}
 </style>
 </head>
 <body>
@@ -2063,6 +2099,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 
   <section id="tab-cal" class="tab on">
     <div id="home-hero" class="home-hero" hidden></div>
+    <div id="trial-card" class="card trial-card" hidden></div>
     <div id="tut-card" class="card tut-card" hidden></div>
     <div id="mm-home-card" class="card mm-home-card" hidden></div>
     <div id="ai-brief-card" class="ai-brief-card" hidden></div>
@@ -3525,7 +3562,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='9bd539a84c'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='b9c8eed694'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -6191,6 +6228,7 @@ function lhShowPaywall(opt){
       <button type="button" class="pw-plan" data-plan="month" role="radio" aria-checked="false"><span>月額プラン（1か月ごとに自動更新）</span><b>${esc(pm)} / 月</b></button>
     </div>
     <div class="pw-trial-note">はじめての方は最初の1か月無料。その後 <span class="pw-billed">${esc(py)} / 年</span> で自動更新</div>
+    <p class="pw-steps-h">はじめての方のお試しの流れ</p><ol class="pw-steps" aria-label="はじめての方のお試しの流れ"><li><b>今日</b><span>プレミアムの機能がすべて無料で使えます</span></li><li><b>終わる2日前</b><span>アプリでお知らせします（通知を許可していれば通知も）</span></li><li><b>1か月後</b><span>選んだプランの料金がかかります。それまでに解約すれば0円</span></li></ol>
     <button class="aic-ok pw-buy" type="button" ${native?'':'disabled'}>${native?'無料で試してから購読する':'iPhoneアプリ版で近日開始'}</button>
     ${native?'<button class="aic-no pw-restore" type="button">購入を復元</button>':''}`}
     <button class="aic-no pw-close" type="button">閉じる</button>
@@ -12670,6 +12708,8 @@ var LH_RC_ENTITLEMENT='premium';
     N.pro=!!ent;
     N.proToken=N.pro?lhDeviceId():null; // Worker は この ID で RevenueCat に問い合わせる
     N.managementURL=(ci&&ci.managementURL)||null;
+    // v2.122.0: お試し中か（RevenueCat の periodType が TRIAL）・いつ終わるか・自動更新するか
+    N.trial=ent&&String(ent.periodType||'').toUpperCase()==='TRIAL'?{ends:ent.expirationDate||null,willRenew:ent.willRenew!==false,plan:/year/i.test(ent.productIdentifier||'')?'year':'month'}:null;
     try{if(typeof renderPlanRow==='function')renderPlanRow();if(typeof renderMeTab==='function')renderMeTab();}catch(e){}
     try{document.dispatchEvent(new Event('lh-plan-change'));}catch(e){}
   }
@@ -12723,6 +12763,15 @@ var LH_RC_ENTITLEMENT='premium';
         if(perm&&perm.display&&perm.display!=='granted')return;
         await LN.schedule({notifications:list.filter(n=>NT_IDS[n.id]&&/^\d{1,2}:\d{2}$/.test(n.time)).map(n=>{const[h,m]=n.time.split(':').map(Number);return{id:NT_IDS[n.id],title:n.title,body:n.body,schedule:{on:{hour:h,minute:m},allowWhileIdle:true}};})});
       }catch(e){}
+    };
+    // v2.122.0: 1回だけの通知（お試しが終わる前のお知らせ）。許可を聞かない（許可済みのときだけ）
+    N.notifyOnce=async function(id,at,title,body){
+      try{
+        const perm=await LN.checkPermissions();if(!perm||perm.display!=='granted')return false;
+        await LN.cancel({notifications:[{id}]}).catch(()=>{});
+        if(!(at instanceof Date)||at<=new Date())return false;
+        await LN.schedule({notifications:[{id,title,body,schedule:{at,allowWhileIdle:true}}]});return true;
+      }catch(e){return false;}
     };
     try{if(typeof lhApplyNotify==='function')lhApplyNotify();if(typeof renderNotifySettings==='function')renderNotifySettings();}catch(e){}
   }
@@ -12929,6 +12978,125 @@ function _lgBoard(d,loading){
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&due(10*60000))lhLeagueSync().catch(()=>{});});
   setTimeout(()=>{try{renderLeagueRow();}catch(e){}if(due(60*60000))lhLeagueSync().catch(()=>{});},4000);
 })();
+// ── プレミアムのお試し中に「お金を払う価値」を見せる（v2.122.0） ─────────────────
+// お試し中か・いつ終わるかは native.js の LH_NATIVE.trial（RevenueCat）。確認用に localStorage 'lh_trial_test' = {"ends":"YYYY-MM-DD"} でも動く
+// やること: ①ホームのカード（あと何日・使ってみたい6つ・できたこと）②終わる2日前のふり返り（1回だけ）と通知 ③使った機能に ✓
+const TR_KEY='lh_trial_log';
+const TR_NOTIFY_ID=9101;
+// [機能の名前(Worker の lh_feature), 絵, 名前, 説明, 開き方]
+const TR_ITEMS=[
+  ['plan','📅','AIに1週間のメニューを組んでもらう','予定と前回の重さ・睡眠に合わせて',()=>{if(typeof openTrainingSchedule==='function')openTrainingSchedule();setTimeout(()=>document.getElementById('ai-plan-btn')?.scrollIntoView({block:'center',behavior:'smooth'}),300);}],
+  ['recovery','💪','筋肉の回復をAIに判定してもらう','睡眠・食事・前回の量から15部位を判定',()=>{window._anaView='muscle';switchToTab('ana');setTimeout(()=>{if(typeof lhRunRecovery==='function')lhRunRecovery();},400);}],
+  ['report','📊','週のAIレポートを見る','1週間のふり返りと体調との関係',()=>{window._anaView='report';switchToTab('ana');}],
+  ['think','💭','じっくり考えるモードで相談する','AIの画面の 💭 を押してから質問',()=>{switchToTab('ai');setTimeout(()=>{const t=document.getElementById('ai-think-toggle');if(t&&!t.classList.contains('on'))t.click();},300);}],
+  ['album','📷','食事の写真アルバムを見る','食べた物をカロリーつきでふり返る',()=>{if(typeof openMealAlbum==='function')openMealAlbum();}],
+  ['suggest','✦','AIからの提案を受け取る','記録を見て、毎日ホームに届きます',()=>{switchToTab('cal');setTimeout(()=>{const c=document.getElementById('ai-suggest-card');if(c){c.scrollIntoView({block:'center',behavior:'smooth'});}if(typeof renderAiSuggest==='function')renderAiSuggest();},300);}],
+];
+function lhTrialInfo(){
+  try{
+    const t=(window.LH_NATIVE&&window.LH_NATIVE.trial)||JSON.parse(localStorage.getItem('lh_trial_test')||'null');
+    if(!t||!t.ends)return null;
+    const end=new Date(t.ends);if(isNaN(end))return null;
+    const ms=end-new Date();if(ms<=0)return null;
+    return {ends:end,days:Math.ceil(ms/86400000),willRenew:t.willRenew!==false,plan:t.plan||null};
+  }catch(e){return null;}
+}
+function _trLog(){try{return JSON.parse(localStorage.getItem(TR_KEY)||'null')||{};}catch(e){return {};}}
+function _trSave(l){try{localStorage.setItem(TR_KEY,JSON.stringify(l));}catch(e){}}
+function _trStart(l,info){
+  // お試しを始めた日（終わる日の30日前。分からなければ初めて見た日）
+  if(!l.start){const s=new Date(info.ends);s.setDate(s.getDate()-30);const f=fmt(s),t=todayStr();l.start=f<t?f:t;l.ends=info.ends.toISOString();}
+  return l;
+}
+function lhTrialMark(feature,ok){
+  const info=lhTrialInfo();if(!info)return;
+  const l=_trStart(_trLog(),info);l.tried=l.tried||{};
+  if(TR_ITEMS.some(i=>i[0]===feature))l.tried[feature]=true;
+  if(ok)l.ai=(l.ai||0)+1;
+  _trSave(l);
+  try{renderTrialCard();}catch(e){}
+}
+// AIの返事を受け取ったら記録（notices.js の lhOnAiResponse を包む）
+(function(){
+  if(typeof lhOnAiResponse!=='function')return;
+  const orig=lhOnAiResponse;
+  lhOnAiResponse=function(feature,d){
+    const r=orig.apply(this,arguments);
+    try{const okRes=d&&typeof d==='object'&&!d.error&&Array.isArray(d.content);if(okRes)lhTrialMark(feature,true);}catch(e){}
+    return r;
+  };
+  if(typeof openMealAlbum==='function'){const oa=openMealAlbum;openMealAlbum=function(){try{lhTrialMark('album',false);}catch(e){}return oa.apply(this,arguments);};}
+})();
+function lhTrialStats(){
+  const l=_trLog(),start=l.start||todayStr(),t=todayStr();
+  let wo=0,meals=0,sleep=0;
+  Object.keys(db.workouts||{}).forEach(ds=>{if(ds>=start&&ds<=t&&(db.workouts[ds]||[]).length)wo++;});
+  Object.keys(db.meals||{}).forEach(ds=>{if(ds>=start&&ds<=t){const m=db.meals[ds]||{};meals+=['breakfast','lunch','dinner','snack'].filter(k=>(m[k]||[]).length).length;}});
+  Object.keys(db.sleep||{}).forEach(ds=>{if(ds>=start&&ds<=t&&db.sleep[ds]&&db.sleep[ds].bedtime&&db.sleep[ds].wakeTime)sleep++;});
+  const tried=TR_ITEMS.filter(i=>(l.tried||{})[i[0]]).length;
+  return {ai:l.ai||0,wo,meals,sleep,tried,start};
+}
+function _trMd(d){return `${d.getMonth()+1}/${d.getDate()}`;}
+function _trPrice(){const p=(window.LH_NATIVE&&window.LH_NATIVE.prices)||{};return {m:p.month||LH_PRICE.month,y:p.year||LH_PRICE.year};}
+function renderTrialCard(){
+  const el=document.getElementById('trial-card');if(!el)return;
+  const info=lhTrialInfo();
+  if(!info){el.hidden=true;return;}
+  const l=_trStart(_trLog(),info);_trSave(l);
+  const st=lhTrialStats(),open=!l.folded;
+  el.hidden=false;
+  el.innerHTML=`<div class="tr-head"><span class="tr-badge">PREMIUM お試し中</span><b>あと${info.days}日</b><small>（${_trMd(info.ends)}まで）</small><button type="button" class="tr-fold" aria-expanded="${open}">${open?'たたむ':'ひらく'}</button></div>
+    ${open?`<div class="tr-sub">お試しのうちに使ってみよう <b>${st.tried} / ${TR_ITEMS.length}</b></div>
+    <div class="tr-items">${TR_ITEMS.map(([k,ic,name,desc])=>`<button type="button" class="tr-item${(l.tried||{})[k]?' done':''}" data-tr="${k}"><span class="tr-ic">${(l.tried||{})[k]?'✓':ic}</span><span class="tr-txt"><b>${esc(name)}</b><small>${esc(desc)}</small></span></button>`).join('')}</div>
+    <div class="tr-stats">この${Math.max(1,Math.round((new Date(todayStr())-new Date(st.start))/86400000)+1)}日で: AIに相談 <b>${st.ai}</b>回・トレーニング <b>${st.wo}</b>日・食事の記録 <b>${st.meals}</b>回</div>
+    <div class="tr-note">${info.willRenew?`続けるなら何もしなくてOKです。${_trMd(info.ends)}の24時間前までに解約すれば料金はかかりません。`:'自動更新はオフになっています。期間の終わりまでプレミアムを使えます。'}</div>`:''}`;
+  el.querySelector('.tr-fold').onclick=()=>{const x=_trLog();x.folded=!x.folded;_trSave(x);renderTrialCard();};
+  el.querySelectorAll('.tr-item').forEach(b=>b.onclick=()=>{const it=TR_ITEMS.find(i=>i[0]===b.dataset.tr);if(it)it[4]();});
+}
+// 終わる2日前（から終わるまで）に1回だけ「お試しのふり返り」
+function lhTrialRecap(force){
+  const info=lhTrialInfo();if(!info)return false;
+  const l=_trStart(_trLog(),info);
+  if(!force&&(info.days>2||l.recapFor===l.ends))return false;
+  l.recapFor=l.ends;_trSave(l);
+  const st=lhTrialStats(),pr=_trPrice(),plan=info.plan==='month'?`${pr.m} / 月`:info.plan==='year'?`${pr.y} / 年`:'選んだプランの料金';
+  document.getElementById('tr-ov')?.remove();
+  const ov=document.createElement('div');ov.className='aic-ov tr-ov';ov.id='tr-ov';
+  ov.innerHTML=`<div class="aic-sheet tr-sheet" role="dialog" aria-modal="true" aria-labelledby="tr-title">
+    <h3 id="tr-title">お試しのふり返り</h3>
+    <p class="tr-lead">プレミアムのお試しは <b>あと${info.days}日（${_trMd(info.ends)}まで）</b>です。</p>
+    <div class="tr-grid"><div><b>${st.ai}</b><small>AIに相談</small></div><div><b>${st.wo}</b><small>トレーニング日</small></div><div><b>${st.meals}</b><small>食事の記録</small></div><div><b>${st.sleep}</b><small>睡眠の記録</small></div></div>
+    <div class="tr-sub">使った機能 ${st.tried} / ${TR_ITEMS.length}</div>
+    <ul class="tr-list">${TR_ITEMS.map(([k,ic,name])=>`<li class="${(l.tried||{})[k]?'done':''}">${(l.tried||{})[k]?'✓':'・'} ${esc(name)}</li>`).join('')}</ul>
+    <p class="tr-note">${info.willRenew?`続けるなら何もしなくてOKです。${_trMd(info.ends)}から <b>${esc(plan)}</b> で自動で更新されます。やめるときは、${_trMd(info.ends)}の24時間前までに解約すれば料金はかかりません。`:'自動更新はオフになっています。期間の終わりまでプレミアムを使えます。'}</p>
+    <button type="button" class="aic-ok tr-keep">${info.willRenew?'このまま続ける':'閉じる'}</button>
+    <button type="button" class="aic-no tr-manage">サブスクリプションを確認・解約する</button>
+  </div>`;
+  document.body.appendChild(ov);
+  const close=()=>ov.remove();
+  ov.addEventListener('click',e=>{if(e.target===ov)close();});
+  ov.querySelector('.tr-keep').onclick=close;
+  ov.querySelector('.tr-manage').onclick=()=>{try{window.LH_NATIVE.manage();}catch(e){window.open('https://apps.apple.com/account/subscriptions','_blank');}};
+  return true;
+}
+// 終わる2日前の19時に通知（許可している人だけ。許可は聞かない）
+async function lhTrialScheduleNotify(){
+  const info=lhTrialInfo();if(!info||!info.willRenew||!(window.LH_NATIVE&&typeof window.LH_NATIVE.notifyOnce==='function'))return;
+  const l=_trStart(_trLog(),info);if(l.notifyFor===l.ends)return;
+  const at=new Date(info.ends);at.setDate(at.getDate()-2);at.setHours(19,0,0,0);
+  const st=lhTrialStats();
+  const ok=await window.LH_NATIVE.notifyOnce(TR_NOTIFY_ID,at,'プレミアムのお試しはあと2日です',`ここまでAIに${st.ai}回相談しました。続けるなら何もしなくてOK。やめるときは設定のサブスクリプションから`);
+  if(ok){const x=_trLog();x.notifyFor=l.ends;_trSave(x);}
+}
+function lhTrialTick(){
+  try{renderTrialCard();}catch(e){}
+  try{lhTrialRecap(false);}catch(e){}
+  try{lhTrialScheduleNotify();}catch(e){}
+}
+// 起動のあと（RevenueCat の結果が届くのを待つ）・プランが変わったとき・アプリに戻ったとき
+setTimeout(lhTrialTick,3500);
+document.addEventListener('lh-plan-change',()=>setTimeout(lhTrialTick,300));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')lhTrialTick();});
 </script>
 <div id="lu-overlay" hidden style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;"></div>
 <div id="share-pv-modal" class="share-pv-modal" hidden>
