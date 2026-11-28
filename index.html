@@ -2513,6 +2513,23 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
             <button class="st-opt" data-hp-goal="recomp">体脂肪減</button>
           </div>
         </div>
+        <div class="st-row" style="align-items:flex-start;gap:10px;margin-top:4px;">
+          <span class="st-ic" style="background:#f97316;flex-shrink:0;">🍽️</span>
+          <div style="flex:1;min-width:0;">
+            <div class="st-label" style="margin-bottom:6px;">1日の目標</div>
+            <div class="hp-grid hp-grid2">
+              <div class="hp-field">
+                <label class="hp-label">カロリー</label>
+                <div class="hp-input-wrap"><input type="number" id="hp-tgKcal" class="hp-input" inputmode="numeric" min="800" max="6000" placeholder="自動"><span class="hp-unit">kcal</span></div>
+              </div>
+              <div class="hp-field">
+                <label class="hp-label">たんぱく質</label>
+                <div class="hp-input-wrap"><input type="number" id="hp-tgProtein" class="hp-input" inputmode="numeric" min="20" max="400" placeholder="自動"><span class="hp-unit">g</span></div>
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--fg3);margin-top:4px;" id="hp-tg-auto">空欄なら、体のこと・目標から自動で決めます</div>
+          </div>
+        </div>
         <div class="st-row st-row-toggle" style="margin-top:4px;">
           <span class="st-ic" style="background:#10b981;">🏋️</span>
           <span class="st-label" style="flex:0 0 auto;margin-right:8px;">ジム目標</span>
@@ -3507,7 +3524,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='48613c096f'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='b0010c9ccd'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -5570,6 +5587,24 @@ document.querySelectorAll('.st-opt[data-hl]').forEach(btn=>{
     save(db);
   });
 });
+// v2.121.1: 1日の目標を自分で決める（空欄・範囲外は自動）
+const HP_TG_RANGE={tgKcal:[800,6000],tgProtein:[20,400]};
+function hpTgAutoText(){
+  const h=db.settings.healthProfile||{};
+  const a=typeof onbNutrition==='function'?onbNutrition(Object.assign({},h,{goal:h.goal||(typeof onbGoalOf==='function'?onbGoalOf(h.purposes):'maintain')})):null;
+  return a?`空欄なら自動（いまの自動の値: ${a.kcal.toLocaleString()}kcal・たんぱく質${a.protein}g）`:'空欄なら、身長・体重・年齢から自動で決めます（未入力のときは2つとも入れてください）';
+}
+Object.keys(HP_TG_RANGE).forEach(k=>{
+  const el=document.getElementById('hp-'+k);if(!el)return;
+  el.addEventListener('change',function(){
+    if(!db.settings.healthProfile)db.settings.healthProfile={};
+    const v=Math.round(parseFloat(this.value)),[lo,hi]=HP_TG_RANGE[k];
+    if(isNaN(v)||v<lo||v>hi){db.settings.healthProfile[k]=null;if(this.value!=='')showToast(`${lo}〜${hi}の数字で入れてください（空欄なら自動）`);this.value='';}
+    else db.settings.healthProfile[k]=v;
+    save(db);
+    if(typeof renderHomeHero==='function')try{renderHomeHero();}catch(e){}
+  });
+});
 document.querySelectorAll('.st-opt[data-hp-goal]').forEach(btn=>{
   btn.onclick=()=>{
     if(!db.settings.healthProfile)db.settings.healthProfile={};
@@ -5597,6 +5632,8 @@ function openBodyProfile(){
   const hp=db.settings.healthProfile||{};
   ['height','weight','age'].forEach(k=>{const el=document.getElementById('hp-'+k);if(el)el.value=hp[k]||'';});
   ['allergies','dislikes'].forEach(k=>{const el=document.getElementById('hp-'+k);if(el)el.value=hp[k]||'';});
+  ['tgKcal','tgProtein'].forEach(k=>{const el=document.getElementById('hp-'+k);if(el)el.value=hp[k]||'';}); // v2.121.1
+  const ta=document.getElementById('hp-tg-auto');if(ta)ta.textContent=hpTgAutoText();
   document.querySelectorAll('.st-opt[data-hp-goal]').forEach(b=>b.classList.toggle('on',b.dataset.hpGoal===hp.goal));
   document.querySelectorAll('.st-opt[data-hp-gym]').forEach(b=>b.classList.toggle('on',b.dataset.hpGym===String(hp.gymFreq||'')));
   const gv=document.getElementById('body-gym-val');if(gv&&typeof lhGymLabel==='function')gv.textContent=lhGymLabel();
@@ -11450,7 +11487,11 @@ function lhAskRan(text){
 function _pmTarget(){
   const h=db.settings.healthProfile||{};
   if(typeof onbNutrition!=='function')return null;
-  return onbNutrition(Object.assign({},h,{goal:h.goal||(typeof onbGoalOf==='function'?onbGoalOf(h.purposes):'maintain')}));
+  const a=onbNutrition(Object.assign({},h,{goal:h.goal||(typeof onbGoalOf==='function'?onbGoalOf(h.purposes):'maintain')}));
+  // v2.121.1: 自分で決めた目標があれば優先（片方だけでもよい）
+  const k=+h.tgKcal>0?+h.tgKcal:null,p=+h.tgProtein>0?+h.tgProtein:null;
+  if(!a&&!(k&&p))return null; // 自動の値がないとき（身長・体重・年齢が未入力）は、両方そろったときだけ使う
+  return Object.assign({minor:false},a||{},k?{kcal:k,custom:true}:{},p?{protein:p,custom:true}:{});
 }
 // AIにJSONで答えてもらう。{data} か {err, kind}
 async function lhAiJson(feature,sys,prompt,maxTok,silent){
