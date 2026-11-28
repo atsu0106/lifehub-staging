@@ -1959,6 +1959,51 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 .bd-prof{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 14px;font-size:13px;}
 .bd-prof span{color:var(--fg2);font-size:12px;}
 .bd-change{margin-top:4px;min-height:44px;padding:0 20px;border-radius:99px;border:1px solid var(--border);background:var(--surface);color:var(--fg);font:inherit;font-size:14px;font-weight:700;cursor:pointer;}
+/* ── 週のリーグ（v2.121.0） ── */
+.lg-sheet{padding-top:16px;}
+.lg-lead{font-size:14px;line-height:1.6;margin:4px 0 12px;}
+.lg-box{background:var(--bg);border-radius:14px;padding:12px 14px;margin:0 0 10px;font-size:13px;line-height:1.55;}
+.lg-box p{margin:2px 0 8px;}
+.lg-box summary{font-weight:700;cursor:pointer;}
+.lg-box-h{font-weight:700;font-size:12px;color:var(--fg2);margin-bottom:2px;}
+.lg-note{font-size:11.5px;color:var(--fg3);line-height:1.5;margin:4px 0 10px;}
+.lg-how{list-style:none;margin:6px 0 4px;padding:0;}
+.lg-how li{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:5px 0;border-bottom:1px solid var(--border);}
+.lg-how li:last-child{border-bottom:0;}
+.lg-how b{color:#4F46E5;}
+.lg-how small{grid-column:1/-1;color:var(--fg3);font-size:11px;}
+.lg-namepick{display:flex;align-items:center;gap:10px;background:var(--surface);border:1.5px solid #4F46E5;border-radius:14px;padding:10px 12px;margin:12px 0 10px;}
+.lg-name-ic{font-size:28px;}
+.lg-name-tx{flex:1;font-weight:800;font-size:16px;}
+.lg-reroll{border:0;background:var(--bg);color:var(--fg);border-radius:10px;padding:8px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;}
+.lg-agree{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.5;margin:0 0 10px;}
+.lg-agree input{margin-top:3px;width:18px;height:18px;flex-shrink:0;}
+.lg-join:disabled{opacity:.45;}
+.lg-tier{display:flex;align-items:center;gap:12px;margin:4px 0 6px;}
+.lg-tier-ic{font-size:38px;}
+.lg-tier b{display:block;font-size:18px;}
+.lg-tier small{color:var(--fg3);font-size:12px;}
+.lg-status{font-size:12px;color:var(--fg3);margin:0 0 6px;min-height:1em;}
+.lg-result{background:#EEF2FF;color:#3730A3;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:700;margin:0 0 10px;}
+.lg-result.up{background:#FFF7ED;color:#C2410C;}
+.lg-list{list-style:none;margin:0 0 10px;padding:0;border-radius:14px;overflow:hidden;background:var(--surface);border:1px solid var(--border);}
+.lg-m{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--border);font-size:14px;}
+.lg-m:last-child{border-bottom:0;}
+.lg-m.me{background:#EEF2FF;font-weight:800;}
+.lg-rk{width:22px;text-align:center;font-weight:800;color:var(--fg2);}
+.lg-ic{font-size:20px;}
+.lg-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lg-nm small{font-weight:600;color:var(--fg3);}
+.lg-pt{font-weight:800;color:#4F46E5;font-variant-numeric:tabular-nums;}
+.lg-cut{list-style:none;font-size:11px;font-weight:700;color:#C2410C;background:#FFF7ED;text-align:center;padding:3px 0;}
+.lg-week{display:flex;justify-content:space-between;align-items:flex-end;height:58px;margin-top:6px;}
+.lg-day{display:flex;flex-direction:column;align-items:center;gap:3px;width:12%;}
+.lg-day i{display:block;width:100%;max-width:26px;background:#C7D2FE;border-radius:6px 6px 3px 3px;}
+.lg-day.today i{background:#FB923C;}
+.lg-day small{font-size:10.5px;color:var(--fg3);}
+.lg-actions{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lg-m.me,:root:not([data-theme="light"]) .lg-result{background:#25235a;color:#e0e3ff;}:root:not([data-theme="light"]) .lg-result.up,:root:not([data-theme="light"]) .lg-cut{background:#3a2616;color:#ffc89a;}}
+:root[data-theme="dark"] .lg-m.me,:root[data-theme="dark"] .lg-result{background:#25235a;color:#e0e3ff;}:root[data-theme="dark"] .lg-result.up,:root[data-theme="dark"] .lg-cut{background:#3a2616;color:#ffc89a;}
 </style>
 </head>
 <body>
@@ -2104,6 +2149,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
       <button type="button" class="me-row" data-me="profile"><span class="me-ic">🧍</span><span class="me-lbl">体のプロフィール</span><span class="me-val" id="me-body-val"></span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="gym"><span class="me-ic">🏢</span><span class="me-lbl">ジムと器具</span><span class="me-val" id="me-gym-val"></span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="tasks"><span class="me-ic">✅</span><span class="me-lbl">タスク</span><span class="me-go">›</span></button>
+      <button type="button" class="me-row" data-me="league" hidden><span class="me-ic">🏆</span><span class="me-lbl">週のリーグ</span><span class="me-val" id="me-league-val"></span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="vlists"><span class="me-ic">📺</span><span class="me-lbl">マイ動画リスト</span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="settings"><span class="me-ic">⚙️</span><span class="me-lbl">設定</span><span class="me-go">›</span></button>
     </div>
@@ -3461,7 +3507,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='ff37ef1501'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='48613c096f'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -3973,6 +4019,7 @@ function renderMeTab(){
   const pv=document.getElementById('me-plan-val');if(pv)pv.textContent=(typeof lhPlanEnforced==='function'&&!lhPlanEnforced())?'プレミアム（Web版）':(typeof lhIsPro==='function'&&lhIsPro()?'プレミアム':'無料');
   const tk=document.querySelector('.me-row[data-me="tasks"]');if(tk)tk.hidden=db.settings.features?.tasks===false;
   const bv=document.getElementById('me-body-val');if(bv){const h=db.settings.healthProfile||{};bv.textContent=[h.height?h.height+'cm':'',h.weight?h.weight+'kg':''].filter(Boolean).join('・');}
+  if(typeof renderLeagueRow==='function')renderLeagueRow(); // v2.121.0
   const gv=document.getElementById('me-gym-val');if(gv&&typeof lhGymLabel==='function')gv.textContent=lhGymLabel();
 }
 document.querySelectorAll('.me-row').forEach(b=>b.onclick=()=>{
@@ -3980,6 +4027,7 @@ document.querySelectorAll('.me-row').forEach(b=>b.onclick=()=>{
   if(k==='plan'){if(typeof lhShowPaywall==='function')lhShowPaywall({feature:'none'});}
   else if(k==='onb'){if(typeof onbReopen==='function')onbReopen();}
   else if(k==='tasks')switchToTab('tasks');
+  else if(k==='league'){if(typeof openLeague==='function')openLeague();} // v2.121.0
   else if(k==='vlists'){if(typeof openVideoLists==='function')openVideoLists();}
   else if(k==='profile'){if(typeof openBodyProfile==='function')openBodyProfile();} // v2.111.0
   else if(k==='settings')document.getElementById('hdr-settings').click();
@@ -12685,6 +12733,159 @@ var LH_RC_ENTITLEMENT='premium';
       ready=true;writeBackup();
     })();
   }
+})();
+// ── 週のリーグ（v2.121.0） ─────────────────────────────
+// 同じ段の知らない人（最大20人）と、1週間（月曜〜日曜）の「がんばりポイント」で競う。Duolingo のリーグの形
+// 出会いの入口にしない（research/ranking_20261129.md）: 名前は決まった言葉から選ぶだけ・メッセージ/フォロー/プロフィール画面なし
+// 送るのは 端末のランダムなID・名前の番号・日ごとのポイントの数字だけ（記録の中身は送らない）
+var LH_LEAGUE_PROD_ON=false;  // 本番の Web: 本番 Worker に /league を入れたら true
+var LH_LEAGUE_NATIVE=false;   // iPhoneアプリ: 初回申請の後のアップデートで true
+const LG_DEV_URL='https://lifehub-dev-ai.y-atsuhisa7234.workers.dev'; // staging・手元の確認用（ジョブズ専用の dev Worker）
+const LG_KEY='lh_league';
+// Worker（worker.js の LG_ADJ / LG_ANI）と同じ順番にする
+const LG_ADJ=['コツコツな','ねばり強い','朝型の','元気な','しずかな','まっすぐな','のんびりな','燃える','ていねいな','早寝の','がまん強い','ほがらかな','ひたむきな','かろやかな','どっしりした','きらめく'];
+const LG_ANI=[['クマ','🐻'],['トラ','🐯'],['ウサギ','🐰'],['ペンギン','🐧'],['キツネ','🦊'],['オオカミ','🐺'],['ウマ','🐴'],['イルカ','🐬'],['フクロウ','🦉'],['パンダ','🐼'],['リス','🐿️'],['タカ','🦅'],['カメ','🐢'],['ライオン','🦁'],['コアラ','🐨'],['シカ','🦌']];
+const LG_TIER_IC=['🥉','🥈','🥇','💠','💎'];
+const LG_TIERS=['ブロンズ','シルバー','ゴールド','プラチナ','ダイヤ'];
+
+function lgNative(){try{return !!(window.Capacitor&&typeof Capacitor.isNativePlatform==='function'&&Capacitor.isNativePlatform());}catch(e){return false;}}
+function lgTestEnv(){try{return (typeof lhIsStaging==='function'&&lhIsStaging())||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);}catch(e){return false;}}
+function lhLeagueAvailable(){return lgNative()?LH_LEAGUE_NATIVE:(lgTestEnv()||LH_LEAGUE_PROD_ON);}
+function lgUrl(){return (lgTestEnv()&&!lgNative()?LG_DEV_URL:WORKER_URL)+'/league';}
+function lgState(){try{return JSON.parse(localStorage.getItem(LG_KEY)||'null');}catch(e){return null;}}
+function lgSave(s){try{if(s)localStorage.setItem(LG_KEY,JSON.stringify(s));else localStorage.removeItem(LG_KEY);}catch(e){}}
+function lgRand(n){return Math.floor(Math.random()*n);}
+
+// がんばりポイント（1日80まで）。重さ・体重・見た目では比べない
+function lhLeagueDayPts(ds){
+  let p=0;
+  const wo=(db.workouts||{})[ds]||[];
+  if(wo.length){const sets=wo.reduce((n,e)=>n+((e&&e.sets)||[]).length,0);p+=30+Math.min(20,sets);}
+  const m=(db.meals||{})[ds]||{};
+  p+=Math.min(20,['breakfast','lunch','dinner','snack'].filter(k=>(m[k]||[]).length).length*5);
+  const s=(db.sleep||{})[ds]||{};
+  if(s.bedtime&&s.wakeTime)p+=10;
+  if(s.bedtime&&typeof lhPromiseKept==='function'){try{if(lhPromiseKept(ds)===true)p+=5;}catch(e){}}
+  return Math.min(80,p);
+}
+function lgWeekDays(){
+  const t=new Date(todayStr()+'T00:00:00'),dow=(t.getDay()+6)%7,out=[];
+  for(let i=0;i<7;i++){const d=new Date(t);d.setDate(t.getDate()-dow+i);out.push(fmt(d));}
+  return out;
+}
+async function lgCall(body){
+  const res=await fetch(lgUrl(),{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify(Object.assign({dev:lhDeviceId()},body))});
+  const d=await res.json().catch(()=>null);
+  if(!res.ok||!d||d.error)throw new Error((d&&d.error&&d.error.type)||('HTTP '+res.status));
+  return d;
+}
+async function lhLeagueSync(){
+  const s=lgState();if(!s||!lhLeagueAvailable())return null;
+  const d=await lgCall({action:'sync',a:s.a,b:s.b,days:lgWeekDays().map(lhLeagueDayPts)});
+  const s2=lgState();if(!s2)return null; // 送っている間にやめた
+  s2.last=d;s2.syncAt=Date.now();lgSave(s2);
+  try{renderLeagueRow();}catch(e){}
+  return d;
+}
+// プロフィールの行
+function renderLeagueRow(){
+  const row=document.querySelector('.me-row[data-me="league"]');if(!row)return;
+  row.hidden=!lhLeagueAvailable();
+  const v=document.getElementById('me-league-val');if(!v)return;
+  const s=lgState();
+  v.textContent=!s?'参加する':s.last?`${LG_TIER_IC[s.last.tier]||''} ${s.last.rank}位`:'参加中';
+}
+// 名前（a: 言葉の番号, b: 動物の番号）
+function lgNameOf(a,b){return (LG_ADJ[a]||LG_ADJ[0])+(LG_ANI[b]||LG_ANI[0])[0];}
+function lgSheet(html){
+  document.getElementById('lg-ov')?.remove();
+  const ov=document.createElement('div');ov.className='aic-ov lg-ov';ov.id='lg-ov';
+  ov.innerHTML=`<div class="aic-sheet lg-sheet" role="dialog" aria-modal="true" aria-labelledby="lg-title">${html}</div>`;
+  ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();});
+  document.body.appendChild(ov);
+  ov.querySelector('[data-x]')?.addEventListener('click',()=>ov.remove());
+  return ov;
+}
+const LG_HOW=`<ul class="lg-how">
+  <li><span>トレーニングした日</span><b>+30</b><small>＋セット数（20まで）</small></li>
+  <li><span>食事の記録（朝・昼・夜・間食）</span><b>1回 +5</b></li>
+  <li><span>睡眠の記録</span><b>+10</b><small>ねむりの約束を守れたら +5</small></li>
+</ul><p class="lg-note">重さや体重では比べません。1日80ポイントまで</p>`;
+function openLeague(){
+  if(!lhLeagueAvailable())return;
+  const s=lgState();
+  if(!s){_lgIntro();return;}
+  _lgBoard(s.last,true);
+  lhLeagueSync().then(d=>{if(d&&document.getElementById('lg-ov'))_lgBoard(d,false);}).catch(()=>{
+    const st=document.querySelector('#lg-ov .lg-status');if(st)st.textContent='つながりませんでした。時間をおいて開き直してください';
+  });
+}
+function _lgIntro(){
+  let a=lgRand(LG_ADJ.length),b=lgRand(LG_ANI.length);
+  const ov=lgSheet(`<div class="training-sheet-title" id="lg-title">🏆 週のリーグ<button class="training-sheet-close" data-x aria-label="閉じる">✕</button></div>
+    <p class="lg-lead">同じくらいの段の、知らない人（最大20人）と、1週間の<b>がんばりポイント</b>で競います。毎週月曜に新しいグループになります。</p>
+    <div class="lg-box"><div class="lg-box-h">ポイントのため方</div>${LG_HOW}</div>
+    <div class="lg-box"><div class="lg-box-h">ほかの人に見えるもの</div><p>名前・絵・今週のポイント・順位 <b>だけ</b></p>
+      <div class="lg-box-h">見えないもの</div><p>記録の中身・体重・年齢・性別・住んでいる所・ジム</p>
+      <p class="lg-note">メッセージやフォローの機能はありません。名前は下の言葉の組み合わせから選びます（自分では書けません）</p></div>
+    <div class="lg-box"><div class="lg-box-h">段</div><p>${LG_TIER_IC.map((ic,i)=>ic+LG_TIERS[i]).join(' → ')}</p><p class="lg-note">週の終わりに上位5人が上の段へ。下がるのは、その週0ポイントだったときだけです</p></div>
+    <div class="lg-namepick"><span class="lg-name-ic"></span><span class="lg-name-tx"></span><button type="button" class="lg-reroll">🎲 ほかの名前</button></div>
+    <label class="lg-agree"><input type="checkbox" id="lg-agree"><span><a href="${legalUrl('terms')}" target="_blank" rel="noopener">利用規約</a>の「週のリーグ」（出会い・交際目的の利用の禁止など）に同意する</span></label>
+    <button type="button" class="aic-ok lg-join" disabled>参加する</button>
+    <p class="lg-note">いつでもやめられます。やめると、サーバーにあるリーグの記録も消えます</p>`);
+  const paint=()=>{ov.querySelector('.lg-name-ic').textContent=LG_ANI[b][1];ov.querySelector('.lg-name-tx').textContent=lgNameOf(a,b);};
+  paint();
+  ov.querySelector('.lg-reroll').onclick=()=>{a=lgRand(LG_ADJ.length);b=lgRand(LG_ANI.length);paint();};
+  const ag=ov.querySelector('#lg-agree'),jb=ov.querySelector('.lg-join');
+  ag.onchange=()=>{jb.disabled=!ag.checked;};
+  jb.onclick=async()=>{
+    jb.disabled=true;jb.textContent='参加しています…';
+    lgSave({a,b,at:new Date().toISOString()});
+    try{const d=await lhLeagueSync();if(d){_lgBoard(d,false);showToast('週のリーグに参加しました');}}
+    catch(e){lgSave(null);jb.disabled=false;jb.textContent='参加する';showToast('つながりませんでした。時間をおいてお試しください');}
+  };
+}
+function _lgDaysLeft(next){
+  if(!next)return '';
+  const n=Math.round((new Date(next+'T00:00:00')-new Date(todayStr()+'T00:00:00'))/86400000);
+  return `あと${n}日（${+next.slice(5,7)}/${+next.slice(8)} 月曜に入れ替え）`;
+}
+function _lgBoard(d,loading){
+  const s=lgState();if(!s)return;
+  const days=lgWeekDays(),pts=days.map(lhLeagueDayPts),mine=pts.reduce((x,y)=>x+y,0);
+  const dl=['月','火','水','木','金','土','日'];
+  let res='';
+  if(d&&d.result&&s.resultSeen!==d.week){
+    const r=d.result,up=r.to>r.from,down=r.to<r.from;
+    res=`<div class="lg-result ${up?'up':down?'down':''}">${up?`🎉 先週は${r.rank}位！ ${LG_TIER_IC[r.to]}${LG_TIERS[r.to]}リーグに上がりました`:down?`先週は記録がありませんでした。${LG_TIERS[r.to]}リーグから、またはじめましょう`:`先週は${r.rank}位（${r.total}ポイント）。今週も続けましょう`}</div>`;
+    s.resultSeen=d.week;lgSave(s);
+  }
+  const list=d&&d.members?d.members.map((m,i)=>`${d.up&&i===d.up&&d.members.length>d.up?'<li class="lg-cut">ここまでが上の段へ</li>':''}<li class="lg-m${m.me?' me':''}"><span class="lg-rk">${i+1}</span><span class="lg-ic">${esc(m.icon)}</span><span class="lg-nm">${esc(m.name)}${m.me?' <small>（あなた）</small>':''}</span><span class="lg-pt">${m.total}</span></li>`).join(''):'';
+  const few=d&&d.members&&d.members.length<5?'<p class="lg-note">まだ参加している人が少ないグループです。参加する人が増えると、ここに並びます</p>':'';
+  const ov=lgSheet(`<div class="training-sheet-title" id="lg-title">🏆 週のリーグ<button class="training-sheet-close" data-x aria-label="閉じる">✕</button></div>
+    ${res}
+    <div class="lg-tier"><span class="lg-tier-ic">${d?LG_TIER_IC[d.tier]||'🥉':'🏆'}</span><span><b>${d?esc(d.tierName)+'リーグ':'週のリーグ'}</b><small>${d?_lgDaysLeft(d.next):''}</small></span></div>
+    <p class="lg-status">${loading?'最新の順位を読み込んでいます…':''}</p>
+    <ol class="lg-list">${list}</ol>${few}
+    <div class="lg-box"><div class="lg-box-h">今週のあなた ${mine}ポイント</div><div class="lg-week">${pts.map((p,i)=>`<span class="lg-day${days[i]===todayStr()?' today':''}"><i style="height:${Math.round(p/80*36)+2}px"></i><small>${dl[i]}</small></span>`).join('')}</div></div>
+    <details class="lg-box"><summary>ポイントのため方</summary>${LG_HOW}</details>
+    <div class="lg-actions"><button type="button" class="aic-no lg-rename">名前を変える（${esc(lgNameOf(s.a,s.b))}）</button><button type="button" class="aic-no lg-leave">リーグをやめる</button></div>
+    <p class="lg-note">メッセージやフォローの機能はありません。困ったことがあれば <a href="mailto:lifewith.support@gmail.com?subject=${encodeURIComponent('週のリーグについて')}">lifewith.support@gmail.com</a> へ</p>`);
+  ov.querySelector('.lg-rename').onclick=async()=>{
+    const s2=lgState();if(!s2)return;s2.a=lgRand(LG_ADJ.length);s2.b=lgRand(LG_ANI.length);lgSave(s2);
+    try{const d2=await lhLeagueSync();if(d2)_lgBoard(d2,false);}catch(e){_lgBoard(d,false);}
+  };
+  ov.querySelector('.lg-leave').onclick=async()=>{
+    if(!confirm('週のリーグをやめますか？ サーバーにあるリーグの記録も消えます'))return;
+    try{await lgCall({action:'leave'});}catch(e){showToast('つながりませんでした。時間をおいてお試しください');return;}
+    lgSave(null);ov.remove();renderLeagueRow();showToast('週のリーグをやめました');
+  };
+}
+// 参加中なら、アプリを閉じるとき（10分に1回まで）と開いたとき（1時間に1回まで）にポイントを送る
+(function(){
+  const due=ms=>{const s=lgState();return s&&lhLeagueAvailable()&&(!s.syncAt||Date.now()-s.syncAt>ms);};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&due(10*60000))lhLeagueSync().catch(()=>{});});
+  setTimeout(()=>{try{renderLeagueRow();}catch(e){}if(due(60*60000))lhLeagueSync().catch(()=>{});},4000);
 })();
 </script>
 <div id="lu-overlay" hidden style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;"></div>
