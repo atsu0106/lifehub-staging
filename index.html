@@ -3562,7 +3562,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='b9c8eed694'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='45bd9ed5a6'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -5374,6 +5374,7 @@ async function endTraining(){
   }
   if(msgEl)msgEl.textContent=endMsg;
   document.getElementById('bd-te')?.remove();if(typeof lhBuddyTrainEnd==='function')lhBuddyTrainEnd(); // v2.119.0 相棒
+  if(typeof window.lhMaybeAskReview==='function')window.lhMaybeAskReview(); // v2.122.1 レビューのお願い（アプリ版だけ）
 }
 function closeTrainingEnd(){
   document.getElementById('mo-training-end').hidden=true;
@@ -12782,6 +12783,26 @@ var LH_RC_ENTITLEMENT='premium';
     N.tap=function(){try{HP.impact({style:'LIGHT'});}catch(e){}};
     const _toast=showToast;
     showToast=function(msg){N.tap();return _toast.apply(this,arguments);};
+  }
+
+  // ── App Store のレビューのお願い（v2.122.1）。実際に出すかは iOS が決める。ボタンからは呼ばない ──
+  const RV=P.InAppReview;
+  if(RV){
+    const RV_KEY='lh_review_at';
+    window.lhMaybeAskReview=function(){
+      try{
+        const last=+localStorage.getItem(RV_KEY)||0;
+        if(Date.now()-last<120*86400000)return false;
+        const days=Object.keys(db.workouts||{}).filter(d=>(db.workouts[d]||[]).length).length;
+        if(days<3)return false;
+        setTimeout(()=>{
+          if(document.querySelector('.aic-ov'))return; // ふり返り・課金画面などが出ているときは出さない
+          localStorage.setItem(RV_KEY,String(Date.now()));
+          try{RV.requestReview();}catch(e){}
+        },2000);
+        return true;
+      }catch(e){return false;}
+    };
   }
 
   // ── 記録の控え（iOS がアプリの中の保存領域を消したときに戻す。写真は含まない） ──
