@@ -3563,7 +3563,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='34c6bc9a48'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='a5df105fc5'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -12693,7 +12693,7 @@ if(typeof renderHomeHero==='function')renderHomeHero();
 // Web版では何もしない。アプリ版でだけ、課金・通知・触覚・記録の控えを使う
 // 必要なプラグイン: @revenuecat/purchases-capacitor @capacitor/local-notifications @capacitor/haptics @capacitor/filesystem
 // RevenueCat の公開キー（appl_ で始まる。公開してよい種類のキー）。空のあいだは購入ボタンを出さない
-var LH_RC_IOS_KEY='';
+var LH_RC_IOS_KEY='appl_XQoKZhsQKvApROihueExSRlBJSu';
 var LH_RC_ENTITLEMENT='premium';
 (function(){
   const C=window.Capacitor;
