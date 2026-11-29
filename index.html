@@ -2232,6 +2232,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
       <button type="button" class="me-row" data-me="gym"><span class="me-ic">🏢</span><span class="me-lbl">ジムと器具</span><span class="me-val" id="me-gym-val"></span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="tasks"><span class="me-ic">✅</span><span class="me-lbl">タスク</span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="league" hidden><span class="me-ic">🏆</span><span class="me-lbl">週のリーグ</span><span class="me-val" id="me-league-val"></span><span class="me-go">›</span></button>
+      <button type="button" class="me-row" data-me="health" hidden><span class="me-ic">❤️</span><span class="me-lbl">ヘルスケア</span><span class="me-val" id="me-health-val"></span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="vlists"><span class="me-ic">📺</span><span class="me-lbl">マイ動画リスト</span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="settings"><span class="me-ic">⚙️</span><span class="me-lbl">設定</span><span class="me-go">›</span></button>
     </div>
@@ -3606,7 +3607,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='efd75c5b23'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='2623426df1'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -4144,6 +4145,7 @@ function renderMeTab(){
   const tk=document.querySelector('.me-row[data-me="tasks"]');if(tk)tk.hidden=db.settings.features?.tasks===false;
   const bv=document.getElementById('me-body-val');if(bv){const h=db.settings.healthProfile||{};bv.textContent=[h.height?h.height+'cm':'',h.weight?h.weight+'kg':''].filter(Boolean).join('・');}
   if(typeof renderLeagueRow==='function')renderLeagueRow(); // v2.121.0
+  if(typeof renderHealthRow==='function')renderHealthRow(); // v2.124.0
   const gv=document.getElementById('me-gym-val');if(gv&&typeof lhGymLabel==='function')gv.textContent=lhGymLabel();
 }
 document.querySelectorAll('.me-row').forEach(b=>b.onclick=()=>{
@@ -4152,6 +4154,7 @@ document.querySelectorAll('.me-row').forEach(b=>b.onclick=()=>{
   else if(k==='onb'){if(typeof onbReopen==='function')onbReopen();}
   else if(k==='tasks')switchToTab('tasks');
   else if(k==='league'){if(typeof openLeague==='function')openLeague();} // v2.121.0
+  else if(k==='health'){if(typeof openHealthSync==='function')openHealthSync();} // v2.124.0
   else if(k==='vlists'){if(typeof openVideoLists==='function')openVideoLists();}
   else if(k==='profile'){if(typeof openBodyProfile==='function')openBodyProfile();} // v2.111.0
   else if(k==='settings')document.getElementById('hdr-settings').click();
@@ -13151,6 +13154,111 @@ async function lgShare(code){
   // 記録を保存したらホームのカードの数字を直す（少しまとめてから）
   if(typeof save==='function'){const orig=save;let t=0;save=function(){const r=orig.apply(this,arguments);clearTimeout(t);t=setTimeout(()=>{try{renderLeagueCard();}catch(e){}},400);return r;};}
 })();
+// ── ヘルスケア（Apple Health）から歩数・睡眠・体重を読む（v2.124.0・iPhoneアプリ 1.1 で出す） ─────────────────
+// 部品: @capgo/capacitor-health（無料・Capacitor 8）。iPhoneアプリ版だけ。Web版では何もしない
+// 1.0 ではオフ（LH_HEALTH_NATIVE=false）。1.1 の準備は tools/release/prepare-1.1.mjs（部品・HealthKit の権限・Info.plist・このフラグ）
+// 読むだけ（書き込まない）。読んだ値は端末の中の記録（db.health / db.sleep）に入れるだけで、サーバーには送らない
+//   - 歩数: その日の合計で上書き（ヘルスケアが正しい）
+//   - 体重・体脂肪: その日に手で入れた値がなければ入れる
+//   - 睡眠: その夜の記録がなければ、寝た時刻と起きた時刻を入れる（db.sleep の日付＝寝始めた夜の日付）
+var LH_HEALTH_NATIVE=false;
+const HS_KEY='lh_health_sync';
+function lhHealthPlugin(){try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Health||null;}catch(e){return null;}}
+function lhHealthAvailable(){return LH_HEALTH_NATIVE&&!!lhHealthPlugin();}
+function _hsState(){try{return JSON.parse(localStorage.getItem(HS_KEY)||'null')||{};}catch(e){return {};}}
+function _hsSave(s){try{localStorage.setItem(HS_KEY,JSON.stringify(s));}catch(e){}}
+const _hsHM=d=>`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+
+async function lhHealthConnect(){
+  const H=lhHealthPlugin();if(!H)return false;
+  try{
+    const av=await H.isAvailable();if(av&&av.available===false){showToast('この iPhone ではヘルスケアを使えません');return false;}
+    await H.requestAuthorization({read:['steps','sleep','weight','bodyFat'],write:[]});
+    const s=_hsState();s.on=true;s.since=s.since||new Date().toISOString();_hsSave(s);
+    const n=await lhHealthSync(true);
+    showToast(n?`ヘルスケアから ${n}件 読み込みました`:'ヘルスケアとつなぎました');
+    return true;
+  }catch(e){showToast('ヘルスケアとつなげませんでした');return false;}
+}
+function lhHealthDisconnect(){const s=_hsState();s.on=false;_hsSave(s);showToast('ヘルスケアの読み込みを止めました（許可は iPhone の設定 → ヘルスケアで外せます）');}
+
+// days 日前から今日までを読む。入れた件数を返す
+async function lhHealthSync(force,days){
+  const H=lhHealthPlugin(),s=_hsState();
+  if(!H||!LH_HEALTH_NATIVE||!s.on)return 0;
+  if(!force&&s.at&&Date.now()-s.at<30*60000)return 0; // 30分に1回まで
+  days=days||7;
+  const end=new Date(),start=new Date();start.setDate(start.getDate()-days);start.setHours(0,0,0,0);
+  const range={startDate:start.toISOString(),endDate:end.toISOString()};
+  let n=0;
+  if(!db.health)db.health={};
+  const hd=ds=>{if(!db.health[ds])db.health[ds]={};return db.health[ds];};
+  // 歩数（日ごとの合計）
+  try{
+    const {samples}=await H.queryAggregated(Object.assign({dataType:'steps',bucket:'day',aggregation:'sum'},range));
+    (samples||[]).forEach(x=>{const v=Math.round(+x.value||0);if(!v)return;const ds=fmt(new Date(x.startDate));const h=hd(ds);if(h.steps!==v){h.steps=v;n++;}});
+  }catch(e){}
+  // 体重・体脂肪（その日の最後の値。手で入れた値は残す）
+  for(const [type,key] of [['weight','weight'],['bodyFat','bodyFat']]){
+    try{
+      const {samples}=await H.readSamples(Object.assign({dataType:type,limit:200},range));
+      const last={};(samples||[]).forEach(x=>{const ds=fmt(new Date(x.startDate));if(!last[ds]||x.startDate>last[ds].startDate)last[ds]=x;});
+      Object.entries(last).forEach(([ds,x])=>{let v=+x.value;if(!v)return;if(key==='bodyFat'&&v<=1)v=v*100;v=Math.round(v*10)/10;const h=hd(ds);if(h[key]==null||h[key]===''){h[key]=v;n++;}});
+    }catch(e){}
+  }
+  // 睡眠（眠っていた区間をつなげて、ひと晩ごとに寝た時刻・起きた時刻）
+  try{
+    const {samples}=await H.readSamples(Object.assign({dataType:'sleep',limit:1000},range));
+    const asleep=(samples||[]).filter(x=>!x.sleepState||!/awake|inBed|in_bed/i.test(String(x.sleepState))).map(x=>({s:new Date(x.startDate),e:new Date(x.endDate)})).filter(x=>x.e>x.s).sort((a,b)=>a.s-b.s);
+    const nights=[];
+    asleep.forEach(x=>{const l=nights[nights.length-1];if(l&&x.s-l.e<3*3600000){if(x.e>l.e)l.e=x.e;}else nights.push({s:x.s,e:x.e});});
+    nights.filter(x=>x.e-x.s>=2*3600000).forEach(x=>{
+      const key=fmt(new Date(x.s.getTime()-12*3600000)); // 寝始めた夜の日付（夜中の1時に寝ても前の日）
+      if(!db.sleep)db.sleep={};
+      const cur=db.sleep[key]||{};
+      if(cur.bedtime&&cur.wakeTime)return;
+      db.sleep[key]=Object.assign({},cur,{bedtime:cur.bedtime||_hsHM(x.s),wakeTime:cur.wakeTime||_hsHM(x.e),src:'health'});n++;
+    });
+  }catch(e){}
+  s.at=Date.now();s.last=n;_hsSave(s);
+  if(n){save(db);try{if(typeof renderHomeHero==='function')renderHomeHero();if(typeof renderCal==='function')renderCal();}catch(e){}}
+  return n;
+}
+
+// プロフィールの行と説明の画面
+function renderHealthRow(){
+  const row=document.querySelector('.me-row[data-me="health"]');if(!row)return;
+  row.hidden=!lhHealthAvailable();
+  const v=document.getElementById('me-health-val');if(v)v.textContent=_hsState().on?'つながっています':'つなぐ';
+}
+function openHealthSync(){
+  if(!lhHealthAvailable())return;
+  const s=_hsState();
+  document.getElementById('hs-ov')?.remove();
+  const ov=document.createElement('div');ov.className='aic-ov';ov.id='hs-ov';
+  const when=s.at?new Date(s.at):null;
+  ov.innerHTML=`<div class="aic-sheet" role="dialog" aria-modal="true" aria-labelledby="hs-title">
+    <div class="training-sheet-title" id="hs-title">❤️ ヘルスケアとつなぐ<button class="training-sheet-close" data-x aria-label="閉じる">✕</button></div>
+    <p class="lg-lead">iPhone の「ヘルスケア」から、<b>歩数・睡眠・体重・体脂肪</b>を自動で読み込みます。手で入れる手間がへります。</p>
+    <div class="lg-box"><div class="lg-box-h">読み込むもの</div><p>歩数（1日の合計）・睡眠（寝た時刻と起きた時刻）・体重・体脂肪率</p>
+      <div class="lg-box-h">しないこと</div><p>ヘルスケアへの書き込み・広告への利用。読み込んだ値は端末の中の記録に入れるだけで、運営者のサーバーには送りません（AI に相談したときに、その内容と一緒に送ることはあります）</p></div>
+    ${s.on?`<p class="lg-note">つながっています${when?`（最後に読み込んだ時刻 ${when.getMonth()+1}/${when.getDate()} ${_hsHM(when)}）`:''}</p>
+      <button type="button" class="aic-ok hs-now">今すぐ読み込む</button>
+      <button type="button" class="aic-no hs-off">読み込みを止める</button>`
+    :`<button type="button" class="aic-ok hs-on">ヘルスケアとつなぐ</button>`}
+    <p class="lg-note">許可はいつでも、iPhone の「設定」→「ヘルスケア」→「データアクセスとデバイス」→ LifeWith で変えられます</p>
+  </div>`;
+  document.body.appendChild(ov);
+  const close=()=>ov.remove();
+  ov.addEventListener('click',e=>{if(e.target===ov)close();});
+  ov.querySelector('[data-x]').onclick=close;
+  ov.querySelector('.hs-on')?.addEventListener('click',async()=>{await lhHealthConnect();close();renderHealthRow();});
+  ov.querySelector('.hs-now')?.addEventListener('click',async()=>{const n=await lhHealthSync(true);showToast(n?`${n}件 読み込みました`:'新しい記録はありませんでした');close();});
+  ov.querySelector('.hs-off')?.addEventListener('click',()=>{lhHealthDisconnect();close();renderHealthRow();});
+}
+// 起動のあと・アプリに戻ったときに読み込む（30分に1回まで）
+setTimeout(()=>{try{renderHealthRow();}catch(e){}lhHealthSync(false).catch(()=>{});},3000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')lhHealthSync(false).catch(()=>{});});
 // ── プレミアムのお試し中に「お金を払う価値」を見せる（v2.122.0） ─────────────────
 // お試し中か・いつ終わるかは native.js の LH_NATIVE.trial（RevenueCat）。確認用に localStorage 'lh_trial_test' = {"ends":"YYYY-MM-DD"} でも動く
 // やること: ①ホームのカード（あと何日・使ってみたい6つ・できたこと）②終わる2日前のふり返り（1回だけ）と通知 ③使った機能に ✓
