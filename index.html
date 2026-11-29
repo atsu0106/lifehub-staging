@@ -2078,6 +2078,12 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 .pw-steps li::before{content:'';position:absolute;left:-21px;top:3px;width:10px;height:10px;border-radius:50%;background:#4F46E5;}
 .pw-steps li b{font-size:12px;}
 .pw-steps li span{color:var(--fg3);font-size:11.5px;}
+
+/* ── キーボードと重ならない（v2.123.1）: --kb は js/keyboard.js が入れるキーボードの高さ ── */
+.aic-ov,.training-sheet,.hist-modal,.task-fb-sheet,.vid-fb,.prog-sheet,.bd-sheet-bg{padding-bottom:var(--kb,0px);box-sizing:border-box;transition:padding-bottom .12s ease-out;}
+.kb-open .aic-sheet{max-height:calc(100% - 12px);}
+.kb-open .training-sheet-body{max-height:calc(100% - 12px);}
+.kb-open .aic-sheet,.kb-open .training-sheet-body{padding-bottom:16px;}
 </style>
 </head>
 <body>
@@ -3600,7 +3606,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='63e5fd611a'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='efd75c5b23'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -4015,6 +4021,31 @@ const DOW=['日','月','火','水','木','金','土'];
 document.getElementById('hdr-date').textContent=
   `${NOW.getMonth()+1}月${NOW.getDate()}日（${DOW[NOW.getDay()]}）`;
 
+// ── キーボードと入力欄が重ならないようにする（v2.123.1） ─────────────────
+// 下から出てくる画面（.aic-ov など）は画面の下に固定されていて、キーボードが出ても動かない。
+// visualViewport でキーボードの高さを測り、CSS の --kb に入れる（style.css で下の余白にする）。
+// iPhoneアプリ版は Keyboard（resize: native）で画面そのものが縮むので、ここでは 0 になる。AI の画面は ai-chat.js が別に対応している
+(function(){
+  const vv=window.visualViewport;if(!vv)return;
+  const root=document.documentElement;
+  let last=-1;
+  function upd(){
+    const kb=Math.max(0,Math.round(window.innerHeight-vv.height-(vv.offsetTop||0)));
+    const v=kb>60?kb:0;
+    if(v===last)return;last=v;
+    root.style.setProperty('--kb',v+'px');
+    root.classList.toggle('kb-open',v>0);
+  }
+  vv.addEventListener('resize',upd,{passive:true});
+  vv.addEventListener('scroll',upd,{passive:true});
+  const isField=t=>t&&t.matches&&t.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=button]),textarea,select,[contenteditable="true"]');
+  document.addEventListener('focusin',e=>{
+    const t=e.target;if(!isField(t)||t.closest('#ai-modal'))return;
+    // キーボードが出きるまで少し待ってから、入力欄が見える所まで動かす（日本語の変換候補の列のぶんも）
+    [60,350,650].forEach(ms=>setTimeout(()=>{upd();if(document.activeElement===t){try{t.scrollIntoView({block:'center',behavior:ms<300?'auto':'smooth'});}catch(err){}}},ms));
+  });
+  document.addEventListener('focusout',()=>setTimeout(upd,300));
+})();
 // ── Tabs ──────────────────────────────────────────────────
 const fabNav=document.getElementById('fab-nav');
 const fabFloat=document.getElementById('fab-float');
