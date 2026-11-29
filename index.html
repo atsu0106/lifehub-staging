@@ -2005,6 +2005,42 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 .lg-actions{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px;}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lg-m.me,:root:not([data-theme="light"]) .lg-result{background:#25235a;color:#e0e3ff;}:root:not([data-theme="light"]) .lg-result.up,:root:not([data-theme="light"]) .lg-cut{background:#3a2616;color:#ffc89a;}}
 :root[data-theme="dark"] .lg-m.me,:root[data-theme="dark"] .lg-result{background:#25235a;color:#e0e3ff;}:root[data-theme="dark"] .lg-result.up,:root[data-theme="dark"] .lg-cut{background:#3a2616;color:#ffc89a;}
+/* ── 週のリーグ: 友達・ホームのカード（v2.123.0） ── */
+.lg-days{font-size:12px;color:var(--fg3);margin:0 0 4px;}
+.lg-sec{border:1px solid var(--border);border-radius:16px;padding:12px;margin:0 0 12px;background:var(--surface);}
+.lg-sec-h{font-weight:800;font-size:15px;margin:0 0 8px;}
+.lg-sec-h small{font-weight:600;font-size:12px;color:var(--fg3);margin-left:4px;}
+.lg-sec .lg-list{border-color:var(--border);}
+.lg-f{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--border);font-size:14px;}
+.lg-f:last-child{border-bottom:0;}
+.lg-f.me{background:#FFF7ED;font-weight:800;}
+.lg-code{display:flex;align-items:center;gap:8px;margin:8px 0 4px;}
+.lg-code span{font-size:12px;color:var(--fg3);}
+.lg-code b{flex:1;font-size:22px;letter-spacing:.12em;font-variant-numeric:tabular-nums;color:#4F46E5;}
+.lg-code .aic-ok{width:auto;margin:0;padding:0 16px;min-height:40px;}
+.lg-fjoin{display:flex;gap:8px;margin-top:10px;}
+.lg-fjoin input{flex:1;min-width:0;min-height:44px;border:1.5px solid var(--border);border-radius:12px;padding:0 12px;font:inherit;font-size:16px;letter-spacing:.08em;text-transform:uppercase;background:var(--bg);color:var(--fg);}
+.lg-fjoin .aic-no{width:auto;margin:0;padding:0 18px;min-height:44px;}
+.lg-link{display:block;border:0;background:none;color:var(--fg3);font:inherit;font-size:12px;text-decoration:underline;padding:6px 0 0;margin:4px auto 0;cursor:pointer;}
+.lg-vs{font-size:12.5px;color:var(--fg2);margin:2px 0 4px;}
+.lg-pub small{color:var(--fg3);font-size:11.5px;}
+.lg-card{border:1.5px solid #FB923C;background:linear-gradient(160deg,#FFF7ED,var(--surface) 65%);padding:14px;}
+.lgc-head{display:flex;gap:12px;align-items:center;}
+.lgc-ic{font-size:30px;line-height:1;}
+.lgc-head b,.lgc-main b{display:block;font-size:15.5px;}
+.lgc-head small,.lgc-main small{display:block;font-size:12px;color:var(--fg2);margin-top:2px;line-height:1.45;}
+.lgc-btns{display:flex;gap:8px;align-items:center;margin-top:12px;}
+.lgc-btns .aic-ok{flex:1;margin:0;}
+.lgc-later{border:0;background:none;color:var(--fg3);font:inherit;font-size:13px;padding:8px 10px;cursor:pointer;}
+.lgc-tap{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;}
+.lgc-main{flex:1;min-width:0;}
+.lgc-pt{text-align:right;}
+.lgc-pt b{display:block;font-size:24px;color:#C2410C;font-variant-numeric:tabular-nums;line-height:1.1;}
+.lgc-pt small{font-size:10.5px;color:var(--fg3);}
+.lgc-vs{margin-top:8px;font-size:12px;font-weight:700;color:var(--fg2);}
+.lgc-vs.up{color:#15803D;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lg-card{background:linear-gradient(160deg,#3a2616,var(--surface) 65%);}:root:not([data-theme="light"]) .lg-f.me{background:#3a2616;color:#ffc89a;}:root:not([data-theme="light"]) .lgc-vs.up{color:#86efac;}}
+:root[data-theme="dark"] .lg-card{background:linear-gradient(160deg,#3a2616,var(--surface) 65%);}:root[data-theme="dark"] .lg-f.me{background:#3a2616;color:#ffc89a;}:root[data-theme="dark"] .lgc-vs.up{color:#86efac;}
 .pw-save{font-style:normal;font-size:11px;font-weight:800;color:#C2410C;background:#FFF7ED;border-radius:6px;padding:1px 6px;margin-left:4px;} /* v2.121.2 */
 /* ── お試し中のカード・ふり返り・課金画面の流れ（v2.122.0） ── */
 .trial-card{border:1.5px solid #4F46E5;background:linear-gradient(160deg,#EEF2FF,var(--surface) 60%);padding:14px 14px 12px;}
@@ -2101,6 +2137,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
   <section id="tab-cal" class="tab on">
     <div id="home-hero" class="home-hero" hidden></div>
     <div id="trial-card" class="card trial-card" hidden></div>
+    <div id="league-card" class="card lg-card" hidden></div><!-- v2.123.0 週のリーグ（友達と勝負） -->
     <div id="tut-card" class="card tut-card" hidden></div>
     <div id="mm-home-card" class="card mm-home-card" hidden></div>
     <div id="ai-brief-card" class="ai-brief-card" hidden></div>
@@ -3563,7 +3600,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='a5df105fc5'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='63e5fd611a'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -5376,6 +5413,7 @@ async function endTraining(){
   if(msgEl)msgEl.textContent=endMsg;
   document.getElementById('bd-te')?.remove();if(typeof lhBuddyTrainEnd==='function')lhBuddyTrainEnd(); // v2.119.0 相棒
   if(typeof window.lhMaybeAskReview==='function')window.lhMaybeAskReview(); // v2.122.1 レビューのお願い（アプリ版だけ）
+  if(typeof lhLeagueNudge==='function')lhLeagueNudge(); // v2.123.0 週のリーグ: 今日のポイント
 }
 function closeTrainingEnd(){
   document.getElementById('mo-training-end').hidden=true;
@@ -12847,14 +12885,16 @@ var LH_RC_ENTITLEMENT='premium';
     })();
   }
 })();
-// ── 週のリーグ（v2.121.0） ─────────────────────────────
-// 同じ段の知らない人（最大20人）と、1週間（月曜〜日曜）の「がんばりポイント」で競う。Duolingo のリーグの形
+// ── 週のリーグ（v2.121.0・友達が一番 v2.123.0） ─────────────────────────────
+// 1週間（月曜〜日曜）の「がんばりポイント」で競う。①友達の組（コードを送って誘う・一番の売り）②みんなのリーグ（同じ段の知らない人・参加は選べる。Duolingo のリーグの形）
 // 出会いの入口にしない（research/ranking_20261129.md）: 名前は決まった言葉から選ぶだけ・メッセージ/フォロー/プロフィール画面なし
 // 送るのは 端末のランダムなID・名前の番号・日ごとのポイントの数字だけ（記録の中身は送らない）
 var LH_LEAGUE_PROD_ON=false;  // 本番の Web: 本番 Worker に /league を入れたら true
 var LH_LEAGUE_NATIVE=false;   // iPhoneアプリ: 初回申請の後のアップデートで true
 const LG_DEV_URL='https://lifehub-dev-ai.y-atsuhisa7234.workers.dev'; // staging・手元の確認用（ジョブズ専用の dev Worker）
 const LG_KEY='lh_league';
+const LG_CARD_HIDE='lh_league_card_hide';
+const LG_APP_URL='https://apps.apple.com/jp/app/id6840505955';
 // Worker（worker.js の LG_ADJ / LG_ANI）と同じ順番にする
 const LG_ADJ=['コツコツな','ねばり強い','朝型の','元気な','しずかな','まっすぐな','のんびりな','燃える','ていねいな','早寝の','がまん強い','ほがらかな','ひたむきな','かろやかな','どっしりした','きらめく'];
 const LG_ANI=[['クマ','🐻'],['トラ','🐯'],['ウサギ','🐰'],['ペンギン','🐧'],['キツネ','🦊'],['オオカミ','🐺'],['ウマ','🐴'],['イルカ','🐬'],['フクロウ','🦉'],['パンダ','🐼'],['リス','🐿️'],['タカ','🦅'],['カメ','🐢'],['ライオン','🦁'],['コアラ','🐨'],['シカ','🦌']];
@@ -12894,11 +12934,22 @@ async function lgCall(body){
 }
 async function lhLeagueSync(){
   const s=lgState();if(!s||!lhLeagueAvailable())return null;
-  const d=await lgCall({action:'sync',a:s.a,b:s.b,days:lgWeekDays().map(lhLeagueDayPts)});
+  const d=await lgCall({action:'sync',a:s.a,b:s.b,pub:s.pub!==false,days:lgWeekDays().map(lhLeagueDayPts)});
   const s2=lgState();if(!s2)return null; // 送っている間にやめた
   s2.last=d;s2.syncAt=Date.now();lgSave(s2);
   try{renderLeagueRow();}catch(e){}
   return d;
+}
+// 先週の同じ曜日までのポイント（端末の記録から。1人でも「先週の自分」と比べられる）
+function lgPrevSoFar(){
+  const days=lgWeekDays(),t=todayStr();let sum=0;
+  days.forEach(ds=>{if(ds<=t){const d=new Date(ds+'T00:00:00');d.setDate(d.getDate()-7);sum+=lhLeagueDayPts(fmt(d));}});
+  return sum;
+}
+function lgMineNow(){return lgWeekDays().map(lhLeagueDayPts).reduce((x,y)=>x+y,0);}
+function lgVsText(){
+  const now=lgMineNow(),prev=lgPrevSoFar(),df=now-prev;
+  return {now,prev,df,txt:`先週の同じ曜日まで ${prev} → 今週 ${now}（${df>=0?'+':''}${df}）`};
 }
 // プロフィールの行
 function renderLeagueRow(){
@@ -12906,7 +12957,42 @@ function renderLeagueRow(){
   row.hidden=!lhLeagueAvailable();
   const v=document.getElementById('me-league-val');if(!v)return;
   const s=lgState();
-  v.textContent=!s?'参加する':s.last?`${LG_TIER_IC[s.last.tier]||''} ${s.last.rank}位`:'参加中';
+  const f=s&&s.last&&s.last.friends;
+  v.textContent=!s?'友達と勝負':f&&f.members&&f.members.length>1?`友達の中で${f.rank}位`:s.last&&s.last.pub!==false&&s.last.rank?`${LG_TIER_IC[s.last.tier]||''} ${s.last.rank}位`:'参加中';
+  try{renderLeagueCard();}catch(e){}
+}
+// ホームのカード。参加前は「友達と1週間で勝負しよう」、参加中は順位と先週との比べ
+function renderLeagueCard(){
+  const el=document.getElementById('league-card');if(!el)return;
+  if(!lhLeagueAvailable()){el.hidden=true;return;}
+  const s=lgState();
+  if(!s){
+    let hide=0;try{hide=+localStorage.getItem(LG_CARD_HIDE)||0;}catch(e){}
+    if(Date.now()<hide){el.hidden=true;return;}
+    el.hidden=false;
+    el.innerHTML=`<div class="lgc-head"><span class="lgc-ic">🏆</span><div><b>友達と1週間で勝負しよう</b><small>記録するだけでポイント。コードを送るだけで、同じランキングに</small></div></div>
+      <div class="lgc-btns"><button type="button" class="aic-ok lgc-go">はじめる</button><button type="button" class="lgc-later">今はしない</button></div>`;
+    el.querySelector('.lgc-go').onclick=()=>openLeague();
+    el.querySelector('.lgc-later').onclick=()=>{try{localStorage.setItem(LG_CARD_HIDE,String(Date.now()+14*86400000));}catch(e){}el.hidden=true;};
+    return;
+  }
+  const d=s.last,f=d&&d.friends,v=lgVsText();
+  let main;
+  if(f&&f.members&&f.members.length>1)main=`<b>友達の中で ${f.rank}位</b><small>${f.members.length}人の組</small>`;
+  else if(f)main=`<b>友達を誘おう</b><small>コード ${esc(f.code)} を送ると、同じ組になれます</small>`;
+  else if(d&&d.pub!==false&&d.rank)main=`<b>${LG_TIER_IC[d.tier]||''}${esc(d.tierName||'')}リーグ ${d.rank}位</b><small>友達とも勝負できます</small>`;
+  else main=`<b>友達を誘おう</b><small>コードを作って送ると、友達と勝負できます</small>`;
+  el.hidden=false;
+  el.innerHTML=`<button type="button" class="lgc-tap"><span class="lgc-ic">🏆</span><span class="lgc-main">${main}</span><span class="lgc-pt"><b>${v.now}</b><small>今週のポイント</small></span></button>
+    <div class="lgc-vs ${v.df>=0?'up':'down'}">${esc(v.txt)}</div>`;
+  el.querySelector('.lgc-tap').onclick=()=>openLeague();
+}
+// トレーニングを終えたら、今日のポイントを見せる（参加中だけ）
+function lhLeagueNudge(){
+  if(!lhLeagueAvailable()||!lgState())return;
+  const p=lhLeagueDayPts(todayStr());
+  try{showToast(`🏆 今日 +${p}ポイント（今週 ${lgMineNow()}）`);}catch(e){}
+  setTimeout(()=>{lhLeagueSync().catch(()=>{});},1500);
 }
 // 名前（a: 言葉の番号, b: 動物の番号）
 function lgNameOf(a,b){return (LG_ADJ[a]||LG_ADJ[0])+(LG_ANI[b]||LG_ANI[0])[0];}
@@ -12936,15 +13022,15 @@ function openLeague(){
 function _lgIntro(){
   let a=lgRand(LG_ADJ.length),b=lgRand(LG_ANI.length);
   const ov=lgSheet(`<div class="training-sheet-title" id="lg-title">🏆 週のリーグ<button class="training-sheet-close" data-x aria-label="閉じる">✕</button></div>
-    <p class="lg-lead">同じくらいの段の、知らない人（最大20人）と、1週間の<b>がんばりポイント</b>で競います。毎週月曜に新しいグループになります。</p>
+    <p class="lg-lead"><b>友達と、1週間のがんばりポイントで勝負</b>できます。記録するだけでポイントがたまり、コードを送るだけで同じランキングに入れます。毎週月曜にリセット。</p>
     <div class="lg-box"><div class="lg-box-h">ポイントのため方</div>${LG_HOW}</div>
     <div class="lg-box"><div class="lg-box-h">ほかの人に見えるもの</div><p>名前・絵・今週のポイント・順位 <b>だけ</b></p>
       <div class="lg-box-h">見えないもの</div><p>記録の中身・体重・年齢・性別・住んでいる所・ジム</p>
       <p class="lg-note">メッセージやフォローの機能はありません。名前は下の言葉の組み合わせから選びます（自分では書けません）</p></div>
-    <div class="lg-box"><div class="lg-box-h">段</div><p>${LG_TIER_IC.map((ic,i)=>ic+LG_TIERS[i]).join(' → ')}</p><p class="lg-note">週の終わりに上位5人が上の段へ。下がるのは、その週0ポイントだったときだけです</p></div>
     <div class="lg-namepick"><span class="lg-name-ic"></span><span class="lg-name-tx"></span><button type="button" class="lg-reroll">🎲 ほかの名前</button></div>
+    <label class="lg-agree lg-pub"><input type="checkbox" id="lg-pub" checked><span><b>みんなのリーグにも参加する</b><br><small>知らない人（最大20人）とも競います。${LG_TIER_IC.map((ic,i)=>ic+LG_TIERS[i]).join('→')}の段があり、上位5人が上の段へ。あとから変えられます</small></span></label>
     <label class="lg-agree"><input type="checkbox" id="lg-agree"><span><a href="${legalUrl('terms')}" target="_blank" rel="noopener">利用規約</a>の「週のリーグ」（出会い・交際目的の利用の禁止など）に同意する</span></label>
-    <button type="button" class="aic-ok lg-join" disabled>参加する</button>
+    <button type="button" class="aic-ok lg-join" disabled>はじめる</button>
     <p class="lg-note">いつでもやめられます。やめると、サーバーにあるリーグの記録も消えます</p>`);
   const paint=()=>{ov.querySelector('.lg-name-ic').textContent=LG_ANI[b][1];ov.querySelector('.lg-name-tx').textContent=lgNameOf(a,b);};
   paint();
@@ -12953,9 +13039,9 @@ function _lgIntro(){
   ag.onchange=()=>{jb.disabled=!ag.checked;};
   jb.onclick=async()=>{
     jb.disabled=true;jb.textContent='参加しています…';
-    lgSave({a,b,at:new Date().toISOString()});
+    lgSave({a,b,pub:!!ov.querySelector('#lg-pub').checked,at:new Date().toISOString()});
     try{const d=await lhLeagueSync();if(d){_lgBoard(d,false);showToast('週のリーグに参加しました');}}
-    catch(e){lgSave(null);jb.disabled=false;jb.textContent='参加する';showToast('つながりませんでした。時間をおいてお試しください');}
+    catch(e){lgSave(null);jb.disabled=false;jb.textContent='はじめる';showToast('つながりませんでした。時間をおいてお試しください');}
   };
 }
 function _lgDaysLeft(next){
@@ -12973,17 +13059,42 @@ function _lgBoard(d,loading){
     res=`<div class="lg-result ${up?'up':down?'down':''}">${up?`🎉 先週は${r.rank}位！ ${LG_TIER_IC[r.to]}${LG_TIERS[r.to]}リーグに上がりました`:down?`先週は記録がありませんでした。${LG_TIERS[r.to]}リーグから、またはじめましょう`:`先週は${r.rank}位（${r.total}ポイント）。今週も続けましょう`}</div>`;
     s.resultSeen=d.week;lgSave(s);
   }
+  const f=d&&d.friends,pub=s.pub!==false;
+  const fl=f&&f.members?f.members.map((m,i)=>`<li class="lg-f${m.me?' me':''}"><span class="lg-rk">${i+1}</span><span class="lg-ic">${esc(m.icon)}</span><span class="lg-nm">${esc(m.name)}${m.me?' <small>（あなた）</small>':''}</span><span class="lg-pt">${m.total}</span></li>`).join(''):'';
+  const fbox=f?`<div class="lg-sec"><div class="lg-sec-h">👥 友達 <small>${f.members.length} / ${f.max||20}人</small></div>
+      <ol class="lg-list">${fl}</ol>
+      ${f.members.length<2?'<p class="lg-note">コードを送って、友達を誘いましょう。入ると、ここに並びます</p>':''}
+      <div class="lg-code"><span>コード</span><b>${esc(f.code)}</b><button type="button" class="aic-ok lg-share">友達に送る</button></div>
+      <button type="button" class="lg-link lg-fleave">この組からぬける</button></div>`
+    :`<div class="lg-sec"><div class="lg-sec-h">👥 友達と勝負する</div>
+      <p class="lg-note">コードを作って送ると、友達と同じランキングになります（20人まで）。見えるのは名前・絵・ポイントだけです</p>
+      <button type="button" class="aic-ok lg-fnew">コードを作って送る</button>
+      <div class="lg-fjoin"><input id="lg-code-in" inputmode="latin" autocapitalize="characters" autocomplete="off" maxlength="6" placeholder="もらったコード（6文字）" aria-label="友達のコード"><button type="button" class="aic-no lg-fjoin-btn">入る</button></div></div>`;
   const list=d&&d.members?d.members.map((m,i)=>`${d.up&&i===d.up&&d.members.length>d.up?'<li class="lg-cut">ここまでが上の段へ</li>':''}<li class="lg-m${m.me?' me':''}"><span class="lg-rk">${i+1}</span><span class="lg-ic">${esc(m.icon)}</span><span class="lg-nm">${esc(m.name)}${m.me?' <small>（あなた）</small>':''}</span><span class="lg-pt">${m.total}</span></li>`).join(''):'';
   const few=d&&d.members&&d.members.length<5?'<p class="lg-note">まだ参加している人が少ないグループです。参加する人が増えると、ここに並びます</p>':'';
   const ov=lgSheet(`<div class="training-sheet-title" id="lg-title">🏆 週のリーグ<button class="training-sheet-close" data-x aria-label="閉じる">✕</button></div>
     ${res}
-    <div class="lg-tier"><span class="lg-tier-ic">${d?LG_TIER_IC[d.tier]||'🥉':'🏆'}</span><span><b>${d?esc(d.tierName)+'リーグ':'週のリーグ'}</b><small>${d?_lgDaysLeft(d.next):''}</small></span></div>
+    <p class="lg-days">${d?_lgDaysLeft(d.next):''}</p>
     <p class="lg-status">${loading?'最新の順位を読み込んでいます…':''}</p>
-    <ol class="lg-list">${list}</ol>${few}
-    <div class="lg-box"><div class="lg-box-h">今週のあなた ${mine}ポイント</div><div class="lg-week">${pts.map((p,i)=>`<span class="lg-day${days[i]===todayStr()?' today':''}"><i style="height:${Math.round(p/80*36)+2}px"></i><small>${dl[i]}</small></span>`).join('')}</div></div>
+    ${fbox}
+    ${pub?`<div class="lg-sec"><div class="lg-tier"><span class="lg-tier-ic">${d?LG_TIER_IC[d.tier]||'🥉':'🏆'}</span><span><b>みんなのリーグ・${d?esc(d.tierName):''}</b><small>知らない人と。上位${d&&d.up?d.up:5}人が上の段へ</small></span></div>
+    <ol class="lg-list">${list}</ol>${few}<button type="button" class="lg-link lg-pub-off">みんなのリーグをやめる（友達の組は続く）</button></div>`
+    :`<div class="lg-sec"><div class="lg-sec-h">🌏 みんなのリーグ</div><p class="lg-note">知らない人（最大20人）とも競えます。見えるのは名前・絵・ポイントだけです</p><button type="button" class="aic-no lg-pub-on">みんなのリーグにも参加する</button></div>`}
+    <div class="lg-box"><div class="lg-box-h">今週のあなた ${mine}ポイント</div><p class="lg-vs">${esc(lgVsText().txt)}</p><div class="lg-week">${pts.map((p,i)=>`<span class="lg-day${days[i]===todayStr()?' today':''}"><i style="height:${Math.round(p/80*36)+2}px"></i><small>${dl[i]}</small></span>`).join('')}</div></div>
     <details class="lg-box"><summary>ポイントのため方</summary>${LG_HOW}</details>
     <div class="lg-actions"><button type="button" class="aic-no lg-rename">名前を変える（${esc(lgNameOf(s.a,s.b))}）</button><button type="button" class="aic-no lg-leave">リーグをやめる</button></div>
     <p class="lg-note">メッセージやフォローの機能はありません。困ったことがあれば <a href="mailto:lifewith.support@gmail.com?subject=${encodeURIComponent('週のリーグについて')}">lifewith.support@gmail.com</a> へ</p>`);
+  const refresh=async()=>{try{const d2=await lhLeagueSync();if(d2)_lgBoard(d2,false);}catch(e){showToast('つながりませんでした。時間をおいてお試しください');}};
+  const fcall=async(body,okMsg)=>{
+    try{const r=await lgCall(body);const s2=lgState();if(s2&&s2.last){s2.last.friends=r.friends;lgSave(s2);}_lgBoard(s2&&s2.last,false);renderLeagueRow();if(okMsg)showToast(okMsg);return r;}
+    catch(e){const m=String(e.message||'');showToast(m==='no_code'?'そのコードの組は見つかりませんでした':m==='full'?'その組はいっぱいです（20人まで）':m==='bad_code'?'コードは6文字です':'つながりませんでした。時間をおいてお試しください');return null;}
+  };
+  ov.querySelector('.lg-share')?.addEventListener('click',()=>lgShare(f.code));
+  ov.querySelector('.lg-fnew')?.addEventListener('click',async()=>{const r=await fcall({action:'friend_new'},'コードを作りました');if(r&&r.friends)lgShare(r.friends.code);});
+  ov.querySelector('.lg-fjoin-btn')?.addEventListener('click',()=>{const c=(ov.querySelector('#lg-code-in').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6){showToast('コードは6文字です');return;}fcall({action:'friend_join',code:c},'友達の組に入りました');});
+  ov.querySelector('.lg-fleave')?.addEventListener('click',()=>{if(confirm('この友達の組からぬけますか？'))fcall({action:'friend_leave'},'友達の組からぬけました');});
+  ov.querySelector('.lg-pub-off')?.addEventListener('click',()=>{if(!confirm('みんなのリーグをやめますか？ 友達の組は続きます'))return;const s2=lgState();if(!s2)return;s2.pub=false;lgSave(s2);refresh();});
+  ov.querySelector('.lg-pub-on')?.addEventListener('click',()=>{const s2=lgState();if(!s2)return;s2.pub=true;lgSave(s2);refresh();});
   ov.querySelector('.lg-rename').onclick=async()=>{
     const s2=lgState();if(!s2)return;s2.a=lgRand(LG_ADJ.length);s2.b=lgRand(LG_ANI.length);lgSave(s2);
     try{const d2=await lhLeagueSync();if(d2)_lgBoard(d2,false);}catch(e){_lgBoard(d,false);}
@@ -12994,11 +13105,20 @@ function _lgBoard(d,loading){
     lgSave(null);ov.remove();renderLeagueRow();showToast('週のリーグをやめました');
   };
 }
+// 友達に送る（シェアの画面。なければコピー）
+async function lgShare(code){
+  const text=`LifeWith の「週のリーグ」で1週間勝負しよう！ アプリの「プロフィール → 週のリーグ」でコード ${code} を入れてね`;
+  try{if(navigator.share){await navigator.share({text,url:LG_APP_URL});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  try{await navigator.clipboard.writeText(text+' '+LG_APP_URL);showToast('送る文をコピーしました');}catch(e){showToast('コード: '+code);}
+}
 // 参加中なら、アプリを閉じるとき（10分に1回まで）と開いたとき（1時間に1回まで）にポイントを送る
 (function(){
   const due=ms=>{const s=lgState();return s&&lhLeagueAvailable()&&(!s.syncAt||Date.now()-s.syncAt>ms);};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&due(10*60000))lhLeagueSync().catch(()=>{});});
   setTimeout(()=>{try{renderLeagueRow();}catch(e){}if(due(60*60000))lhLeagueSync().catch(()=>{});},4000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){try{renderLeagueCard();}catch(e){}}});
+  // 記録を保存したらホームのカードの数字を直す（少しまとめてから）
+  if(typeof save==='function'){const orig=save;let t=0;save=function(){const r=orig.apply(this,arguments);clearTimeout(t);t=setTimeout(()=>{try{renderLeagueCard();}catch(e){}},400);return r;};}
 })();
 // ── プレミアムのお試し中に「お金を払う価値」を見せる（v2.122.0） ─────────────────
 // お試し中か・いつ終わるかは native.js の LH_NATIVE.trial（RevenueCat）。確認用に localStorage 'lh_trial_test' = {"ends":"YYYY-MM-DD"} でも動く
