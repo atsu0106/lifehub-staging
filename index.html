@@ -3620,7 +3620,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='01f0ce53dd'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='a9ea5ccdf1'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -12289,7 +12289,7 @@ function openConditionSheet(){
   const c=lhCondition();
   const el=_vlSheet('cond-sheet',`
     <div class="training-sheet-title">今日の調子<button class="training-sheet-close" data-x>✕</button></div>
-    <div class="cond-big"><b>${c.score}</b><span>${esc(c.label)}</span></div>
+    <div class="cond-big"><b>${c.sick?'🤒':c.score}</b><span>${esc(c.label)}</span></div>
     <ul class="cond-list">${c.parts.map(p=>`<li><span class="cond-k">${p.k}</span><span class="cond-bar"><i style="width:${Math.round(p.v/p.max*100)}%"></i></span><span class="cond-v">${p.v}/${p.max}</span><small>${esc(p.note)}</small></li>`).join('')}</ul>
     <p class="fr-lead">${c.partial?'睡眠や食事を記録すると、もっと正確になります。':''}睡眠・この2日のトレーニング量・昨日の食事から計算した目安です。体調が悪いときは無理をしないでください</p>
     ${c.score<60&&!c.sick?'<button type="button" class="vl-import-btn primary" id="cond-light">今日は軽めにする</button>':''}
