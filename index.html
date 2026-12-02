@@ -3647,7 +3647,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='5d46af5545'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='285e139905'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -13455,13 +13455,20 @@ var SHOT_KINDS={
   workout:{label:'筋トレ',ic:'🏋️',hint:'筋トレ記録アプリの画面（種目・重さ・回数が見えるもの）'},
 };
 function _shotPrompt(kind){
-  const head='これは別の健康・記録アプリの画面のスクリーンショットです。画面に書かれている数字と文字だけを読み取ってください。見えない値は推測せず null にしてください。日付が年なしで書かれていたら、年は null でかまいません。\n';
-  if(kind==='sleep')return head+'睡眠の記録（ひと晩ごと）を読み取ります。以下のJSONだけを返してください（コードブロック不要）:\n{"nights":[{"wake_date":"YYYY-MM-DD または null","bedtime":"HH:MM（寝た・入眠した時刻・24時間表記）","wake":"HH:MM（起きた時刻・24時間表記）"}]}\n寝た時刻・起きた時刻が読めないときは nights を空の配列にしてください。';
-  if(kind==='meal')return head+'食事の記録を読み取ります。以下のJSONだけを返してください（コードブロック不要）:\n{"date":"YYYY-MM-DD または null","items":[{"slot":"breakfast|lunch|dinner|snack（朝食・昼食・夕食・間食。わからなければ snack）","name":"料理名や食品名","kcal":数値またはnull,"protein":たんぱく質のg数またはnull}]}\n合計の行や目標の数字は items に入れないでください。';
-  return head+'筋トレの記録を読み取ります。以下のJSONだけを返してください（コードブロック不要）:\n{"date":"YYYY-MM-DD または null","exercises":[{"name":"種目名（日本語）","sets":[{"w":重さkg（数値・自重なら0）,"r":回数（数値）}]}]}';
+  const head='これは別の健康・記録アプリの画面のスクリーンショットです。画面に書かれている数字と文字だけを読み取ってください。見えない値は推測せず null にしてください。日付は YYYY-MM-DD で。年が書かれていなければ MM-DD だけでかまいません（例: 12月1日 → 12-01）。\n';
+  if(kind==='sleep')return head+'睡眠の記録（ひと晩ごと）を読み取ります。以下のJSONだけを返してください（コードブロック不要）:\n{"nights":[{"wake_date":"YYYY-MM-DD か MM-DD、なければ null","bedtime":"HH:MM（寝た・入眠した時刻・24時間表記）","wake":"HH:MM（起きた時刻・24時間表記）"}]}\n寝た時刻・起きた時刻が読めないときは nights を空の配列にしてください。';
+  if(kind==='meal')return head+'食事の記録を読み取ります。以下のJSONだけを返してください（コードブロック不要）:\n{"date":"YYYY-MM-DD か MM-DD、なければ null","items":[{"slot":"breakfast|lunch|dinner|snack（朝食・昼食・夕食・間食。わからなければ snack）","name":"料理名や食品名","kcal":数値またはnull,"protein":たんぱく質のg数またはnull}]}\n合計の行や目標の数字は items に入れないでください。';
+  return head+'筋トレの記録を読み取ります。以下のJSONだけを返してください（コードブロック不要）:\n{"date":"YYYY-MM-DD か MM-DD、なければ null","exercises":[{"name":"種目名（日本語）","sets":[{"w":重さkg（数値・自重なら0）,"r":回数（数値）}]}]}';
 }
 function _shotHM(s){const m=String(s||'').match(/^(\d{1,2}):(\d{2})/);if(!m)return null;const h=+m[1],mi=+m[2];return h<24&&mi<60?`${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}`:null;}
-function _shotDate(s,fallback){const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return fallback;const d=fmt(new Date(+m[1],+m[2]-1,+m[3]));return d<=todayStr()?d:fallback;}
+function _shotDate(s,fallback){
+  s=String(s||'');const t=todayStr();
+  let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if(m){const d=fmt(new Date(+m[1],+m[2]-1,+m[3]));return d<=t?d:fallback;}
+  m=s.match(/^(\d{1,2})-(\d{1,2})$/); // 年なし: 今年。未来になるなら去年
+  if(m){const y=+t.slice(0,4);let d=fmt(new Date(y,+m[1]-1,+m[2]));if(d>t)d=fmt(new Date(y-1,+m[1]-1,+m[2]));return d;}
+  return fallback;
+}
 // 睡眠: 起きた日と時刻から、db.sleep の日付（寝始めた夜の日付）を決める
 function lhShotSleepKey(wakeDate,bed,wake){
   const [bh,bm]=bed.split(':').map(Number),[wh,wm]=wake.split(':').map(Number);
