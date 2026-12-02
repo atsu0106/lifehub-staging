@@ -2100,6 +2100,16 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 
 /* v2.126.0 目安の根拠へのリンク */
 .hp-evidence{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:#4F46E5;text-decoration:none;}
+
+/* ── 他のアプリから（v2.127.0） ── */
+.shot-list{list-style:none;margin:6px 0 12px;padding:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);}
+.shot-list li{border-bottom:1px solid var(--border);}
+.shot-list li:last-child{border-bottom:0;}
+.shot-list label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;font-size:14px;line-height:1.45;}
+.shot-list input{width:18px;height:18px;margin-top:2px;flex-shrink:0;}
+.mg-btns{display:flex;gap:8px;flex-wrap:wrap;}
+.mg-btns .aic-no{width:auto;flex:1;margin:0;}
+.sl-shot-btn{margin-top:6px;}
 </style>
 </head>
 <body>
@@ -2249,6 +2259,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
       <button type="button" class="me-row" data-me="tasks"><span class="me-ic">✅</span><span class="me-lbl">タスク</span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="league" hidden><span class="me-ic">🏆</span><span class="me-lbl">週のリーグ</span><span class="me-val" id="me-league-val"></span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="health" hidden><span class="me-ic">❤️</span><span class="me-lbl">ヘルスケア</span><span class="me-val" id="me-health-val"></span><span class="me-go">›</span></button>
+      <button type="button" class="me-row" data-me="migrate"><span class="me-ic">🔄</span><span class="me-lbl">他のアプリから</span><span class="me-val">移る・いっしょに使う</span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="vlists"><span class="me-ic">📺</span><span class="me-lbl">マイ動画リスト</span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="settings"><span class="me-ic">⚙️</span><span class="me-lbl">設定</span><span class="me-go">›</span></button>
     </div>
@@ -3636,7 +3647,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='4709a47af4'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='5d46af5545'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -4184,6 +4195,7 @@ document.querySelectorAll('.me-row').forEach(b=>b.onclick=()=>{
   else if(k==='tasks')switchToTab('tasks');
   else if(k==='league'){if(typeof openLeague==='function')openLeague();} // v2.121.0
   else if(k==='health'){if(typeof openHealthSync==='function')openHealthSync();} // v2.124.0
+  else if(k==='migrate'){if(typeof openMigrate==='function')openMigrate();} // v2.127.0
   else if(k==='vlists'){if(typeof openVideoLists==='function')openVideoLists();}
   else if(k==='profile'){if(typeof openBodyProfile==='function')openBodyProfile();} // v2.111.0
   else if(k==='settings')document.getElementById('hdr-settings').click();
@@ -13431,6 +13443,167 @@ function openHealthSync(){
 // 起動のあと・アプリに戻ったときに読み込む（30分に1回まで）
 setTimeout(()=>{try{renderHealthRow();}catch(e){}lhHealthSync(false).catch(()=>{});},3000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')lhHealthSync(false).catch(()=>{});});
+// ── 他のアプリから移る・いっしょに使う（v2.127.0） ─────────────────
+// ①スクショから取り込む（睡眠・食事・筋トレ）: ほかのアプリの画面のスクショを AI が読み、確認してから記録する
+//    データを書き出せないアプリ（睡眠アプリなど）と並行して使う人のため。手で入れた記録は上書きしない
+// ②案内ページ: ヘルスケア（1.1）・CSV（Hevy・Strong・汎用）・スクショ・手で入れる、を1か所に
+// AI に送るのはスクショの画像だけ（記録は送らない）。AI の同意がある人だけ。Worker の枠は 'shot'
+// ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない（TDZ回避）
+var SHOT_KINDS={
+  sleep:{label:'睡眠',ic:'😴',hint:'睡眠アプリの結果の画面（寝た時刻・起きた時刻が見えるもの）'},
+  meal:{label:'食事',ic:'🍽️',hint:'食事記録アプリの1日の画面（料理名・カロリーが見えるもの）'},
+  workout:{label:'筋トレ',ic:'🏋️',hint:'筋トレ記録アプリの画面（種目・重さ・回数が見えるもの）'},
+};
+function _shotPrompt(kind){
+  const head='これは別の健康・記録アプリの画面のスクリーンショットです。画面に書かれている数字と文字だけを読み取ってください。見えない値は推測せず null にしてください。日付が年なしで書かれていたら、年は null でかまいません。\n';
+  if(kind==='sleep')return head+'睡眠の記録（ひと晩ごと）を読み取ります。以下のJSONだけを返してください（コードブロック不要）:\n{"nights":[{"wake_date":"YYYY-MM-DD または null","bedtime":"HH:MM（寝た・入眠した時刻・24時間表記）","wake":"HH:MM（起きた時刻・24時間表記）"}]}\n寝た時刻・起きた時刻が読めないときは nights を空の配列にしてください。';
+  if(kind==='meal')return head+'食事の記録を読み取ります。以下のJSONだけを返してください（コードブロック不要）:\n{"date":"YYYY-MM-DD または null","items":[{"slot":"breakfast|lunch|dinner|snack（朝食・昼食・夕食・間食。わからなければ snack）","name":"料理名や食品名","kcal":数値またはnull,"protein":たんぱく質のg数またはnull}]}\n合計の行や目標の数字は items に入れないでください。';
+  return head+'筋トレの記録を読み取ります。以下のJSONだけを返してください（コードブロック不要）:\n{"date":"YYYY-MM-DD または null","exercises":[{"name":"種目名（日本語）","sets":[{"w":重さkg（数値・自重なら0）,"r":回数（数値）}]}]}';
+}
+function _shotHM(s){const m=String(s||'').match(/^(\d{1,2}):(\d{2})/);if(!m)return null;const h=+m[1],mi=+m[2];return h<24&&mi<60?`${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}`:null;}
+function _shotDate(s,fallback){const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return fallback;const d=fmt(new Date(+m[1],+m[2]-1,+m[3]));return d<=todayStr()?d:fallback;}
+// 睡眠: 起きた日と時刻から、db.sleep の日付（寝始めた夜の日付）を決める
+function lhShotSleepKey(wakeDate,bed,wake){
+  const [bh,bm]=bed.split(':').map(Number),[wh,wm]=wake.split(':').map(Number);
+  const w=new Date(wakeDate+'T00:00:00');w.setHours(wh,wm,0,0);
+  const b=new Date(w);b.setHours(bh,bm,0,0);if(b>=w)b.setDate(b.getDate()-1); // 寝た時刻が起きた時刻より後なら前の日
+  return fmt(new Date(b.getTime()-12*3600000));
+}
+// AI の返事（JSON）を、記録に入れられる形にする
+function lhShotNormalize(kind,j){
+  const today=todayStr();
+  if(kind==='sleep'){
+    return (j&&Array.isArray(j.nights)?j.nights:[]).map(n=>{
+      const bed=_shotHM(n.bedtime),wake=_shotHM(n.wake);if(!bed||!wake)return null;
+      const wd=_shotDate(n.wake_date,today);
+      return {key:lhShotSleepKey(wd,bed,wake),bedtime:bed,wakeTime:wake};
+    }).filter(Boolean);
+  }
+  if(kind==='meal'){
+    const ds=_shotDate(j&&j.date,(st&&st.mlDate)||today);
+    return (j&&Array.isArray(j.items)?j.items:[]).map(it=>{
+      const name=String(it.name||'').trim().slice(0,60);if(!name)return null;
+      const slot=['breakfast','lunch','dinner','snack'].includes(it.slot)?it.slot:'snack';
+      const kcal=+it.kcal>0?Math.round(+it.kcal):null,protein=+it.protein>0?Math.round(+it.protein*10)/10:null;
+      return {ds,slot,name,kcal,protein};
+    }).filter(Boolean);
+  }
+  const ds=_shotDate(j&&j.date,(st&&st.woDate)||today);
+  return (j&&Array.isArray(j.exercises)?j.exercises:[]).map(e=>{
+    const name=String(e.name||'').trim().slice(0,40);if(!name)return null;
+    const sets=(Array.isArray(e.sets)?e.sets:[]).map(s=>({w:Math.max(0,+s.w||0),r:Math.max(0,Math.round(+s.r||0))})).filter(s=>s.r>0).slice(0,20);
+    return sets.length?{ds,name,sets}:null;
+  }).filter(Boolean);
+}
+// 記録に入れる（手で入れた記録は上書きしない）。入れた件数を返す
+function lhShotSave(kind,rows){
+  let n=0;
+  if(kind==='sleep'){
+    if(!db.sleep)db.sleep={};
+    rows.forEach(r=>{const cur=db.sleep[r.key]||{};if(cur.bedtime&&cur.wakeTime)return;db.sleep[r.key]=Object.assign({},cur,{bedtime:cur.bedtime||r.bedtime,wakeTime:cur.wakeTime||r.wakeTime,src:'shot'});n++;});
+  }else if(kind==='meal'){
+    if(!db.meals)db.meals={};
+    rows.forEach(r=>{
+      const d=db.meals[r.ds]||(db.meals[r.ds]={breakfast:[],lunch:[],dinner:[],snack:[]});
+      const arr=d[r.slot]||(d[r.slot]=[]);
+      if(arr.some(x=>x.name===r.name&&(+x.kcal||0)===(+r.kcal||0)))return; // 同じ物は二重に入れない
+      arr.push(Object.assign({id:(typeof uid==='function'?uid():Math.random().toString(36).slice(2)),name:r.name,src:'shot'},r.kcal!=null?{kcal:r.kcal}:{},r.protein!=null?{protein:r.protein}:{}));n++;
+    });
+  }else{
+    rows.forEach(r=>{
+      const ex=(db.workouts[r.ds]||[]).find(e=>e.name===r.name);
+      const sig=s=>s.map(x=>`${x.w}x${x.r}`).join(',');
+      if(ex&&sig(ex.sets||[])===sig(r.sets))return;
+      addWorkoutSets(r.ds,r.name,'weight',r.sets);n++;
+    });
+  }
+  if(n){save(db);['renderSleepTab','renderMeals','renderWo','renderHomeHero','renderStoicToday','renderStreaks'].forEach(f=>{try{if(typeof window[f]==='function')window[f]();}catch(e){}});}
+  return n;
+}
+function _shotRowText(kind,r){
+  if(kind==='sleep')return `${+r.key.slice(5,7)}/${+r.key.slice(8)}の夜　${r.bedtime} → ${r.wakeTime}`;
+  if(kind==='meal')return `${({breakfast:'朝食',lunch:'昼食',dinner:'夕食',snack:'間食'})[r.slot]}　${r.name}${r.kcal!=null?`　${r.kcal}kcal`:''}${r.protein!=null?`・たんぱく質${r.protein}g`:''}`;
+  return `${r.name}　${r.sets.map(s=>`${s.w}kg×${s.r}`).join(' / ')}`;
+}
+function _shotSheet(html){
+  document.getElementById('shot-ov')?.remove();
+  const ov=document.createElement('div');ov.className='aic-ov';ov.id='shot-ov';
+  ov.innerHTML=`<div class="aic-sheet" role="dialog" aria-modal="true">${html}</div>`;
+  ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();});
+  document.body.appendChild(ov);
+  ov.querySelector('[data-x]')?.addEventListener('click',()=>ov.remove());
+  return ov;
+}
+// スクショを選んで読み取る
+async function lhShotImport(kind){
+  const K=SHOT_KINDS[kind];if(!K)return;
+  if(!(await aiRequireConsent()))return;
+  const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=async()=>{
+    const file=inp.files&&inp.files[0];if(!file)return;
+    const ov=_shotSheet(`<div class="training-sheet-title">${K.ic} スクショから取り込む（${K.label}）<button class="training-sheet-close" data-x aria-label="閉じる">✕</button></div><p class="lg-lead shot-status">読み取っています…（10秒ほど）</p>`);
+    try{
+      const {data,mediaType}=await fileToAIImage(file);
+      const res=await fetch(WORKER_URL,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({
+        lh_feature:'shot',model:'claude-haiku-5-5',max_tokens:1200,thinking:{type:'disabled'},
+        messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:mediaType,data}},{type:'text',text:_shotPrompt(kind)}]}]})});
+      const d=await res.json();
+      if(d.error)throw new Error(aiErrorText(d)||d.error.type||'api');
+      const t=(d.content||[]).find(c=>c.type==='text')?.text||'';
+      const m=t.match(/\{[\s\S]*\}/);if(!m)throw new Error('parse');
+      const rows=lhShotNormalize(kind,JSON.parse(m[0]));
+      if(!document.getElementById('shot-ov'))return;
+      if(!rows.length){ov.querySelector('.shot-status').textContent=`${K.label}の記録が読み取れませんでした。${K.hint}のスクショを選んでください`;return;}
+      _shotConfirm(kind,rows);
+    }catch(e){
+      const st2=document.querySelector('#shot-ov .shot-status');
+      if(st2)st2.textContent=(typeof aiErrorText==='function'&&aiErrorText(e))||'読み取れませんでした。時間をおいてもう一度お試しください';
+    }
+  };
+  inp.click();
+}
+function _shotConfirm(kind,rows){
+  const K=SHOT_KINDS[kind];
+  const ov=_shotSheet(`<div class="training-sheet-title">${K.ic} 読み取った${K.label}の記録<button class="training-sheet-close" data-x aria-label="閉じる">✕</button></div>
+    <p class="lg-note">内容を確かめて、入れるものだけ選んでください。すでに記録がある日は上書きしません</p>
+    <ul class="shot-list">${rows.map((r,i)=>`<li><label><input type="checkbox" data-i="${i}" checked><span>${esc(_shotRowText(kind,r))}</span></label></li>`).join('')}</ul>
+    <button type="button" class="aic-ok shot-save">選んだものを記録する</button>
+    <p class="lg-note">読み取りは AI なので、まちがうことがあります。あとから記録の画面で直せます</p>`);
+  ov.querySelector('.shot-save').onclick=()=>{
+    const pick=[...ov.querySelectorAll('input[data-i]')].filter(c=>c.checked).map(c=>rows[+c.dataset.i]);
+    const n=lhShotSave(kind,pick);ov.remove();
+    showToast(n?`${K.label}の記録を${n}件入れました`:'新しく入れる記録はありませんでした（すでにある日はそのまま）');
+  };
+}
+
+// ── 案内ページ: 他のアプリから移る・いっしょに使う ──
+function openMigrate(){
+  const health=typeof lhHealthAvailable==='function'&&lhHealthAvailable();
+  const ov=_shotSheet(`<div class="training-sheet-title">🔄 他のアプリから移る・いっしょに使う<button class="training-sheet-close" data-x aria-label="閉じる">✕</button></div>
+    <p class="lg-lead">今使っているアプリをやめなくても大丈夫。LifeWith に記録をまとめると、AI トレーナーが筋トレ・食事・睡眠をつなげて見てくれます。</p>
+    <div class="lg-box"><div class="lg-box-h">❤️ ヘルスケア（Apple Watch・睡眠アプリなど）</div>
+      <p>${health?'歩数・睡眠・体重を、iPhone の「ヘルスケア」から自動で読み込めます。睡眠アプリや Apple Watch がヘルスケアに書いている記録も入ります。':'iPhone の「ヘルスケア」から、歩数・睡眠・体重を自動で読み込めるようにします（次のアップデートで出す予定）。'}</p>
+      ${health?'<button type="button" class="aic-no mg-health">ヘルスケアとつなぐ</button>':''}</div>
+    <div class="lg-box"><div class="lg-box-h">📷 スクショから取り込む（どのアプリでも）</div>
+      <p>データを書き出せないアプリでも、結果の画面のスクショを選ぶと AI が読み取ります。睡眠アプリと並行して使う人は、毎朝スクショを1枚選ぶだけ。</p>
+      <div class="mg-btns">${Object.entries(SHOT_KINDS).map(([k,v])=>`<button type="button" class="aic-no mg-shot" data-k="${k}">${v.ic} ${v.label}</button>`).join('')}</div>
+      <p class="lg-note">スクショの画像だけを AI（Anthropic の Claude）に送ります。AI の回数に数えます</p></div>
+    <div class="lg-box"><div class="lg-box-h">📄 筋トレの記録をまとめて移す（CSV）</div>
+      <p>Hevy・Strong などで書き出した CSV を、設定の「他のアプリの記録を取り込む」から読み込めます（日付・種目・重さ・回数）。</p>
+      <button type="button" class="aic-no mg-csv">CSV を選ぶ</button></div>
+    <div class="lg-box"><div class="lg-box-h">✍️ 手で入れる</div><p>前のアプリで一番よくやっていた種目の重さだけでも入れておくと、次から「前回の重さ」が出ます。</p></div>`);
+  ov.querySelector('.mg-health')?.addEventListener('click',()=>{ov.remove();if(typeof openHealthSync==='function')openHealthSync();});
+  ov.querySelectorAll('.mg-shot').forEach(b=>b.onclick=()=>{ov.remove();lhShotImport(b.dataset.k);});
+  ov.querySelector('.mg-csv').onclick=()=>{ov.remove();document.getElementById('wo-import-input')?.click();};
+}
+// 睡眠の画面にボタン
+(function(){
+  const card=document.querySelector('.sleep-card');
+  if(card&&!document.getElementById('sl-shot')){
+    const b=document.createElement('button');b.type='button';b.id='sl-shot';b.className='sl-add-nap-btn sl-shot-btn';b.textContent='📷 睡眠アプリのスクショから';
+    b.onclick=()=>lhShotImport('sleep');card.appendChild(b);
+  }
+})();
 // ── プレミアムのお試し中に「お金を払う価値」を見せる（v2.122.0） ─────────────────
 // お試し中か・いつ終わるかは native.js の LH_NATIVE.trial（RevenueCat）。確認用に localStorage 'lh_trial_test' = {"ends":"YYYY-MM-DD"} でも動く
 // やること: ①ホームのカード（あと何日・使ってみたい6つ・できたこと）②終わる2日前のふり返り（1回だけ）と通知 ③使った機能に ✓
