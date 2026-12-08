@@ -2155,6 +2155,99 @@ button.hh-pill{font:inherit;font-size:12px;font-weight:700;cursor:pointer;}
 body.has-hero #tab-cal>#tut-card,body.has-hero #tab-cal>#trial-card,body.has-hero #tab-cal>#league-card,body.has-hero #tab-cal>#daily-mission-card,body.has-hero #tab-cal>#trend-card,body.has-hero #tab-cal>#health-advice-card{margin-left:12px;margin-right:12px;margin-top:10px;}
 #streak-sheet .stk-head>span:first-child{display:none;}
 #streak-sheet .stk-head{justify-content:flex-end;}
+
+/* ── v2.132.0 トレーニング中の記録（1セット1タップ・話して記録） ── */
+body.in-training .rest-pill{display:none!important;}
+#mo-training .training-hdr{padding:calc(var(--safe-top,0px) + 14px) 16px 8px;align-items:center;}
+#mo-training .training-timer{font-size:34px;}
+.ws-mic{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:8px;}
+.ws-mic.on{background:#16a34a;border-color:#16a34a;}
+.ws-dot{width:10px;height:10px;border-radius:50%;background:#fff;animation:wsPulse 1.2s infinite;}
+@keyframes wsPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.ws-root{flex:1;overflow-y:auto;padding:4px 14px 10px;color:#fff;-webkit-overflow-scrolling:touch;}
+.ws-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;}
+.ws-chips::-webkit-scrollbar{display:none;}
+.ws-chip{flex:none;min-height:40px;padding:4px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;cursor:pointer;}
+.ws-chip small{font-size:10px;opacity:.6;font-weight:700;}
+.ws-chip.cur{background:#f97316;border-color:#f97316;}
+.ws-chip.fin:not(.cur){border-color:#22c55e;color:#86efac;}
+.ws-chip-add{align-items:center;font-size:18px;min-width:44px;}
+.ws-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:14px;}
+.ws-head{display:flex;align-items:center;gap:10px;}
+.ws-head .exf-pic,.ws-head svg{border-radius:10px;flex:none;}
+.ws-title{display:flex;flex-direction:column;min-width:0;}
+.ws-title b{font-size:22px;font-weight:900;line-height:1.2;}
+.ws-title small{font-size:12px;opacity:.6;}
+.ws-card .ex-prev{margin:8px 0 0;color:rgba(255,255,255,.6);font-size:12px;}
+.ws-sets{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;}
+.ws-set{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:12px;background:rgba(34,197,94,.14);cursor:pointer;}
+.ws-set b{font-size:17px;font-weight:800;flex:1;}
+.ws-set.q{background:rgba(250,204,21,.2);}
+.ws-n{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.15);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none;}
+.ws-ok-ic{color:#4ade80;font-weight:900;}
+.ws-q{font-size:11px;font-weight:800;color:#fde047;}
+.ws-mic-tag{font-size:12px;opacity:.7;}
+.ws-set.edit{flex-wrap:wrap;padding:10px 12px;background:rgba(255,255,255,.1);cursor:default;}
+.ws-edit{display:flex;flex-direction:column;gap:8px;flex:1;}
+.ws-edit-btns{display:flex;gap:8px;width:100%;justify-content:flex-end;}
+.ws-del,.ws-fin{min-height:40px;padding:0 16px;border-radius:10px;border:0;font:inherit;font-weight:800;cursor:pointer;}
+.ws-del{background:rgba(239,68,68,.2);color:#fca5a5;}
+.ws-fin{background:#fff;color:#111;}
+.ws-pend{margin-top:12px;display:flex;flex-direction:column;gap:10px;}
+.ws-pend-lbl{font-size:13px;font-weight:800;opacity:.7;}
+.ws-step{display:flex;align-items:center;gap:8px;}
+.ws-pm{width:56px;height:56px;border-radius:16px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:26px;font-weight:700;cursor:pointer;flex:none;}
+.ws-pm:active{background:rgba(255,255,255,.25);}
+.ws-in{flex:1;min-width:0;height:56px;border-radius:14px;border:0;background:transparent;color:#fff;font:inherit;font-size:34px;font-weight:900;text-align:right;font-variant-numeric:tabular-nums;-moz-appearance:textfield;}
+.ws-in::-webkit-outer-spin-button,.ws-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.ws-unit{width:34px;font-size:15px;font-weight:800;opacity:.7;}
+.ws-why{font-size:12px;font-weight:700;color:#fdba74;}
+.ws-done{width:100%;min-height:64px;border-radius:18px;border:0;background:#22c55e;color:#fff;font:inherit;font-size:22px;font-weight:900;cursor:pointer;}
+.ws-done:active{transform:scale(.98);}
+.ws-left{margin-top:10px;text-align:center;font-size:13px;opacity:.6;font-weight:700;}
+.ws-clear{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;color:#86efac;}
+.ws-next{min-height:48px;padding:0 18px;border-radius:14px;border:0;background:#f97316;color:#fff;font:inherit;font-weight:900;cursor:pointer;}
+.ws-rest{margin-top:10px;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-radius:14px;background:rgba(255,255,255,.08);}
+.ws-rest[hidden]{display:none;}
+.ws-rest b{flex:1;font-size:22px;font-variant-numeric:tabular-nums;}
+.ws-rest button{min-width:44px;min-height:40px;border-radius:10px;border:0;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:700;cursor:pointer;}
+.ws-rest.done{background:rgba(34,197,94,.25);}
+.ws-voice{margin-top:10px;padding:12px;border-radius:14px;background:rgba(22,163,74,.14);border:1px solid rgba(34,197,94,.35);display:flex;flex-direction:column;gap:6px;}
+.ws-partial{min-height:20px;font-size:15px;font-weight:700;color:#bbf7d0;}
+.ws-heard{display:flex;align-items:baseline;gap:6px;font-size:13px;font-weight:700;flex-wrap:wrap;}
+.ws-heard span{color:#4ade80;}
+.ws-heard.ng span{color:#fde047;}
+.ws-heard small{font-size:11px;opacity:.55;font-weight:500;}
+.ws-hint{font-size:11px;opacity:.6;}
+.ws-speak{display:flex;align-items:center;gap:6px;font-size:12px;opacity:.8;min-height:32px;}
+.ws-add{margin-top:10px;display:flex;gap:8px;}
+.ws-add input{flex:1;min-width:0;min-height:48px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:16px;}
+.ws-add-go{min-height:48px;padding:0 16px;border-radius:12px;border:0;background:#f97316;color:#fff;font:inherit;font-weight:800;cursor:pointer;}
+.ws-empty{display:flex;flex-direction:column;gap:8px;padding:8px 2px;}
+.ws-empty b{font-size:20px;}
+.ws-empty small{opacity:.6;}
+.ws-empty .ws-chips{flex-wrap:wrap;}
+.ws-link{margin-top:8px;min-height:44px;border:0;background:none;color:#fdba74;font:inherit;font-weight:800;cursor:pointer;}
+.ws-intro-p{margin:4px 0 8px;font-size:14px;}
+.ws-intro-ex{margin:0 0 10px;padding-left:18px;font-size:15px;font-weight:700;line-height:1.9;}
+.ws-intro-ex small{margin-left:8px;font-size:12px;color:var(--fg2);font-weight:500;}
+.ws-intro-note{font-size:12px;color:var(--fg2);line-height:1.6;margin:0 0 12px;}
+.ws-review{position:fixed;inset:0;z-index:700;background:#0d0d1a;color:#fff;overflow-y:auto;padding:calc(var(--safe-top,0px) + 20px) 16px calc(var(--safe-bot,0px) + 24px);}
+.ws-rv-in{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:10px;}
+.ws-rv-title{font-size:22px;font-weight:900;display:flex;flex-direction:column;gap:4px;}
+.ws-rv-title small{font-size:13px;font-weight:600;opacity:.7;}
+.ws-rv-ex{background:rgba(255,255,255,.06);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;}
+.ws-rv-ex>b{font-size:16px;}
+.ws-rv-set{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:10px;}
+.ws-rv-set.q{background:rgba(250,204,21,.22);}
+.ws-rv-set input{width:76px;min-height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:17px;font-weight:800;text-align:right;padding:0 8px;}
+.ws-rv-set small{opacity:.7;margin-right:6px;}
+.ws-rv-del{margin-left:auto;width:40px;height:40px;border-radius:10px;border:0;background:none;color:rgba(255,255,255,.5);font-size:18px;cursor:pointer;}
+.ws-rv-miss{background:rgba(250,204,21,.12);border-radius:14px;padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:4px;}
+.ws-rv-ai{margin-top:6px;min-height:44px;border-radius:12px;border:0;background:#fff;color:#111;font:inherit;font-weight:800;cursor:pointer;}
+#mo-training .training-btns{padding:8px 14px 0;}
+#mo-training .training-sub-btn{flex:1;min-height:48px;padding:0 10px;white-space:nowrap;}
+#mo-training .training-end-btn{margin:8px 14px calc(var(--safe-bot,0px) + 14px);}
 </style>
 </head>
 <body>
@@ -3131,23 +3224,20 @@ body.has-hero #tab-cal>#tut-card,body.has-hero #tab-cal>#trial-card,body.has-her
 </div>
 
 <!-- Training modal -->
-<div id="mo-training" hidden>
+<div id="mo-training" hidden><!-- v2.132.0: 記録できるトレーニング画面（1セット1タップ・話して記録） -->
   <div class="training-hdr">
     <div>
       <div class="training-timer-label">TRAINING</div>
       <div class="training-timer" id="training-timer">00:00</div>
     </div>
+    <button type="button" class="ws-mic" id="ws-mic" hidden>🎙 話して記録</button>
   </div>
-  <div class="training-slide-wrap">
-    <img id="training-slide-img" src="" alt="" style="transition:opacity .4s;">
-    <div class="training-dots" id="training-dots"></div>
-  </div>
+  <div id="ws-root" class="ws-root"></div>
   <div class="training-btns">
-    <button class="training-sub-btn" onclick="openTrainingMenu()">📋 メニュー確認</button>
-    <button class="training-sub-btn" onclick="openTrainingLog()">✏️ 種目を記録</button>
+    <button class="training-sub-btn" onclick="openTrainingMenu()">📋 メニュー</button>
+    <button class="training-sub-btn" id="training-ai-log" onclick="talkToLogWorkout()">💬 AIに話す</button>
   </div>
-  <button class="training-sub-btn training-ai-log-btn" id="training-ai-log" onclick="talkToLogWorkout()">💬 AIに話して記録</button>
-  <button class="training-end-btn" onclick="endTraining()">トレーニング終了</button>
+  <button class="training-end-btn" onclick="wsFinish()">トレーニング終了</button>
 </div>
 
 <!-- Training end modal -->
@@ -3709,7 +3799,7 @@ body.has-hero #tab-cal>#tut-card,body.has-hero #tab-cal>#trial-card,body.has-her
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='7a30a6c601'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='e97ad796b9'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -5528,11 +5618,6 @@ function getCharInfo(){
   return CHARS[c]||CHARS.pico;
 }
 // ── トレーニング ──
-const TRAINING_SLIDES={
-  kai:['assets/characters/07_Kai_Ran_deadlift.png','assets/characters/08_Kai_Kei_shadowboxing.png'],
-  pico:['assets/characters/09_Pico_Ran_jump_squat.png','assets/characters/10_Pico_Kei_jump_rope.png'],
-  kota:['assets/characters/11_Kota_Ran_squat.png','assets/characters/12_Kota_Kei_curls.png'],
-};
 const SWEAT_IMG={
   kai:'assets/characters/13_Kai_wiping_sweat.png',
   pico:'assets/characters/14_Pico_wiping_sweat.png',
@@ -5549,16 +5634,8 @@ function startTraining(){
     const el=document.getElementById('training-timer');
     if(el)el.textContent=String(Math.floor(e/60)).padStart(2,'0')+':'+String(e%60).padStart(2,'0');
   },1000);
-  const char=db.settings.aiCharacter||'pico';
-  const slides=TRAINING_SLIDES[char]||TRAINING_SLIDES.pico;
-  const imgEl=document.getElementById('training-slide-img');
-  const dotsEl=document.getElementById('training-dots');
-  function showSlide(i){
-    if(imgEl){imgEl.style.opacity='0';setTimeout(()=>{imgEl.src=slides[i];imgEl.style.opacity='1';},200);}
-    if(dotsEl)dotsEl.innerHTML=slides.map((_,j)=>`<div class="training-dot${j===i?' on':''}"></div>`).join('');
-  }
-  showSlide(0);
-  _trainingSlideInt=setInterval(()=>{_trainingSlideCur=(_trainingSlideCur+1)%slides.length;showSlide(_trainingSlideCur);},4000);
+  // v2.132.0: キャラのスライドをやめて、その場で記録できる画面に
+  if(typeof wsStart==='function')wsStart();
 }
 async function endTraining(){
   clearInterval(_trainingTimerInt);clearInterval(_trainingSlideInt);
@@ -6650,6 +6727,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.132.0',d:'トレーニング中の記録がかんたんに。「トレーニング開始」で、いまの種目が大きく出て、前回の重さと回数が入った状態から「✓ できた」を押すだけ。違うときは ± で直せる。前回ぜんぶできていたら少し重く。🎙「話して記録」をオンにすると「ベンチ60キロ10回」「同じ」「8回」「次スクワット」と話すだけで記録。終わったら記録をちらっと確認'},
   {v:'v2.131.0',d:'ホームを整理して、ほぼ1画面に。食事・睡眠・体重のタイルに今日の記録の✓（食事は朝・昼・夕の点）。AIのひとことと提案を1枚に。「🔥◯日連続」を押すと連続記録の詳細。目標と週のリーグはプロフィールへ。ガイドやお知らせは一度に1枚だけ'},
   {v:'v2.130.0',d:'食事・睡眠・トレーニング・体重の画面を開くと、いちばん上に記録に合わせたひとこと（「たんぱく質があと40g」「今日は脚の日がちょうどいい」など）。AIトレーナーを開くと、聞きたくなりそうな質問を3つ（押すとそのまま聞ける）'},
   {v:'v2.129.0',d:'AIとの会話中に、キーボードと入力欄が重なることがあったのを直した。インフルエンザやかぜで休んだ過去の日も「体調が悪かった日」にできるように（連続記録のカードの「🤒 体調が悪かった日」か、AIに「インフルエンザだった」と話す）。その日は連続記録が途切れない'},
@@ -12455,6 +12533,391 @@ function renderWoMenu(){
   el.querySelector('.wm-plan')?.addEventListener('click',()=>{if(typeof openTrainingSchedule==='function')openTrainingSchedule();});
   el.querySelector('.wm-ask')?.addEventListener('click',()=>{if(typeof lhAskRan==='function')lhAskRan('今日のトレーニングメニューを組んで。今日のメニューに入れて');});
 }
+// ── トレーニング中の記録（v2.132.0）: 1セット1タップ ＋ 話すだけで記録 ─────────
+// オーナー:「種目とか重さを一切自分の手を動かさずに記録できるのが理想。その一個手前までやりたい」
+//  ・「トレーニング開始」の画面で、いまの種目を大きく出す。重さと回数は前回（またはメニュー）から入っていて、いつも通りなら「✓ できた」を押すだけ
+//  ・違うときは ± で直す（キーボードを出さない）。前回ぜんぶ目標の回数できていたら +2.5kg（ダンベルは +1kg）を最初から入れる
+//  ・🎙 をオンにすると「ベンチ60キロ10回」「同じ」「8回」「次スクワット」「取り消し」を聞き取って、その場で記録する
+//    言葉の解釈はこの端末の中だけ（AI に送らない・費用なし）。アプリ版は iPhone の音声認識（対応端末は端末の中だけ）
+//  ・終わったら「今日の記録を確認」で、聞き取りがあやしいところ（黄色）だけ見て直す
+// ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない（TDZ回避）
+var WS_KEY='lh_wo_session';
+var _wsV={on:false,kind:null,bound:false,rec:null,muteUntil:0};
+var _wsTick=null;
+function wsGet(){try{const s=JSON.parse(localStorage.getItem(WS_KEY)||'null');return s&&s.date===todayStr()?s:null;}catch(e){return null;}}
+function wsPut(s){try{localStorage.setItem(WS_KEY,JSON.stringify(s));}catch(e){}}
+function _wsDay(){return todayStr();}
+function wsDoneSets(name){const ex=((db.workouts||{})[_wsDay()]||[]).find(e=>e.name===name);return ex?ex.sets:[];}
+function wsStep(name){return /ダンベル|ケトル/.test(name)||(typeof _wmTool==='function'&&_wmTool(name)==='ダンベル')?1:2.5;}
+function wsCat(name,reps){
+  const today=((db.workouts||{})[_wsDay()]||[]).find(e=>e.name===name);if(today&&today.category)return today.category;
+  const p=typeof woPrevSession==='function'?woPrevSession(name,'9999-12-31'):null;if(p&&p.ex.category)return p.ex.category;
+  if(/秒|分/.test(String(reps||'')))return 'stretch';
+  if((typeof _wmTool==='function'&&_wmTool(name)==='道具なし')||/腕立て|プッシュアップ|懸垂|チンニング|プランク|クランチ|シットアップ|レッグレイズ|ディップス|自重/.test(name))return 'bodyweight';
+  return 'weight';
+}
+function wsTarget(o){const m=String(o.reps||'').match(/\d+/);return m?+m[0]:null;}
+// 今日のメニューと、今日すでに記録した種目から並びを作る
+function wsInitOrder(){
+  const t=_wsDay(),menu=(db.trainingMenus||{})[t]||'';
+  const p=menu.trim()&&typeof lhParseMenu==='function'?lhParseMenu(menu):{items:[]};
+  const order=p.items.map(it=>({name:it.name,cat:wsCat(it.name,it.reps),sets:Math.max(1,+it.sets||3),reps:it.reps}));
+  ((db.workouts||{})[t]||[]).forEach(ex=>{if(!order.some(o=>o.name===ex.name))order.push({name:ex.name,cat:ex.category||'weight',sets:Math.max(3,(ex.sets||[]).length),reps:''});});
+  return order;
+}
+function wsFirstOpen(s){const i=s.order.findIndex(o=>wsDoneSets(o.name).length<o.sets);return i<0?Math.max(0,s.order.length-1):i;}
+function wsStart(){
+  let s=wsGet();
+  if(!s){s={date:_wsDay(),order:wsInitOrder(),cur:0,hist:[],heard:[],miss:[],pend:null,edit:null};s.cur=wsFirstOpen(s);}
+  else{wsInitOrder().forEach(o=>{if(!s.order.some(x=>x.name===o.name))s.order.push(o);});}
+  wsPut(s);
+  clearInterval(_wsTick);_wsTick=setInterval(wsTickRest,300);
+  wsRender();
+}
+// 次のセットに最初から入れておく重さ・回数
+function wsNextSet(o){
+  const done=wsDoneSets(o.name),target=wsTarget(o);
+  if(done.length){const l=done[done.length-1];return {w:+l.w||0,r:+l.r||target||10,why:''};}
+  const p=typeof woPrevSession==='function'?woPrevSession(o.name,_wsDay()):null;
+  const light=typeof lhLightInfo==='function'&&lhLightInfo().on;
+  const ps=p&&(p.ex.sets||[]).filter(x=>x&&(x.w!=null||x.r!=null));
+  if(o.cat==='bodyweight')return {r:(ps&&ps.length&&+ps[0].r)||target||10,why:''};
+  if(ps&&ps.length){
+    let w=+ps[0].w||0,r=target||+ps[0].r||10,why='';
+    const st=wsStep(o.name);
+    if(!light&&target&&w>0&&ps.every(x=>(+x.w||0)===w)&&ps.length>=o.sets&&ps.every(x=>(+x.r||0)>=target)){w=Math.round((w+st)*100)/100;why=`前回は全セット${target}回できた → +${st}kg`;}
+    if(light&&w&&typeof lhLightWeight==='function'){w=lhLightWeight(w);why='今日は軽めの日（前回の8割）';}
+    return {w,r,why};
+  }
+  return {w:0,r:target||10,why:'重さを ± で合わせてね'};
+}
+function wsCurO(s){return s.order[s.cur]||null;}
+function wsPend(s){const o=wsCurO(s);if(!o)return null;if(!s.pend||s.pend.name!==o.name){const n=wsNextSet(o);s.pend={name:o.name,w:n.w,r:n.r,why:n.why};}return s.pend;}
+// 1セット記録する（q: 聞き取りがあやしい）
+function wsRecord(s,o,set,opt){
+  opt=opt||{};
+  const cat=o.cat||'weight';
+  const v=cat==='weight'?{w:+set.w||0,r:+set.r||0}:cat==='bodyweight'?{r:+set.r||0}:{time:null};
+  if(opt.q)v.q=1;if(opt.voice)v.v=1;
+  const ex=addWorkoutSets(_wsDay(),o.name,cat,[v]);
+  s.hist.push({name:o.name,i:ex.sets.length-1});
+  s.pend={name:o.name,w:v.w,r:v.r,why:''};
+  save(db);
+  try{window._missionHook&&window._missionHook('log_workout');}catch(e){}
+  try{if(typeof woCheckPR==='function')woCheckPR(ex,ex.sets.length-1,_wsDay());}catch(e){}
+  try{if(typeof window._afterWorkoutLogged==='function')window._afterWorkoutLogged();}catch(e){}
+  if(typeof startRestTimer==='function')startRestTimer();
+  return ex;
+}
+function wsUndo(s){
+  const h=s.hist.pop();if(!h)return false;
+  const list=(db.workouts||{})[_wsDay()]||[],ex=list.find(e=>e.name===h.name);
+  if(ex&&ex.sets[h.i]){ex.sets.splice(h.i,1);if(!ex.sets.length)list.splice(list.indexOf(ex),1);}
+  s.pend=null;save(db);
+  if(typeof stopRestTimer==='function')stopRestTimer();
+  return true;
+}
+function wsGo(s,name){
+  let i=s.order.findIndex(o=>o.name===name);
+  if(i<0){s.order.push({name,cat:wsCat(name,''),sets:3,reps:''});i=s.order.length-1;}
+  s.cur=i;s.edit=null;
+}
+
+// ── 話した言葉を読む（AI を使わない） ──
+function wsKana(t){return String(t||'').replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60));}
+function wsKanjiNum(t){
+  const d={'〇':0,'零':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
+  return t.replace(/[〇零一二三四五六七八九十百]+/g,m=>{let total=0,cur=0;for(const ch of m){if(ch==='百'){total+=(cur||1)*100;cur=0;}else if(ch==='十'){total+=(cur||1)*10;cur=0;}else cur=cur*10+d[ch];}return String(total+cur);});
+}
+function wsNorm(t){
+  t=wsKana(String(t||'').normalize('NFKC')).replace(/[\s、。,.!！?？・]/g,m=>m==='.'?'.':'');
+  t=wsKanjiNum(t);
+  return t.replace(/(\d+)点(\d)/g,(m,x,y)=>x+'.'+y).replace(/(\d+)(キロ(?:グラム)?|kg|KG|Kg)?ハン/g,(m,a,u)=>a+'.5'+(u||'キロ')).replace(/(\d+)(キロ(?:グラム)?|kg|KG|Kg)?半/g,(m,a,u)=>a+'.5'+(u||'キロ'));
+}
+var WS_ALIAS=[['ベンチ','ベンチプレス'],['デッド','デッドリフト'],['スクワ','スクワット'],['腕立テ','腕立て伏せ'],['ウデタテ','腕立て伏せ'],['プッシュアップ','腕立て伏せ'],['ラット','ラットプルダウン'],['チンニング','懸垂'],['ケンスイ','懸垂'],['ショルダー','ショルダープレス'],['サイドレイズ','サイドレイズ'],['サイド','サイドレイズ'],['カール','アームカール'],['レッグプレス','レッグプレス'],['プランク','プランク'],['クランチ','クランチ'],['ランジ','ランジ'],['ディップ','ディップス']];
+function wsNames(s){
+  const set=new Set((s&&s.order||[]).map(o=>o.name));
+  try{getAllExerciseNames().forEach(n=>set.add(n));}catch(e){}
+  try{Object.values(MM_LIB||{}).forEach(a=>a.forEach(x=>set.add(x[0])));}catch(e){}
+  try{Object.keys(EX_PICS||{}).forEach(n=>set.add(n));}catch(e){}
+  return [...set];
+}
+// 言葉の中の種目名を探す（長い名前を優先・今日の種目を優先）
+function wsFindName(u,s){
+  const mine=(s&&s.order||[]).map(o=>o.name);
+  const all=wsNames(s).map(n=>({n,k:wsNorm(n)})).filter(x=>x.k.length>=2);
+  let best=null;all.forEach(x=>{if(u.includes(x.k)&&(!best||x.k.length>best.k.length||(x.k.length===best.k.length&&mine.includes(x.n))))best=x;});
+  if(best)return {name:best.n,key:best.k};
+  // 今日の種目の頭3文字以上（「ラットプル」→ラットプルダウン）
+  for(const n of mine){const k=wsNorm(n);for(let L=k.length-1;L>=3;L--){if(u.includes(k.slice(0,L)))return {name:n,key:k.slice(0,L)};}}
+  for(const [a,to] of WS_ALIAS){const k=wsNorm(a);if(u.includes(k)){const m=mine.find(n=>wsNorm(n).includes(k));return {name:m||to,key:k};}}
+  return null;
+}
+function _wsRe(words){return new RegExp('('+words.map(w=>wsNorm(w).replace(/[.*+?^${}()|[\]\\]/g,c=>'\\'+c)).join('|')+')');}
+var WS_CMD=null;
+function wsCmds(){
+  if(!WS_CMD)WS_CMD={
+    undo:_wsRe(['取り消し','取消','とりけし','消して','けして','キャンセル','間違えた','まちがえた','今のなし']),
+    same:_wsRe(['同じ','おなじ','もう1回','もう一回','もういっかい','もう1セット','もう一セット','ワンモア']),
+    end:_wsRe(['トレーニング終了','トレーニングを終了','トレーニング終わり','トレーニングを終わ','トレーニングおわり']),
+    next:/^(ツギ|次|ネクスト)/
+  };
+  return WS_CMD;
+}
+function wsParse(text,s){
+  const u=wsNorm(text),C=wsCmds();
+  if(!u)return {kind:'none'};
+  if(C.undo.test(u))return {kind:'undo'};
+  if(C.end.test(u))return {kind:'end'};
+  const nm=wsFindName(u,s);
+  if(C.next.test(u)&&!/\d/.test(u))return {kind:'next',name:nm&&nm.name};
+  let rest=nm?u.replace(nm.key,' '):u;
+  const sm=rest.match(C.same),isSame=!!sm;if(sm)rest=rest.replace(sm[0],' '); // 「もう1回」を1回と読まない
+  const out={kind:'set',name:nm&&nm.name};
+  const n=rest.match(/(\d+)セット/);if(n){out.n=Math.min(10,+n[1]);rest=rest.replace(n[0],' ');}
+  const w=rest.match(/(\d+(?:\.\d+)?)(?:キロ(?:グラム)?|kg|KG|Kg|K)/);if(w){out.w=+w[1];rest=rest.replace(w[0],' ');}
+  const r=rest.match(/(\d+)(?:回|カイ|レップ|rep)/i);if(r){out.r=+r[1];rest=rest.replace(r[0],' ');}
+  const bare=(rest.match(/\d+(?:\.\d+)?/g)||[]).map(Number);
+  if(out.w==null&&out.r==null&&bare.length){
+    if(bare.length>=2){out.w=bare[0];out.r=bare[1];out.q=1;}else{out.r=bare[0];out.q=1;}
+  }else if(out.w!=null&&out.r==null&&bare.length){out.r=bare[0];}
+  if(isSame&&out.w==null&&out.r==null)return {kind:'same',name:out.name,n:out.n};
+  if(out.w==null&&out.r==null&&out.n==null)return nm?{kind:'switch',name:nm.name}:{kind:'none',looks:/\d/.test(u)};
+  return out;
+}
+// 聞き取った1つの発話を処理する
+function wsHear(text,opt){
+  if(Date.now()<_wsV.muteUntil)return;
+  const s=wsGet();if(!s)return;
+  const a=wsParse(text,s);
+  let msg='',ok=true;
+  if(a.kind==='undo'){ok=wsUndo(s);msg=ok?'1つ前の記録を消しました':'消す記録がありません';}
+  else if(a.kind==='end'){wsPut(s);wsFeedback(true,'終わり');wsFinish();return;}
+  else if(a.kind==='next'){if(a.name)wsGo(s,a.name);else if(s.cur<s.order.length-1){s.cur++;s.edit=null;}msg=wsCurO(s)?`次は ${wsCurO(s).name}`:'';}
+  else if(a.kind==='switch'){wsGo(s,a.name);msg=`${a.name}に切り替え`;}
+  else if(a.kind==='same'||a.kind==='set'){
+    if(a.name)wsGo(s,a.name);
+    const o=wsCurO(s);
+    if(!o){ok=false;msg='種目がわかりませんでした。種目名から言ってね';}
+    else{
+      const p=wsPend(s),last=wsDoneSets(o.name).slice(-1)[0];
+      const base=a.kind==='same'&&last?{w:+last.w||0,r:+last.r||0}:{w:p.w,r:p.r};
+      const set={w:a.w!=null?a.w:base.w,r:a.r!=null?a.r:base.r};
+      const q=!!a.q||(o.cat==='weight'&&!(+set.w>0)&&a.w==null);
+      const n=a.n||1;
+      for(let i=0;i<n;i++)wsRecord(s,o,set,{q,voice:true});
+      msg=`${o.name} ${o.cat==='weight'?`${set.w}kg × `:''}${set.r}回${n>1?` × ${n}セット`:''}`+(q?'（あとで確認）':'');
+    }
+  }else{
+    if(!a.looks)return; // ただのおしゃべりは何もしない
+    ok=false;msg='聞き取れませんでした';s.miss.push(text);
+  }
+  s.heard.unshift({text,msg,ok});s.heard=s.heard.slice(0,5);
+  wsPut(s);
+  wsFeedback(ok,msg);
+  wsRender();
+}
+
+// ── 知らせる（音・振動・読み上げ） ──
+function wsBeep(ok){
+  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=window._restCtx||(window._restCtx=new C());if(ctx.state==='suspended')ctx.resume();
+    (ok?[[660,0],[990,0.09]]:[[300,0],[220,0.12]]).forEach(([f,off])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=0.12;o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+off);o.stop(ctx.currentTime+off+0.08);});}catch(e){}
+}
+function wsFeedback(ok,msg){
+  wsBeep(ok);
+  try{window.LH_NATIVE&&window.LH_NATIVE.tap&&window.LH_NATIVE.tap();}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate(ok?40:[60,60,60]);}catch(e){}
+  if(db.settings.wsSpeak&&msg&&window.speechSynthesis){
+    try{const u=new SpeechSynthesisUtterance(msg.replace(/×/g,'').replace(/kg/g,'キロ'));u.lang='ja-JP';u.rate=1.15;
+      _wsV.muteUntil=Date.now()+8000;u.onend=()=>{_wsV.muteUntil=Date.now()+400;};speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}
+  }
+}
+
+// ── 声の聞き取り（アプリ: iPhone の音声認識 / Web: ブラウザの音声認識） ──
+function wsVoiceKind(){
+  const C=window.Capacitor;
+  if(C&&typeof C.isNativePlatform==='function'&&C.isNativePlatform()&&typeof C.registerPlugin==='function')return 'native';
+  if(window.SpeechRecognition||window.webkitSpeechRecognition)return 'web';
+  return null;
+}
+function wsContextWords(){const s=wsGet();return [...new Set([...(s?s.order.map(o=>o.name):[]),...(typeof getRecentExNames==='function'?getRecentExNames(15):[]),'キロ','回','セット','同じ','取り消し','次'])].slice(0,60);}
+function wsShowPartial(t){const el=document.getElementById('ws-partial');if(el)el.textContent=t?`「${t}」`:'';}
+async function wsVoiceStart(){
+  const kind=wsVoiceKind();
+  if(!kind){showToast('この端末では声の記録が使えません');return false;}
+  if(!localStorage.getItem('lh_ws_voice_intro')){if(!await wsVoiceIntro())return false;}
+  _wsV.kind=kind;
+  if(kind==='native'){
+    try{
+      const P=window._lwSpeech||(window._lwSpeech=window.Capacitor.registerPlugin('LWSpeech'));
+      const av=await P.available();
+      if(!av.speech||!av.mic){const r=await P.requestPermission();if(!r.granted){showToast(r.reason==='mic'?'マイクが許可されていません。iPhoneの設定 → LifeWith で許可してね':'音声認識が許可されていません。iPhoneの設定 → LifeWith で許可してね');return false;}}
+      if(!_wsV.bound){_wsV.bound=true;
+        P.addListener('utterance',e=>wsHear(e&&e.text));
+        P.addListener('partial',e=>wsShowPartial(e&&e.text));
+        P.addListener('error',()=>{if(_wsV.on){_wsV.on=false;wsSetVoice(false);showToast('声の記録が止まりました。🎙 でもう一度');}});
+      }
+      const r=await P.start({contextualStrings:wsContextWords(),silenceSec:1.0});
+      _wsV.onDevice=!!(r&&r.onDevice);
+    }catch(e){showToast('声の記録を始められませんでした');return false;}
+  }else{
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    try{
+      const rec=_wsV.rec||(_wsV.rec=new SR());rec.lang='ja-JP';rec.continuous=true;rec.interimResults=true;
+      rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){wsShowPartial('');wsHear(r[0].transcript);}else wsShowPartial(r[0].transcript);}};
+      rec.onend=()=>{if(_wsV.on&&_wsV.kind==='web')setTimeout(()=>{try{rec.start();}catch(e){}},250);};
+      rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){_wsV.on=false;wsSetVoice(false);showToast('マイクが許可されていません');}};
+      rec.start();
+    }catch(e){showToast('声の記録を始められませんでした');return false;}
+  }
+  _wsV.on=true;return true;
+}
+function wsVoiceStop(){
+  const was=_wsV.on;_wsV.on=false;wsShowPartial('');
+  if(!was)return;
+  if(_wsV.kind==='native'){try{window._lwSpeech&&window._lwSpeech.stop();}catch(e){}}
+  else if(_wsV.rec){try{_wsV.rec.stop();}catch(e){}}
+}
+async function wsSetVoice(on){
+  const s=wsGet();
+  if(on){on=await wsVoiceStart();}else wsVoiceStop();
+  if(s){s.voice=!!on;wsPut(s);}
+  wsRender();
+}
+// はじめて 🎙 を押したとき：話し方と、声の扱い
+function wsVoiceIntro(){
+  return new Promise(res=>{
+    const native=wsVoiceKind()==='native';
+    const el=_vlSheet('ws-intro',`<div class="training-sheet-title">🎙 話して記録<button class="training-sheet-close" data-x>✕</button></div>
+      <p class="ws-intro-p">トレーニング中にこう話すと、その場で記録します。</p>
+      <ul class="ws-intro-ex"><li>「ベンチ 60キロ 10回」</li><li>「同じ」<small>前のセットと同じ</small></li><li>「8回」<small>重さはそのまま</small></li><li>「次 スクワット」<small>種目を変える</small></li><li>「取り消し」<small>1つ前を消す</small></li></ul>
+      <p class="ws-intro-note">${native?'声は iPhone の音声認識で文字にします（対応している iPhone では端末の中だけで処理）。':'声はブラウザの音声認識で文字にします（ブラウザによっては、ブラウザの会社のサーバーで文字にされます）。'}文字にした言葉の読み取りはこの端末の中だけで行い、声も文字も LifeWith のサーバーや AI には送りません。聞いている間は画面が消えません。</p>
+      <button type="button" class="vl-import-btn primary" id="ws-intro-ok">はじめる</button>`);
+    const done=v=>{el.remove();res(v);};
+    el.querySelector('[data-x]').onclick=()=>done(false);
+    el.addEventListener('click',e=>{if(e.target===el)res(false);});
+    el.querySelector('#ws-intro-ok').onclick=()=>{try{localStorage.setItem('lh_ws_voice_intro','1');}catch(e){}done(true);};
+  });
+}
+
+// ── 画面 ──
+function _wsFmt(set,cat){return cat==='weight'?`${set.w??0}kg × ${set.r??0}回`:cat==='bodyweight'?`${set.r??0}回`:'✓';}
+function _wsStepper(f,val,unit){return `<div class="ws-step"><button type="button" class="ws-pm" data-d="${f}-" aria-label="${f==='w'?'重さを減らす':'回数を減らす'}">−</button><input class="ws-in" data-f="${f}" type="number" inputmode="${f==='w'?'decimal':'numeric'}" value="${val}" aria-label="${f==='w'?'重さ':'回数'}"><span class="ws-unit">${unit}</span><button type="button" class="ws-pm" data-d="${f}+" aria-label="${f==='w'?'重さを増やす':'回数を増やす'}">＋</button></div>`;}
+function wsRender(){
+  const root=document.getElementById('ws-root');if(!root)return;
+  const s=wsGet();if(!s){root.innerHTML='';return;}
+  const mic=document.getElementById('ws-mic');
+  if(mic){const k=wsVoiceKind();mic.hidden=!k;mic.classList.toggle('on',!!_wsV.on);mic.innerHTML=_wsV.on?'<span class="ws-dot"></span>聞いています':'🎙 話して記録';}
+  if(!s.order.length){
+    const rec=typeof getRecentExNames==='function'?getRecentExNames(8):[];
+    root.innerHTML=`<div class="ws-empty"><b>今日の種目を選ぶ</b><small>${_wsV.on?'種目名を言ってもOK（例:「ベンチ60キロ10回」）':'最近やった種目から選べます'}</small>
+      <div class="ws-chips">${rec.map(n=>`<button type="button" class="ws-chip" data-pick="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+      ${wsAddHtml()}<button type="button" class="ws-link" data-act="menu">📋 今日のメニューを作る</button></div>`;
+    wsBind(root,s);return;
+  }
+  const o=wsCurO(s)||s.order[0],done=wsDoneSets(o.name),p=wsPend(s);
+  const chips=s.order.map((x,i)=>{const d=wsDoneSets(x.name).length;return `<button type="button" class="ws-chip${i===s.cur?' cur':''}${d>=x.sets?' fin':''}" data-i="${i}">${esc(x.name)}<small>${d}/${x.sets}</small></button>`;}).join('');
+  const rows=done.map((set,i)=>{
+    if(s.edit&&s.edit.name===o.name&&s.edit.i===i)return `<li class="ws-set edit"><span class="ws-n">${i+1}</span><div class="ws-edit">${o.cat==='weight'?_wsStepper('w',set.w??0,'kg'):''}${o.cat!=='stretch'?_wsStepper('r',set.r??0,'回'):''}</div><div class="ws-edit-btns"><button type="button" class="ws-del" data-del="${i}">削除</button><button type="button" class="ws-fin" data-act="editdone">OK</button></div></li>`;
+    return `<li class="ws-set${set.q?' q':''}" data-edit="${i}"><span class="ws-n">${i+1}</span><b>${_wsFmt(set,o.cat)}</b>${set.v?'<span class="ws-mic-tag" aria-label="声で記録">🎙</span>':''}${set.q?'<span class="ws-q">確認</span>':''}<span class="ws-ok-ic">✓</span></li>`;
+  }).join('');
+  const left=o.sets-done.length;
+  const prev=typeof woPrevLine==='function'?woPrevLine(o.name,_wsDay(),o.cat):'';
+  const hasNext=s.cur<s.order.length-1;
+  root.innerHTML=`<div class="ws-chips ws-order">${chips}<button type="button" class="ws-chip ws-chip-add" data-act="add">＋</button></div>
+    <div class="ws-card">
+      <div class="ws-head">${typeof exPicHtml==='function'?exPicHtml(o.name,44):''}<div class="ws-title"><b>${esc(o.name)}</b><small>${o.sets}セット${o.reps?` × ${esc(o.reps)}`:''}</small></div></div>
+      ${prev}
+      ${rows?`<ol class="ws-sets">${rows}</ol>`:''}
+      <div class="ws-pend">
+        <div class="ws-pend-lbl">${done.length+1}セット目${left<=0?'（追加）':''}</div>
+        ${o.cat==='weight'?_wsStepper('w',p.w,'kg'):''}${o.cat!=='stretch'?_wsStepper('r',p.r,'回'):''}
+        ${p.why?`<div class="ws-why">${esc(p.why)}</div>`:''}
+        <button type="button" class="ws-done" data-act="done">✓ できた</button>
+      </div>
+      ${left<=0?`<div class="ws-clear">${esc(o.name)} クリア！${hasNext?'<button type="button" class="ws-next" data-act="next">次の種目へ ›</button>':''}</div>`:`<div class="ws-left">あと${left}セット</div>`}
+    </div>
+    <div class="ws-rest" id="ws-rest" hidden></div>
+    ${_wsV.on?`<div class="ws-voice"><div class="ws-partial" id="ws-partial"></div>
+      ${(s.heard||[]).slice(0,3).map(h=>`<div class="ws-heard${h.ok?'':' ng'}"><span>${h.ok?'✓':'？'}</span>${esc(h.msg)}<small>「${esc(h.text)}」</small></div>`).join('')}
+      <div class="ws-hint">「ベンチ60キロ10回」「同じ」「8回」「次スクワット」「取り消し」</div>
+      <label class="ws-speak"><input type="checkbox" id="ws-speak"${db.settings.wsSpeak?' checked':''}> 記録した内容を読み上げる</label></div>`:''}
+    ${s.adding?wsAddHtml():''}`;
+  wsBind(root,s);
+  wsTickRest();
+}
+function wsAddHtml(){
+  const names=wsNames(wsGet());
+  return `<div class="ws-add"><input id="ws-add-in" list="ws-add-list" placeholder="種目名（例: ベンチプレス）" enterkeyhint="done"><datalist id="ws-add-list">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><button type="button" class="ws-add-go" data-act="addgo">追加</button></div>`;
+}
+function wsBind(root,s){
+  const o=wsCurO(s);
+  root.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{s.cur=+b.dataset.i;s.edit=null;wsPut(s);wsRender();});
+  root.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{wsGo(s,b.dataset.pick);wsPut(s);wsRender();});
+  root.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{s.edit={name:o.name,i:+b.dataset.edit};wsPut(s);wsRender();});
+  root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const list=db.workouts[_wsDay()]||[],ex=list.find(e=>e.name===o.name);if(ex){ex.sets.splice(+b.dataset.del,1);if(!ex.sets.length)list.splice(list.indexOf(ex),1);save(db);}s.edit=null;s.pend=null;wsPut(s);wsRender();});
+  const target=()=>{if(s.edit){const ex=(db.workouts[_wsDay()]||[]).find(e=>e.name===s.edit.name);return ex&&ex.sets[s.edit.i];}return wsPend(s);};
+  const apply=(f,v)=>{const t=target();if(!t)return;t[f]=Math.max(0,Math.round(v*100)/100);if(s.edit){delete t.q;save(db);}else t.why='';wsPut(s);};
+  root.querySelectorAll('.ws-pm').forEach(b=>b.onclick=()=>{const f=b.dataset.d[0],sg=b.dataset.d[1]==='+'?1:-1,t=target();if(!t)return;apply(f,(+t[f]||0)+sg*(f==='w'?wsStep(o.name):1));wsRender();});
+  root.querySelectorAll('.ws-in').forEach(i=>i.onchange=()=>{apply(i.dataset.f,parseFloat(i.value)||0);wsRender();});
+  root.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
+    const a=b.dataset.act;
+    if(a==='done'){const p=wsPend(s);wsRecord(s,o,{w:p.w,r:p.r});wsFeedback(true,'');wsPut(s);
+      if(wsDoneSets(o.name).length===o.sets&&s.cur<s.order.length-1)showToast(`${o.name} クリア！`);wsRender();}
+    else if(a==='next'){s.cur=Math.min(s.order.length-1,s.cur+1);s.edit=null;wsPut(s);wsRender();}
+    else if(a==='editdone'){s.edit=null;wsPut(s);wsRender();}
+    else if(a==='add'){s.adding=!s.adding;wsPut(s);wsRender();setTimeout(()=>document.getElementById('ws-add-in')?.focus(),50);}
+    else if(a==='addgo'){const v=(document.getElementById('ws-add-in')?.value||'').trim();if(!v)return;wsGo(s,v);s.adding=false;wsPut(s);wsRender();}
+    else if(a==='menu'){if(typeof openTrainingMenu==='function')openTrainingMenu();}
+  });
+  document.getElementById('ws-add-in')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();root.querySelector('[data-act="addgo"]')?.click();}});
+  document.getElementById('ws-speak')?.addEventListener('change',e=>{db.settings.wsSpeak=e.target.checked;save(db);});
+}
+// 休憩タイマー（トレーニング画面の中に出す）
+function wsTickRest(){
+  const el=document.getElementById('ws-rest');if(!el)return;
+  const r=window._rest;
+  if(!r){el.hidden=true;return;}
+  const left=Math.max(0,Math.ceil((r.end-Date.now())/1000));
+  el.hidden=false;el.classList.toggle('done',left===0);
+  if(!el.firstChild){el.innerHTML=`<span>⏱ 休憩</span><b id="ws-rest-t"></b><button type="button" data-r="-15">−15</button><button type="button" data-r="15">＋15</button><button type="button" data-r="x" aria-label="休憩をやめる">✕</button>`;
+    el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const v=b.dataset.r;if(v==='x'){stopRestTimer();el.hidden=true;return;}if(window._rest)window._rest.end=Math.max(Date.now()+1000,window._rest.end+(+v)*1000);wsTickRest();});}
+  const t=el.querySelector('#ws-rest-t');if(t)t.textContent=left?`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`:'次のセットへ！';
+}
+// 終わる → 今日の記録をちらっと確認
+function wsFinish(){
+  wsVoiceStop();
+  const s=wsGet();
+  const list=(db.workouts||{})[_wsDay()]||[];
+  if(!list.length&&!(s&&s.miss&&s.miss.length)){wsClose();endTraining();return;}
+  const el=document.getElementById('ws-review')||document.createElement('div');
+  el.id='ws-review';el.className='ws-review';document.body.appendChild(el);
+  const draw=()=>{
+    const L=(db.workouts||{})[_wsDay()]||[],nq=L.reduce((a,e)=>a+e.sets.filter(x=>x.q).length,0);
+    el.innerHTML=`<div class="ws-rv-in"><div class="ws-rv-title">今日の記録を確認<small>${nq?`黄色の${nq}セットは聞き取りがあやしいところ。直すか、そのままでOK`:'違うところだけ直してね'}</small></div>
+      ${L.map((ex,xi)=>`<div class="ws-rv-ex"><b>${esc(ex.name)}</b>${ex.sets.map((x,si)=>`<div class="ws-rv-set${x.q?' q':''}"><span class="ws-n">${si+1}</span>${ex.category==='weight'?`<input type="number" inputmode="decimal" data-x="${xi}" data-s="${si}" data-f="w" value="${x.w??0}"><small>kg</small>`:''}${ex.category==='weight'||ex.category==='bodyweight'?`<input type="number" inputmode="numeric" data-x="${xi}" data-s="${si}" data-f="r" value="${x.r??0}"><small>回</small>`:'<small>✓</small>'}<button type="button" class="ws-rv-del" data-x="${xi}" data-s="${si}" aria-label="このセットを消す">×</button></div>`).join('')}</div>`).join('')}
+      ${s&&s.miss&&s.miss.length?`<div class="ws-rv-miss"><b>聞き取れなかった言葉</b>${s.miss.map(t=>`<div>「${esc(t)}」</div>`).join('')}<button type="button" class="ws-rv-ai" id="ws-rv-ai">AIに記録してもらう</button></div>`:''}
+      <button type="button" class="ws-done" id="ws-rv-ok">これでOK</button><button type="button" class="ws-link" id="ws-rv-back">トレーニングに戻る</button></div>`;
+    el.querySelectorAll('input[data-f]').forEach(i=>i.onchange=()=>{const x=L[+i.dataset.x].sets[+i.dataset.s];x[i.dataset.f]=Math.max(0,parseFloat(i.value)||0);delete x.q;save(db);draw();});
+    el.querySelectorAll('.ws-rv-del').forEach(b=>b.onclick=()=>{const ex=L[+b.dataset.x];ex.sets.splice(+b.dataset.s,1);if(!ex.sets.length)L.splice(+b.dataset.x,1);save(db);draw();});
+    el.querySelector('#ws-rv-ok').onclick=()=>{L.forEach(ex=>ex.sets.forEach(x=>{delete x.q;}));save(db);el.remove();wsClose();endTraining();};
+    el.querySelector('#ws-rv-back').onclick=()=>{el.remove();if(s&&s.voice)wsSetVoice(true);};
+    el.querySelector('#ws-rv-ai')?.addEventListener('click',()=>{const txt=s.miss.map(t=>`「${t}」`).join('');L.forEach(ex=>ex.sets.forEach(x=>{delete x.q;}));save(db);el.remove();wsClose();endTraining();closeTrainingEnd();if(typeof lhAskRan==='function')lhAskRan(`今日のトレーニングで、声で言ったけど記録できなかった言葉です。今日の筋トレの記録に追加して: ${txt}`);});
+  };
+  draw();
+}
+function wsClose(){
+  clearInterval(_wsTick);_wsTick=null;
+  if(typeof stopRestTimer==='function')stopRestTimer();
+  try{localStorage.removeItem(WS_KEY);}catch(e){}
+}
+document.getElementById('ws-mic')?.addEventListener('click',()=>wsSetVoice(!_wsV.on));
+// アプリが裏に回ると聞き取りは止まる → 戻ったら続ける
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)return;
+  const s=wsGet(),mo=document.getElementById('mo-training');
+  if(s&&s.voice&&mo&&!mo.hidden&&!document.getElementById('ws-review')){_wsV.on=false;wsSetVoice(true);}
+});
 // ── 食事のメニュー（今日の食事メニュー）と冷蔵庫（v2.114.0） ─────────────
 // db.mealPlans[日付] = {breakfast, lunch, dinner, snack}（文字。週間プランナー・AIとの会話で入る）
 // db.fridge = [{id, name, qty, exp(YYYY-MM-DD|''), added}]
