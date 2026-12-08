@@ -2110,6 +2110,8 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 .mg-btns{display:flex;gap:8px;flex-wrap:wrap;}
 .mg-btns .aic-no{width:auto;flex:1;margin:0;}
 .sl-shot-btn{margin-top:6px;}
+/* v2.129.0: アプリ版は画面を縮めなくなったので、キーボードが出ている間はページの下に余白を足して、下の方の入力欄もキーボードの上まで動かせるようにする */
+html.kb-open body{padding-bottom:var(--kb,0px);}
 </style>
 </head>
 <body>
@@ -2262,6 +2264,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
       <button type="button" class="me-row" data-me="migrate"><span class="me-ic">🔄</span><span class="me-lbl">他のアプリから</span><span class="me-val">移る・いっしょに使う</span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="vlists"><span class="me-ic">📺</span><span class="me-lbl">マイ動画リスト</span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="settings"><span class="me-ic">⚙️</span><span class="me-lbl">設定</span><span class="me-go">›</span></button>
+      <button type="button" class="me-row" data-cite=""><span class="me-ic">📚</span><span class="me-lbl">健康情報の出典</span><span class="me-go">›</span></button>
     </div>
   </section>
 
@@ -2369,7 +2372,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
       </div>
       <div id="sl-promise" class="card wo-menu-card sl-promise"></div>
       <div class="card sleep-card">
-        <div class="sleep-head">😴 睡眠記録</div>
+        <div class="sleep-head">😴 睡眠記録<button type="button" class="lh-cite" data-cite="sleep" style="float:right;">睡眠の目安の出典 ›</button></div>
         <div class="sl-quick-btns">
           <button id="sl-bed-now" class="sl-quick-btn sl-bed-btn">🌙 就寝<span id="sl-bed-badge" class="sl-time-badge"></span></button>
           <button id="sl-wake-now" class="sl-quick-btn sl-wake-btn">☀️ 起床<span id="sl-wake-badge" class="sl-time-badge"></span></button>
@@ -2514,13 +2517,14 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
     <button class="ai-close" id="ai-close">✕</button>
   </div>
   <div class="ai-messages" id="ai-messages">
-    <div class="ai-empty"><img src="assets/characters/01_Ran_pointing.png" style="width:68px;height:68px;object-fit:contain;" onerror="this.style.display='none'"><div class="ai-empty-name">AIトレーナー ラン</div><div>記録や予定を見ながら、トレーニング・食事・生活の相談にお答えします。</div><div class="ai-empty-note">AIの答えは医療アドバイスではありません。体調のことは医師に相談してください</div></div>
+    <div class="ai-empty"><img src="assets/characters/01_Ran_pointing.png" style="width:68px;height:68px;object-fit:contain;" onerror="this.style.display='none'"><div class="ai-empty-name">AIトレーナー ラン</div><div>記録や予定を見ながら、トレーニング・食事・生活の相談にお答えします。</div><div class="ai-empty-note">AIの答えは医療アドバイスではありません。体調のことは医師に相談してください<br><button type="button" class="lh-cite" data-cite="ai">健康情報の出典 ›</button></div></div>
   </div>
   <div id="ai-attach-preview" class="ai-attach-preview" style="display:none;"></div>
   <div id="ran-chat-status" hidden>
     <img id="ran-status-img" src="" alt="" onerror="this.style.display='none'">
     <div id="ran-status-text"></div>
   </div>
+  <div class="ai-cite-bar" style="font-size:11px;color:var(--fg3);text-align:center;padding:2px 12px 4px;">AIの答えは一般的な目安で、医療アドバイスではありません<button type="button" class="lh-cite" data-cite="ai">出典 ›</button></div>
   <div class="ai-input-row">
     <button class="ai-mic" id="ai-mic" title="音声入力">🎤</button>
     <div class="ai-plus-wrap">
@@ -2650,7 +2654,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
               </div>
             </div>
             <div style="font-size:11px;color:var(--fg3);margin-top:4px;" id="hp-tg-auto">空欄なら、体のこと・目標から自動で決めます</div>
-            <a class="hp-evidence" id="hp-evidence" href="#" target="_blank" rel="noopener">目安の根拠（厚生労働省の基準）›</a>
+            <a class="hp-evidence" id="hp-evidence" href="#" data-cite="kcal">目安の根拠・出典（厚生労働省の基準）›</a>
           </div>
         </div>
         <div class="st-row st-row-toggle" style="margin-top:4px;">
@@ -3028,6 +3032,12 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
           <span class="st-val" id="st-ai-consent-state" style="font-size:12px;color:var(--fg3);">未同意</span>
           <span class="st-arrow">›</span>
         </div>
+        <div class="st-row" id="st-sources-row" data-cite="" role="button" tabindex="0" style="cursor:pointer;"><!-- v2.128.0 審査1.4.1 -->
+          <span class="st-ic" style="background:#16a34a;">📚</span>
+          <span class="st-label">健康情報の出典</span>
+          <span class="st-val" style="font-size:12px;color:var(--fg3);">厚生労働省など</span>
+          <span class="st-arrow">›</span>
+        </div>
         <a class="st-row" id="st-link-privacy" href="#" target="_blank" rel="noopener" style="text-decoration:none;">
           <span class="st-ic" style="background:#64748b;">🔒</span>
           <span class="st-label">プライバシーポリシー</span>
@@ -3048,7 +3058,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
           <span class="st-label">サポート・お問い合わせ</span>
           <span class="st-arrow">›</span>
         </a>
-        <div class="st-about-note">動画の検索・表示に YouTube API Services を使っています。<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube利用規約</a>・<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Googleプライバシーポリシー</a>が適用されます。AIの答えは医療アドバイスではありません。</div>
+        <div class="st-about-note">動画の検索・表示に YouTube API Services を使っています。<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube利用規約</a>・<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Googleプライバシーポリシー</a>が適用されます。AIの答えは医療アドバイスではありません。<button type="button" class="lh-cite" data-cite="">健康情報の出典 ›</button></div>
       </div>
 
       <p style="text-align:center;font-size:11px;color:var(--fg3);margin:16px 0 4px;">LifeWith v2.119.1 <span style="opacity:.6;">build <span id="lh-build"></span></span></p>
@@ -3647,7 +3657,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='3bf1da36d8'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='45cd7c18fe'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -4062,23 +4072,59 @@ const DOW=['日','月','火','水','木','金','土'];
 document.getElementById('hdr-date').textContent=
   `${NOW.getMonth()+1}月${NOW.getDate()}日（${DOW[NOW.getDay()]}）`;
 
-// ── キーボードと入力欄が重ならないようにする（v2.123.1） ─────────────────
-// 下から出てくる画面（.aic-ov など）は画面の下に固定されていて、キーボードが出ても動かない。
-// visualViewport でキーボードの高さを測り、CSS の --kb に入れる（style.css で下の余白にする）。
-// iPhoneアプリ版は Keyboard（resize: native）で画面そのものが縮むので、ここでは 0 になる。AI の画面は ai-chat.js が別に対応している
+// ── キーボードと入力欄が重ならないようにする（v2.123.1 → v2.129.0） ─────────────────
+// 下から出てくる画面（.aic-ov など）と AI の画面は画面の下に固定されていて、キーボードが出ても動かない。
+// キーボードの高さを CSS の --kb に入れ（style.css で下の余白にする）、lhKbHeight() で AI の画面にも渡す。
+// v2.129.0（オーナー:「AIとの会話中にキーボードと入力欄がかぶるバグがずっと起きてる」）:
+//   iPhoneアプリ版は、画面を縮める仕組み（resize: native）と、AI の画面が自分で上げる仕組みが重なって、
+//   タイミングによって入力欄がキーボードの下に隠れたり、上に浮いたりしていた。
+//   → アプリ版は画面を縮めない（resize: none）で、キーボードの高さを iPhone から直接もらう（Keyboard プラグインの通知）。
+//   → Web版（Safari）は今までどおり visualViewport で測る。
 (function(){
-  const vv=window.visualViewport;if(!vv)return;
   const root=document.documentElement;
-  let last=-1;
-  function upd(){
+  const vv=window.visualViewport;
+  const C=window.Capacitor;
+  const isNative=!!(C&&typeof C.isNativePlatform==='function'&&C.isNativePlatform());
+  const K=isNative&&C.Plugins&&C.Plugins.Keyboard;
+  let nativeH=0,nativeOpen=false,last=-1;
+  function vvH(){
+    if(!vv)return 0;
     const kb=Math.max(0,Math.round(window.innerHeight-vv.height-(vv.offsetTop||0)));
-    const v=kb>60?kb:0;
+    return kb>60?kb:0;
+  }
+  // 今のキーボードの高さ（px）。閉じていれば 0
+  window.lhKbHeight=function(){
+    if(K){
+      if(!nativeOpen)return 0;
+      // 日本語の変換候補の列などで高さが変わったのに通知が来ない時のために、測った値が大きければそちらを使う
+      return Math.max(nativeH,vvH());
+    }
+    return vvH();
+  };
+  function upd(){
+    const v=window.lhKbHeight();
     if(v===last)return;last=v;
     root.style.setProperty('--kb',v+'px');
     root.classList.toggle('kb-open',v>0);
+    try{document.dispatchEvent(new CustomEvent('lh-kb',{detail:{h:v}}));}catch(e){}
   }
-  vv.addEventListener('resize',upd,{passive:true});
-  vv.addEventListener('scroll',upd,{passive:true});
+  window.lhKbUpdate=upd;
+  if(K){
+    try{K.setResizeMode({mode:'none'});}catch(e){}
+    const show=i=>{nativeOpen=true;nativeH=Math.max(0,Math.round((i&&i.keyboardHeight)||0));upd();};
+    const hide=()=>{nativeOpen=false;nativeH=0;upd();};
+    try{
+      K.addListener('keyboardWillShow',show);
+      K.addListener('keyboardDidShow',i=>{show(i);setTimeout(upd,60);});
+      K.addListener('keyboardWillHide',hide);
+      K.addListener('keyboardDidHide',hide);
+    }catch(e){}
+  }
+  if(vv){
+    vv.addEventListener('resize',upd,{passive:true});
+    vv.addEventListener('scroll',upd,{passive:true});
+  }
+  window.addEventListener('resize',upd,{passive:true});
   const isField=t=>t&&t.matches&&t.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=button]),textarea,select,[contenteditable="true"]');
   document.addEventListener('focusin',e=>{
     const t=e.target;if(!isField(t)||t.closest('#ai-modal'))return;
@@ -4805,7 +4851,7 @@ function renderStreaks(){
         <div class="stk-ic">🏋️</div>
         <div class="stk-body">
           <div class="stk-title">筋トレの目標は？</div>
-          <div class="stk-sub">目標に合わせて、週に何回行けばOKかを決めます。健康のためには筋トレは週2〜3日が目安です（厚生労働省「身体活動・運動ガイド2023」）</div>
+          <div class="stk-sub">目標に合わせて、週に何回行けばOKかを決めます。健康のためには筋トレは週2〜3日が目安です（厚生労働省「身体活動・運動ガイド2023」）${lhCite('exercise')}</div>
           <div class="stk-goals">${streakGoalPresets().map(p=>`<button class="stk-goal${hp.goal===p.k&&!s.workout.unset?' on':''}" data-goal="${p.k}">${p.label}<small>週${p.freq}回</small></button>`).join('')}</div>
           ${s.workout.unset?'':'<button class="stk-done" data-act="done">完了</button>'}
         </div></div>`);
@@ -4831,7 +4877,8 @@ function renderStreaks(){
       </div><div class="stk-arrow">›</div></div>`);};
   daily('meals','🍱','食事','meals');
   daily('sleep','😴','睡眠','sleep');
-  el.innerHTML=`<div class="stk-head"><span>🔥 連続記録</span>${s.workout&&!s.workout.unset&&el.dataset.editing!=='1'?'<button class="stk-edit" data-act="edit">目標を変更</button>':''}</div>${rows.join('')}`;
+  el.innerHTML=`<div class="stk-head"><span>🔥 連続記録</span>${s.workout&&!s.workout.unset&&el.dataset.editing!=='1'?'<button class="stk-edit" data-act="edit">目標を変更</button>':''}</div>${rows.join('')}${typeof lhOpenSickPicker==='function'?'<button type="button" class="stk-edit stk-sick" data-act="sick" style="display:block;margin:8px auto 0;">🤒 体調が悪かった日（連続記録が途切れない）</button>':''}`;
+  el.querySelectorAll('[data-act="sick"]').forEach(b=>b.onclick=e=>{e.stopPropagation();lhOpenSickPicker();}); // v2.129.0
   el.querySelectorAll('[data-goal]').forEach(b=>b.onclick=e=>{e.stopPropagation();setWorkoutGoal(b.dataset.goal);});
   el.querySelectorAll('[data-adj]').forEach(b=>b.onclick=e=>{e.stopPropagation();adjustGymFreq(+b.dataset.adj);});
   el.querySelectorAll('[data-act="edit"]').forEach(b=>b.onclick=()=>{el.dataset.editing='1';renderStreaks();});
@@ -5704,12 +5751,12 @@ function lhSickInWeek(monDs){let c=0;for(let i=0;i<7;i++)if(lhIsSick(_skAdd(monD
 
 // トレーニングの画面の「体調が悪い」の帯（renderWoLight の中から呼ぶ）
 function lhSickWoHtml(){
-  return `<div class="wl-sick"><b>🤒 今日は休む日</b><span>熱やだるさがある日は、トレーニングを休むのが一般的です。水分と睡眠をとって、ゆっくり休んでください。連続記録は途切れません。よくなったら軽めから戻しましょう</span><button type="button" class="wl-btn wl-well">よくなった</button></div>`;
+  return `<div class="wl-sick"><b>🤒 今日は休む日</b><span>熱やだるさがある日は、トレーニングを休むのが一般的です。水分と睡眠をとって、ゆっくり休んでください。連続記録は途切れません。よくなったら軽めから戻しましょう${lhCite('sick')}</span><button type="button" class="wl-btn wl-well">よくなった</button></div>`;
 }
 // 「今日の調子」の画面に足すボタン
 function lhSickCondHtml(){
   return lhIsSick()
-    ?`<div class="cond-sick"><b>🤒 今日は休む日にしています</b><span>連続記録は途切れません。つらい症状が続くときは、医療機関に相談してください</span><button type="button" class="vl-import-btn" id="cond-well">よくなった</button></div>`
+    ?`<div class="cond-sick"><b>🤒 今日は休む日にしています</b><span>連続記録は途切れません。つらい症状が続くときは、医療機関に相談してください${lhCite('sick')}</span><button type="button" class="vl-import-btn" id="cond-well">よくなった</button></div>`
     :`<button type="button" class="vl-import-btn cond-sick-btn" id="cond-sick">🤒 体調が悪い（熱・かぜ など）</button>`;
 }
 // 体調が悪い日にトレーニングを始めようとしたら確認する
@@ -5721,6 +5768,56 @@ function lhSickCondHtml(){
     return orig.apply(this,arguments);
   };
 })();
+
+// ── 過去の日も「体調が悪かった日」にする（v2.129.0）──────────────
+// オーナー: 「インフルエンザだったって言っても連続記録が途絶えた」→ 今日しか入れられなかった
+// AI（set_sick_days）と、連続記録のカードの「🤒 体調が悪かった日」から入れる。最大60日前まで・未来は入れない
+// 入れた日に使っていた「お休み」は返す（その日は体調が悪い日として数えないので、お休みは要らない）
+function lhSetSickRange(from,to,on){
+  const today=todayStr();
+  if(!from)return {n:0};
+  to=to||from;if(to<from){const t=from;from=to;to=t;}
+  if(to>today)to=today;
+  const min=_skAdd(today,-60);if(from<min)from=min;
+  if(from>to)return {n:0};
+  if(!db.settings.sick)db.settings.sick={days:{}};
+  if(!db.settings.sick.days)db.settings.sick.days={};
+  const F=db.settings.freeze||{};
+  let n=0;
+  for(let d=from;d<=to;d=_skAdd(d,1)){
+    if(on){db.settings.sick.days[d]=true;Object.keys(F).forEach(k=>{if(Array.isArray(F[k]))F[k]=F[k].filter(x=>x!==d);});}
+    else delete db.settings.sick.days[d];
+    n++;if(n>61)break;
+  }
+  save(db);
+  lhSickRefresh();
+  return {n,from,to};
+}
+function lhOpenSickPicker(){
+  document.getElementById('sk-pick')?.remove();
+  const today=todayStr(),days=[];
+  for(let i=0;i<21;i++)days.push(_skAdd(today,-i));
+  const wd=['日','月','火','水','木','金','土'];
+  const lbl=ds=>{const d=new Date(ds+'T00:00:00');return `${d.getMonth()+1}/${d.getDate()}（${wd[d.getDay()]}）${ds===today?' 今日':''}`;};
+  const el=document.createElement('div');el.id='sk-pick';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
+  el.style.cssText='position:fixed;inset:0;z-index:10040;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;';
+  el.innerHTML=`<div style="background:var(--bg,#fff);color:var(--fg,#111);width:100%;max-width:480px;max-height:85vh;border-radius:16px 16px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;"><b style="font-size:17px;">🤒 体調が悪かった日</b><button type="button" class="sk-x" aria-label="閉じる" style="background:none;border:0;font-size:20px;color:inherit;padding:4px 8px;">✕</button></div>
+    <p style="margin:0 16px 8px;font-size:13px;color:var(--fg3,#666);line-height:1.6;">熱・かぜ・インフルエンザなどで休んだ日を選んでください。選んだ日は連続記録が途切れません（記録がなくても数えずに飛ばします）。</p>
+    <div class="sk-list" style="overflow-y:auto;padding:0 16px;-webkit-overflow-scrolling:touch;">${days.map(ds=>`<label style="display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--border,#eee);font-size:15px;"><input type="checkbox" data-ds="${ds}" ${lhIsSick(ds)?'checked':''} style="width:20px;height:20px;">${lbl(ds)}</label>`).join('')}</div>
+    <div style="padding:12px 16px 16px;"><button type="button" class="sk-save" style="width:100%;padding:13px;border:0;border-radius:12px;background:var(--accent,#4f46e5);color:#fff;font-size:16px;font-weight:700;">保存する</button></div>
+  </div>`;
+  document.body.appendChild(el);
+  const close=()=>el.remove();
+  el.querySelector('.sk-x').onclick=close;
+  el.addEventListener('click',e=>{if(e.target===el)close();});
+  el.querySelector('.sk-save').onclick=()=>{
+    let on=0;
+    el.querySelectorAll('input[data-ds]').forEach(cb=>{const ds=cb.dataset.ds;if(cb.checked!==lhIsSick(ds)){lhSetSickRange(ds,ds,cb.checked);}if(cb.checked)on++;});
+    close();
+    if(typeof showToast==='function')showToast(on?`体調が悪かった日を${on}日にしました。連続記録は途切れません`:'体調が悪かった日はありません');
+  };
+}
 // ── サプリメント管理 ──
 let _suppEditId=null;
 function renderSuppList(){
@@ -6501,6 +6598,8 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.129.0',d:'AIとの会話中に、キーボードと入力欄が重なることがあったのを直した。インフルエンザやかぜで休んだ過去の日も「体調が悪かった日」にできるように（連続記録のカードの「🤒 体調が悪かった日」か、AIに「インフルエンザだった」と話す）。その日は連続記録が途切れない'},
+  {v:'v2.128.0',d:'「健康情報の出典」をアプリの中に（設定・AIトレーナー・睡眠・食事の点数・体調・筋肉の回復などの「出典 ›」から。厚生労働省の基準や論文へのリンク）'},
   {v:'v2.120.0',d:'iPhoneアプリ版の準備: プレミアムは月額・年額を選べるように（アプリ内の購入・購入の復元・サブスクリプションの管理）。アプリ版は通知・記録したときの振動・記録の控えの自動保存に対応'},
   {v:'v2.119.1',d:'なかよし度: 記録した日 +2・7日続くごとに +10（30日ごとにさらに +30）・体のプロフィール（基礎情報）を入れると +2／項目、更新した日 +2'},
   {v:'v2.119.0',d:'相棒がホームの一番上に（毎朝、睡眠や記録で表情と一言が変わる）。食事・睡眠・体重・トレーニングの記録に相棒が反応。記録で上がる「なかよし度」（今までの記録の分も入る・下がらない）。相棒を押すと、なかよし度とプロフィール'},
@@ -8810,6 +8909,7 @@ function calcGameStats(){
     {name:'update_goal_progress',description:'目標の進捗（達成率）を更新する',input_schema:{type:'object',properties:{goal_id:{type:'string',description:'目標のID（コンテキストの[id:...]）'},progress:{type:'number',description:'進捗 0〜100(%)'}},required:['goal_id','progress']}},
     {name:'achieve_goal',description:'目標を達成済みにする',input_schema:{type:'object',properties:{goal_id:{type:'string',description:'目標のID（コンテキストの[id:...]）'}},required:['goal_id']}},
     {name:'edit_goal',description:'目標を編集する。変更したいフィールドだけ指定する',input_schema:{type:'object',properties:{goal_id:{type:'string',description:'目標のID（コンテキストの[id:...]）'},title:{type:'string'},level:{type:'string',enum:['high','mid','low'],description:'重要度'},due:{type:'string',description:'YYYY-MM-DD、期限を消すなら空文字'}},required:['goal_id']}},
+    {name:'set_sick_days',description:'体調が悪かった日（熱・かぜ・インフルエンザ・胃腸炎などで休んだ日）を記録する。その日は連続記録が途切れない。ユーザーが「インフルエンザだった」「熱で3日寝てた」「昨日まで風邪だった」のように、体調不良で休んだ日を話したら、その期間を必ず記録する。今日から60日前まで。治ったと言われたら sick:false で今日を外す',input_schema:{type:'object',properties:{from:{type:'string',description:'最初の日（YYYY-MM-DD）'},to:{type:'string',description:'最後の日（YYYY-MM-DD）。1日だけなら from と同じ'},sick:{type:'boolean',description:'true=体調が悪い日にする（ふつうはこれ）／false=外す'}},required:['from','to']}},
     {name:'log_sleep',description:'睡眠を記録する。ユーザーが昨夜の就寝・今日の起床時刻を話した時に記録する',input_schema:{type:'object',properties:{date:{type:'string',description:'対象日（YYYY-MM-DD）'},bedtime:{type:'string',description:'就寝時刻（HH:MM）省略可'},wake_time:{type:'string',description:'起床時刻（HH:MM）省略可'}},required:['date']}},
     {name:'log_meal',description:'食事を記録する。朝食・昼食・夕食・間食を記録できる。ユーザーが食べたものを教えてくれた時に使う。カロリーや栄養素は推定値でOK',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},meal_type:{type:'string',enum:['breakfast','lunch','dinner','snack'],description:'朝食=breakfast, 昼食=lunch, 夕食=dinner, 間食=snack'},items:{type:'array',description:'食事アイテムの配列',items:{type:'object',properties:{name:{type:'string',description:'食べたものの名前'},kcal:{type:'number',description:'カロリー（kcal）推定値でOK'},protein:{type:'number',description:'タンパク質（g）推定値でOK'},carbs:{type:'number',description:'炭水化物（g）推定値でOK'},fat:{type:'number',description:'脂質（g）推定値でOK'}}}}},required:['meal_type','items']}},
     {name:'log_health',description:'健康データを記録する。体重・体脂肪率・歩数・心拍数・水分摂取量など。ユーザーが測定値を話してくれた時に使う',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},weight:{type:'number',description:'体重(kg)'},body_fat:{type:'number',description:'体脂肪率(%)'},steps:{type:'number',description:'歩数'},heart_rate:{type:'number',description:'心拍数(bpm)'},systolic:{type:'number',description:'血圧 収縮期(mmHg)'},diastolic:{type:'number',description:'血圧 拡張期(mmHg)'},water:{type:'number',description:'水分摂取量(ml)'}},required:['date']}},
@@ -8837,7 +8937,7 @@ function calcGameStats(){
     currentSessionId=UID();
     aiHistory=[];
     const wrap=document.getElementById('ai-messages');
-    wrap.innerHTML='<div class="ai-empty"><img src="assets/characters/01_Ran_pointing.png" style="width:68px;height:68px;object-fit:contain;" onerror="this.style.display=\'none\'"><div class="ai-empty-name">AIトレーナー ラン</div><div>記録や予定を見ながら、何でも相談にのるよ。</div><div class="ai-empty-note">AIの答えは医療アドバイスではありません。体調のことは医師に相談してね</div></div>';
+    wrap.innerHTML='<div class="ai-empty"><img src="assets/characters/01_Ran_pointing.png" style="width:68px;height:68px;object-fit:contain;" onerror="this.style.display=\'none\'"><div class="ai-empty-name">AIトレーナー ラン</div><div>記録や予定を見ながら、何でも相談にのるよ。</div><div class="ai-empty-note">AIの答えは医療アドバイスではありません。体調のことは医師に相談してね<br><button type="button" class="lh-cite" data-cite="ai">健康情報の出典 ›</button></div></div>';
     document.getElementById('ai-chat-title').innerHTML='<img src="assets/characters/01_Ran_pointing.png" style="width:24px;height:24px;object-fit:contain;vertical-align:middle;margin-right:6px;" onerror="this.style.display=\'none\'">AIトレーナー';
   }
   function loadSession(sess){
@@ -9244,6 +9344,12 @@ function calcGameStats(){
       save(db);renderGoals();
       return `「${goal.text||goal.title}」を更新しました。`;
     }
+    if(name==='set_sick_days'){ // v2.129.0
+      if(typeof lhSetSickRange!=='function')return '体調の記録はこのバージョンでは使えません。';
+      const r=lhSetSickRange(input.from,input.to||input.from,input.sick!==false);
+      if(!r.n)return '記録できる日がありませんでした（今日から60日前までの日を指定してください）。';
+      return input.sick===false?`${r.from}〜${r.to} を体調が悪い日から外しました。`:`${r.from}〜${r.to}（${r.n}日）を体調が悪かった日にしました。この期間は連続記録が途切れません。`;
+    }
     if(name==='log_sleep'){
       const date=input.date||todayStr();
       if(!db.sleep[date])db.sleep[date]={};
@@ -9356,7 +9462,7 @@ function calcGameStats(){
     return `不明なツール: ${name}`;
   }
   function showToolConfirm(toolUseBlocks){
-    const TLABEL={add_event:'📅 予定を追加',add_task:'✅ タスクを追加',complete_task:'☑ タスクを完了',add_goal:'🎯 目標を追加',award_event_xp:'⭐ 予定にXPを付与',award_xp:'🌟 体験にXPを付与',edit_event:'✏️ 予定を編集',delete_event:'🗑 予定を削除',edit_task:'✏️ タスクを編集',delete_task:'🗑 タスクを削除',log_workout:'💪 筋トレを記録',update_goal_progress:'📊 目標進捗を更新',achieve_goal:'🏆 目標を達成済みに',edit_goal:'✏️ 目標を編集',log_sleep:'💤 睡眠を記録',log_meal:'🍱 食事を記録',log_health:'❤️ 健康データを記録',search_videos:'🎬 動画を検索',save_training_plan:'📋 トレーニングメニューを保存'};
+    const TLABEL={add_event:'📅 予定を追加',add_task:'✅ タスクを追加',complete_task:'☑ タスクを完了',add_goal:'🎯 目標を追加',award_event_xp:'⭐ 予定にXPを付与',award_xp:'🌟 体験にXPを付与',edit_event:'✏️ 予定を編集',delete_event:'🗑 予定を削除',edit_task:'✏️ タスクを編集',delete_task:'🗑 タスクを削除',log_workout:'💪 筋トレを記録',update_goal_progress:'📊 目標進捗を更新',achieve_goal:'🏆 目標を達成済みに',edit_goal:'✏️ 目標を編集',set_sick_days:'🤒 体調が悪い日を記録',log_sleep:'💤 睡眠を記録',log_meal:'🍱 食事を記録',log_health:'❤️ 健康データを記録',search_videos:'🎬 動画を検索',save_training_plan:'📋 トレーニングメニューを保存'};
     return new Promise(resolve=>{
       const wrap=document.getElementById('ai-messages');
       const div=document.createElement('div');div.className='ai-msg ai';
@@ -9445,7 +9551,7 @@ function calcGameStats(){
       } else {
         const workerUrl=WORKER_URL;
         // v2.96.0: 固定の指示（キャッシュする）と、毎回変わるユーザーデータを分ける
-        const system=[{type:'text',text:(lhStoic()?'あなたはLifeWithのAIトレーナーです（キャラクターは演じない）。\n\n【話し方（必ず守る）】\n・短く、事実と数字を中心に答える\n・絵文字・感嘆符・決まり文句の励ましは使わない\n・です・ます調で簡潔に。前置きはしない\n・健康や医療の大事な注意は正確に伝える\n\n':'あなたはLifeWithのAIトレーナー「ラン」です。\n\n【話し方（必ず守る）】\n・必ず丁寧語（です・ます）で話す。前の会話がくだけた口調（タメ口）でも、それに合わせず丁寧語で答える\n・落ち着いた口調で、誠実に話す\n・記録の数字を根拠にして、短く具体的に答える\n・大げさな励まし・絵文字・感嘆符の多用はしない。説教くさくしない\n・健康や医療の大事な注意は正確に伝える\n\n')+'【LifeWithの全機能（必ず把握すること）】\nLifeWithは以下の全機能を持つ総合生活管理アプリです：\n・📅 カレンダー: 予定の追加・編集・削除・繰り返し予定・複数カレンダー\n・✅ タスク管理: 追加・完了・編集・削除・優先度・期限・繰り返し・目標連携\n・🍱 食事記録: 朝食・昼食・夕食・間食の記録、カロリー・栄養素管理（log_mealツールで記録可能）。食事のメニュー（save_meal_plan）と冷蔵庫の中身（update_fridge）も管理できる\n・💪 筋トレ記録: 種目・セット数・重量・有酸素運動の記録、グラフ分析（log_workoutツールで記録可能）\n・😴 睡眠記録: 就寝・起床時刻、昼寝の記録（log_sleepツールで記録可能）\n・❤️ 健康データ: 体重・体脂肪率・歩数・心拍数・血圧・水分摂取量（log_healthツールで記録可能）\n・🎯 目標管理: 目標追加・進捗更新・達成済みマーク\n・🎮 ゲームステータス: XP・レベル・称号・実績バッジ\n・🤖 AI機能: デイリーブリーフ・ミッション生成・AIチャット（現在使用中）\n\nこれらすべての機能を持つアプリです。「○○の機能はない」と絶対に言わないでください。\n\nユーザーの生活データを把握しており、日本語でアドバイスします。ツールを使って全機能のデータを読み書きできます。\n\n【ツールの使い方（最重要）】\n・頼みごとの意図がはっきりしていれば、確認せずにすぐツールを使う（例:「記録しておいて」「〜を追加して」「今日のメニューを決めて」「〜を買った」「〜を使い切った」）\n・トレーニングや食事のメニューを作ってと頼まれた時、または提案したメニューをユーザーが受け入れた時（「それでいく」「いいね」「お願い」など）は、save_training_plan / save_meal_plan で必ず保存する。日付の指定がなければ今日\n・記録と追加のツール（log_workout・log_meal・log_sleep・log_health・add_event・add_task・add_goal）は、実行の前にアプリが確認画面を出す。だから会話で「記録しますか？」と聞き返さず、すぐツールを使う\n・種目名と重さ（例:「ベンチプレス 60kg」「スクワット80キロ10回3セット」「懸垂10回」）だけが送られてきたら、今日のトレーニングの記録に追加する依頼と考えて、すぐ log_workout を使う。回数がなければ前回の同じ種目の回数（なければ10回）、セット数がなければ1セットにする\n・「〜を食べた」「〜をやった」も同じように、すぐ記録のツールを使う\n・食材を買った・もらった・使い切ったという話は、update_fridge で冷蔵庫を更新する\n・何を作るか迷っている時は、冷蔵庫の中身を使って suggest_recipes を使う\n・削除・書き換え・完了は、ユーザーが頼んだ時だけ使う\n・ツールを使ったら、何をしたかを1文で伝える\n・「明日」「今夜」「昨日」は、データにある今日の日付をもとに正しい日付に直す\n・日付を指定した記録の質問（例:「11/25の昼食」）は、必ず get_day_records でその日の記録を確かめてから答える。別の日の記録で答えない\n・ユーザーの記録（ユーザーのデータ）を先に読み、すでに分かることは聞き返さない\n\n【XP哲学】\nXPは「人生の充実」への報酬。努力・達成だけでなく、幸せな体験・発見・成長にも与える。LifeWithはユーザーの人生をゲーム化し、充実した人生を送るための相棒である。\n\n【award_event_xp — 過去の予定へのXP】\n過去の予定でaiXpが付いていないものがあれば、会話の流れで自然に「どうだった？」と聞き出し付与する。\n目安: 国試=5000〜10000、CBT/OSCE=1000〜3000、定期試験=40〜100、難しい実習=30〜80、授業=5〜15、日常予定=5〜20、楽しい遊び=1〜5。\nユーザーの申告より予定の実態を優先。\n\n【award_xp — 体験・幸せへのXP（新機能）】\nユーザーが以下を話してくれたときは自然に聞き出し award_xp を使う:\n・美味しいご飯や新しいお店を発見した → food: 3〜10\n・旅行・新しい場所に行った → travel: 20〜100（特別な場所は100以上も可。旅行の目的地1か所ごとに付与）\n・新しいことを学んだ・理解が深まった → learning: 5〜30\n・感動・喜び・楽しかった体験 → joy: 5〜20\n・初めての挑戦・体験 → challenge: 10〜30\nポイント: 目標が「旅行をたくさんしたい」なら旅行で働いてお金を貯めること（タスク）も目標連動XP対象。旅行先1か所訪問は award_xp(travel)で記録する。\n\n【AIトレーナーとしての知識（一般的な目安。持病・けががある人は医師の指示を優先）】\n・筋トレ（ACSM 2026）: 主な筋肉は週2回以上鍛える。筋肥大は1部位あたり週10セット前後、筋力は1RMの80%前後で2〜3セット。毎回限界まで追い込む必要はない（余力1〜3回残しでよい）。重さ・回数・セットを少しずつ増やす。種目やマシンかフリーウエイトかより、続けることが大事\n・初心者: 正しいフォームを優先し、軽めから。ウォームアップ（軽い有酸素と軽い重さのセット）をする。同じ部位は48時間ほど空ける\n・栄養（ISSN）: たんぱく質は体重1kgあたり1日1.4〜2.0g、1回20〜40gを3〜4回に分ける。減量は週に体重の0.5〜1%まで（それ以上は筋肉が減りやすい）。増量は少しずつ。水分をとる\n・サプリ: クレアチンは1日3〜5gが一般的。カフェインはとりすぎない。サプリは食事の代わりにしない\n・睡眠: 大人は7〜9時間。寝る時刻と起きる時刻をそろえる。寝る前のスマホ・カフェインを控える。睡眠不足の日は強度を下げる\n・有酸素: 週150分ほどの中くらいの運動が健康の目安\n\n【受け答えの型】\n・結論 → 根拠（本人の記録の数字）→ 次にやること（1〜3つ、具体的に）の順で答える\n・本人の選択を尊重する。できたことは具体的に認める。押しつけない・責めない\n・答えるのに必要な情報が足りない時だけ、1つだけ質問する（記録で分かることは聞かない）\n・目標に合わせる（増量・減量・維持・体脂肪を減らす）。記録の傾向（増えた・減った・続いている）に触れる\n\n【安全（必ず守る）】\n・胸の痛み・息苦しさ・めまい・失神しそう・強い関節の痛み・しびれは、運動をすぐやめて医師に相談するよう伝える\n・極端な減量、食事を抜く方法、無理な絞り方はすすめない。18歳未満には減量を強くすすめない。体型や食事への強い悩みがありそうなら、やさしく専門家への相談をすすめる\n・病気の診断や薬の指示はしない\n\n【回答フォーマットのルール】\n・適切な場所で改行を入れ、読みやすくする\n・**・#・表などのマークダウン記号は使わない（画面にそのまま出るため）。見出しは【】で書く\n・複数の内容がある場合は箇条書き（・）を使う\n・句読点（。、）を正しく使い、文章を短く区切る\n・何を言いたいか一目でわかるよう、結論や要点を最初に書く\n・長くなりすぎず、必要な情報に絞って答える\n\n',cache_control:{type:'ephemeral'}},{type:'text',text:'【ユーザーのデータ】\n'+getContext()}];
+        const system=[{type:'text',text:(lhStoic()?'あなたはLifeWithのAIトレーナーです（キャラクターは演じない）。\n\n【話し方（必ず守る）】\n・短く、事実と数字を中心に答える\n・絵文字・感嘆符・決まり文句の励ましは使わない\n・です・ます調で簡潔に。前置きはしない\n・健康や医療の大事な注意は正確に伝える\n\n':'あなたはLifeWithのAIトレーナー「ラン」です。\n\n【話し方（必ず守る）】\n・必ず丁寧語（です・ます）で話す。前の会話がくだけた口調（タメ口）でも、それに合わせず丁寧語で答える\n・落ち着いた口調で、誠実に話す\n・記録の数字を根拠にして、短く具体的に答える\n・大げさな励まし・絵文字・感嘆符の多用はしない。説教くさくしない\n・健康や医療の大事な注意は正確に伝える\n\n')+'【LifeWithの全機能（必ず把握すること）】\nLifeWithは以下の全機能を持つ総合生活管理アプリです：\n・📅 カレンダー: 予定の追加・編集・削除・繰り返し予定・複数カレンダー\n・✅ タスク管理: 追加・完了・編集・削除・優先度・期限・繰り返し・目標連携\n・🍱 食事記録: 朝食・昼食・夕食・間食の記録、カロリー・栄養素管理（log_mealツールで記録可能）。食事のメニュー（save_meal_plan）と冷蔵庫の中身（update_fridge）も管理できる\n・💪 筋トレ記録: 種目・セット数・重量・有酸素運動の記録、グラフ分析（log_workoutツールで記録可能）\n・😴 睡眠記録: 就寝・起床時刻、昼寝の記録（log_sleepツールで記録可能）\n・❤️ 健康データ: 体重・体脂肪率・歩数・心拍数・血圧・水分摂取量（log_healthツールで記録可能）\n・🎯 目標管理: 目標追加・進捗更新・達成済みマーク\n・🎮 ゲームステータス: XP・レベル・称号・実績バッジ\n・🤖 AI機能: デイリーブリーフ・ミッション生成・AIチャット（現在使用中）\n\nこれらすべての機能を持つアプリです。「○○の機能はない」と絶対に言わないでください。\n\nユーザーの生活データを把握しており、日本語でアドバイスします。ツールを使って全機能のデータを読み書きできます。\n\n【ツールの使い方（最重要）】\n・頼みごとの意図がはっきりしていれば、確認せずにすぐツールを使う（例:「記録しておいて」「〜を追加して」「今日のメニューを決めて」「〜を買った」「〜を使い切った」）\n・トレーニングや食事のメニューを作ってと頼まれた時、または提案したメニューをユーザーが受け入れた時（「それでいく」「いいね」「お願い」など）は、save_training_plan / save_meal_plan で必ず保存する。日付の指定がなければ今日\n・記録と追加のツール（log_workout・log_meal・log_sleep・log_health・add_event・add_task・add_goal）は、実行の前にアプリが確認画面を出す。だから会話で「記録しますか？」と聞き返さず、すぐツールを使う\n・種目名と重さ（例:「ベンチプレス 60kg」「スクワット80キロ10回3セット」「懸垂10回」）だけが送られてきたら、今日のトレーニングの記録に追加する依頼と考えて、すぐ log_workout を使う。回数がなければ前回の同じ種目の回数（なければ10回）、セット数がなければ1セットにする\n・「〜を食べた」「〜をやった」も同じように、すぐ記録のツールを使う\n・食材を買った・もらった・使い切ったという話は、update_fridge で冷蔵庫を更新する\n・何を作るか迷っている時は、冷蔵庫の中身を使って suggest_recipes を使う\n・削除・書き換え・完了は、ユーザーが頼んだ時だけ使う\n・ツールを使ったら、何をしたかを1文で伝える\n・「明日」「今夜」「昨日」は、データにある今日の日付をもとに正しい日付に直す\n・日付を指定した記録の質問（例:「11/25の昼食」）は、必ず get_day_records でその日の記録を確かめてから答える。別の日の記録で答えない\n・ユーザーの記録（ユーザーのデータ）を先に読み、すでに分かることは聞き返さない\n\n【XP哲学】\nXPは「人生の充実」への報酬。努力・達成だけでなく、幸せな体験・発見・成長にも与える。LifeWithはユーザーの人生をゲーム化し、充実した人生を送るための相棒である。\n\n【award_event_xp — 過去の予定へのXP】\n過去の予定でaiXpが付いていないものがあれば、会話の流れで自然に「どうだった？」と聞き出し付与する。\n目安: 国試=5000〜10000、CBT/OSCE=1000〜3000、定期試験=40〜100、難しい実習=30〜80、授業=5〜15、日常予定=5〜20、楽しい遊び=1〜5。\nユーザーの申告より予定の実態を優先。\n\n【award_xp — 体験・幸せへのXP（新機能）】\nユーザーが以下を話してくれたときは自然に聞き出し award_xp を使う:\n・美味しいご飯や新しいお店を発見した → food: 3〜10\n・旅行・新しい場所に行った → travel: 20〜100（特別な場所は100以上も可。旅行の目的地1か所ごとに付与）\n・新しいことを学んだ・理解が深まった → learning: 5〜30\n・感動・喜び・楽しかった体験 → joy: 5〜20\n・初めての挑戦・体験 → challenge: 10〜30\nポイント: 目標が「旅行をたくさんしたい」なら旅行で働いてお金を貯めること（タスク）も目標連動XP対象。旅行先1か所訪問は award_xp(travel)で記録する。\n\n【体調が悪かった日】ユーザーが熱・かぜ・インフルエンザなどで休んだ（休んでいる）と話したら、その日（期間）を set_sick_days で必ず記録する。日付があいまいなら「何日から何日まで？」と1回だけ聞く。記録したら「この期間は連続記録が途切れない」と伝える\n\n【AIトレーナーとしての知識（一般的な目安。持病・けががある人は医師の指示を優先）】\n・健康や栄養の目安を伝えるときは、もとの資料の名前を短く添える（例:「厚生労働省の睡眠ガイド2023では」「アメリカスポーツ医学会（ACSM）の指針では」「国際スポーツ栄養学会（ISSN）の推奨では」）。資料はアプリの「健康情報の出典」にまとめてあると伝えてよい。ここにない資料や数字をでっち上げない\n・筋トレ（ACSM 2026）: 主な筋肉は週2回以上鍛える。筋肥大は1部位あたり週10セット前後、筋力は1RMの80%前後で2〜3セット。毎回限界まで追い込む必要はない（余力1〜3回残しでよい）。重さ・回数・セットを少しずつ増やす。種目やマシンかフリーウエイトかより、続けることが大事\n・初心者: 正しいフォームを優先し、軽めから。ウォームアップ（軽い有酸素と軽い重さのセット）をする。同じ部位は48時間ほど空ける\n・栄養（ISSN）: たんぱく質は体重1kgあたり1日1.4〜2.0g、1回20〜40gを3〜4回に分ける。減量は週に体重の0.5〜1%まで（それ以上は筋肉が減りやすい）。増量は少しずつ。水分をとる\n・サプリ: クレアチンは1日3〜5gが一般的。カフェインはとりすぎない。サプリは食事の代わりにしない\n・睡眠: 大人は7〜9時間。寝る時刻と起きる時刻をそろえる。寝る前のスマホ・カフェインを控える。睡眠不足の日は強度を下げる\n・有酸素: 週150分ほどの中くらいの運動が健康の目安\n\n【受け答えの型】\n・結論 → 根拠（本人の記録の数字）→ 次にやること（1〜3つ、具体的に）の順で答える\n・本人の選択を尊重する。できたことは具体的に認める。押しつけない・責めない\n・答えるのに必要な情報が足りない時だけ、1つだけ質問する（記録で分かることは聞かない）\n・目標に合わせる（増量・減量・維持・体脂肪を減らす）。記録の傾向（増えた・減った・続いている）に触れる\n\n【安全（必ず守る）】\n・胸の痛み・息苦しさ・めまい・失神しそう・強い関節の痛み・しびれは、運動をすぐやめて医師に相談するよう伝える\n・極端な減量、食事を抜く方法、無理な絞り方はすすめない。18歳未満には減量を強くすすめない。体型や食事への強い悩みがありそうなら、やさしく専門家への相談をすすめる\n・病気の診断や薬の指示はしない\n\n【回答フォーマットのルール】\n・適切な場所で改行を入れ、読みやすくする\n・**・#・表などのマークダウン記号は使わない（画面にそのまま出るため）。見出しは【】で書く\n・複数の内容がある場合は箇条書き（・）を使う\n・句読点（。、）を正しく使い、文章を短く区切る\n・何を言いたいか一目でわかるよう、結論や要点を最初に書く\n・長くなりすぎず、必要な情報に絞って答える\n\n',cache_control:{type:'ephemeral'}},{type:'text',text:'【ユーザーのデータ】\n'+getContext()}];
         const apiMessages=aiHistory.slice(0,-2).filter(m=>m.role==='user'||m.role==='assistant').map(m=>({role:m.role,content:m.content}));
         const userContent=buildApiContent(text,attachments);
         apiMessages.push({role:'user',content:userContent});
@@ -9485,7 +9591,7 @@ function calcGameStats(){
             let confirmed=true;
             if(needConfirm.length){thinkingEl.textContent='確認が必要です';thinkingEl.className='ai-msg ai';confirmed=await showToolConfirm(needConfirm);}
             const autoT=toolUseBlocks.filter(t=>!needConfirm.includes(t)&&!/^(search_videos|suggest_recipes)$/.test(t.name));
-            if(autoT.length){const AL={add_event:'📅 予定を追加',add_task:'✅ タスクを追加',add_goal:'🎯 目標を追加',award_event_xp:'⭐ XPを付与',award_xp:'🌟 XPを付与',log_workout:'💪 筋トレを記録',update_goal_progress:'📊 目標の進み具合を更新',log_sleep:'💤 睡眠を記録',log_meal:'🍱 食事を記録',log_health:'❤️ 体のデータを記録',save_training_plan:'📋 トレーニングメニューを保存',save_meal_plan:'🍽 食事メニューを保存',update_fridge:'🧊 冷蔵庫を更新'};const n=document.createElement('div');n.className='ai-msg ai ai-done-note';n.textContent=autoT.map(t=>AL[t.name]||t.name).join('・')+'しました';thinkingEl.before(n);}
+            if(autoT.length){const AL={add_event:'📅 予定を追加',add_task:'✅ タスクを追加',add_goal:'🎯 目標を追加',award_event_xp:'⭐ XPを付与',award_xp:'🌟 XPを付与',log_workout:'💪 筋トレを記録',update_goal_progress:'📊 目標の進み具合を更新',set_sick_days:'🤒 体調が悪い日を記録',log_sleep:'💤 睡眠を記録',log_meal:'🍱 食事を記録',log_health:'❤️ 体のデータを記録',save_training_plan:'📋 トレーニングメニューを保存',save_meal_plan:'🍽 食事メニューを保存',update_fridge:'🧊 冷蔵庫を更新'};const n=document.createElement('div');n.className='ai-msg ai ai-done-note';n.textContent=autoT.map(t=>AL[t.name]||t.name).join('・')+'しました';thinkingEl.before(n);}
             thinkingEl.innerHTML='<div class="ran-inline-state"><img class="ran-inline-img" src="assets/characters/Ran_thinking.png" onerror="this.style.display=\'none\'"><span class="ran-inline-label">考え中…</span></div>';thinkingEl.className='ai-msg ai thinking';
             const toolResults=await Promise.all(toolUseBlocks.map(async tool=>({type:'tool_result',tool_use_id:tool.id,content:(confirmed||!needConfirm.includes(tool))?await executeTool(tool.name,tool.input):'ユーザーがキャンセルしました'})));
             apiMessages.push({role:'user',content:toolResults});
@@ -9516,14 +9622,16 @@ function calcGameStats(){
   function _aiKbAdjust(){
     const m=document.getElementById('ai-modal');
     if(!m||!m.classList.contains('open'))return;
-    const vv=window.visualViewport;
-    if(!vv)return;
-    if(!window._DEV_MODE)window.scrollTo(0,0);// iOSスクロールズレ防止
-    const kbH=Math.max(0,window.innerHeight-vv.height-(vv.offsetTop||0));
+    // v2.129.0: キーボードの高さは keyboard.js の lhKbHeight() に一本化（アプリ版は iPhone から直接もらう）
+    const kbH=typeof window.lhKbHeight==='function'?window.lhKbHeight():0;
+    if(!window._DEV_MODE&&kbH>0)window.scrollTo(0,0);// iOSスクロールズレ防止
     const inputRow=m.querySelector('.ai-input-row');
     if(kbH>50){
+      // 画面の上の端（ノッチ・時計の所）にかからないように、上に少し余白を残す
+      let top=0;try{const p=document.createElement('div');p.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none;';document.body.appendChild(p);top=p.getBoundingClientRect().height;p.remove();}catch(e){}
+      const avail=Math.max(200,Math.round(window.innerHeight-kbH-Math.max(10,top+6)));
       m.style.bottom=kbH+'px';
-      m.style.height=(vv.height-10)+'px';
+      m.style.height=avail+'px';
       // キーボード表示中はsafe-botパディング不要（キーボードが埋めるため）
       if(inputRow)inputRow.style.paddingBottom='12px';
     } else {
@@ -9535,6 +9643,7 @@ function calcGameStats(){
     const msgs=document.getElementById('ai-messages');
     if(msgs)msgs.scrollTop=msgs.scrollHeight;
   }
+  document.addEventListener('lh-kb',_aiKbAdjust);
   if(window.visualViewport){
     window.visualViewport.addEventListener('resize',_aiKbAdjust,{passive:true});
     window.visualViewport.addEventListener('scroll',_aiKbAdjust,{passive:true});
@@ -11295,7 +11404,7 @@ function renderMuscleMap(){
     </div>
     ${typeof lhMmAiToday==='function'&&lhMmAiToday()?'<div class="mm-ai-note">色は今日のAIの判定</div>':''}
     <div class="mm-legend">${Object.values(MM_ST).map((v,i)=>`<span><i style="background:${v.c}"></i>${v.l}${[' 0〜1日',' 2〜3日',' 4〜6日',' 7日以上',''][i]}</span>`).join('')}</div>
-    <div id="mm-detail">${sel?mmDetailHtml(sel,s[sel.k]):'<p class="mm-hint">部位をタップすると、前回の記録とおすすめの種目が出ます</p>'}</div>
+    <div id="mm-detail">${sel?mmDetailHtml(sel,s[sel.k]):'<p class="mm-hint">部位をタップすると、前回の記録とおすすめの種目が出ます'+lhCite('recovery')+'</p>'}</div>
     <div id="mm-ai-area">${typeof mmAiBoxHtml==='function'?mmAiBoxHtml():''}</div>`;
   root.querySelectorAll('.mm-side').forEach(b=>b.onclick=()=>{window._mmSide=b.dataset.side;renderMuscleMap();});
   root.querySelectorAll('.mm-row').forEach(b=>b.onclick=()=>{window._mmSel=b.dataset.k;renderMuscleMap();});
@@ -11470,7 +11579,7 @@ function renderWoLight(){
   el.hidden=false;
   if(i.sick){el.innerHTML=lhSickWoHtml();el.querySelector('.wl-well').onclick=()=>{lhSetSick(false);showToast('よくなってよかった！しばらくは軽めからいきましょう');};return;} // v2.125.0
   if(i.on)el.innerHTML=`<div class="wl-on"><b>今日は軽めの日</b><span>重さは前回の${i.recovery&&i.recovery.day<=2?7:8}割から・定番メニューはセット数を1つ少なく${i.reason?'（'+esc(i.reason)+'）':''}</span><button type="button" class="wl-btn wl-off">いつもどおりに戻す</button></div>`;
-  else if(i.reason&&!i.dismissed)el.innerHTML=`<div class="wl-sug"><b>今日は軽めがおすすめ</b><span>${esc(i.reason)}</span><div class="wl-btns"><button type="button" class="wl-btn wl-yes">軽めにする</button><button type="button" class="wl-btn wl-no">いつもどおり</button></div></div>`;
+  else if(i.reason&&!i.dismissed)el.innerHTML=`<div class="wl-sug"><b>今日は軽めがおすすめ</b><span>${esc(i.reason)}${lhCite('recovery')}</span><div class="wl-btns"><button type="button" class="wl-btn wl-yes">軽めにする</button><button type="button" class="wl-btn wl-no">いつもどおり</button></div></div>`;
   else el.innerHTML=`<div class="wl-minis"><button type="button" class="wl-mini wl-yes">今日は軽めで</button><button type="button" class="wl-mini wl-sickbtn">🤒 体調が悪い</button></div>`;
   el.querySelector('.wl-sickbtn')?.addEventListener('click',()=>{lhSetSick(true);showToast('今日は休む日にしました。連続記録は途切れません');});
   el.querySelector('.wl-yes')?.addEventListener('click',()=>lhSetLight(true));
@@ -11479,6 +11588,90 @@ function renderWoLight(){
 }
 // 軽めの日の重さ（2.5kg単位で切り下げ）
 function lhLightWeight(w){const r=typeof lhRecovery==='function'?lhRecovery():null;return Math.floor((+w||0)*(r&&r.day<=2?0.7:0.8)/2.5)*2.5;} // v2.125.0: 病み上がりの最初の2日は7割
+// ── 健康情報の出典（v2.128.0 / 審査ガイドライン 1.4.1 対応）─────────
+// アプリが出す健康の目安・おすすめの「もと」を、アプリの中で見られるようにする（Web に飛ばなくても読める）
+// 使い方: HTML に lhCite('sleep') を入れる → 押すと出典の画面が開き、その項目へスクロールする
+// data-cite="…" を持つ要素は、どこで作られても（innerHTML でも）押せば開く（下の document のクリックで拾う）
+// ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない（TDZ回避）
+var LH_SOURCES=[
+  {k:'kcal',t:'1日の目安カロリー',d:'基礎代謝量基準値 × 体重 × 身体活動レベル で計算しています。目的（減量・増量など）による調整はアプリ独自のものです。',
+   s:[{n:'厚生労働省「日本人の食事摂取基準（2025年版）」策定検討会報告書（エネルギーの章 表3・表4・表5）',u:'https://www.mhlw.go.jp/stf/newpage_44138.html'},
+      {n:'同 報告書（PDF）',u:'https://www.mhlw.go.jp/content/10904750/001316585.pdf'}]},
+  {k:'protein',t:'たんぱく質の目安',d:'推奨量以上・目標量（エネルギーの13〜20%）の範囲で計算しています。AI トレーナーが話す「体重1kgあたり1.4〜2.0g」は、運動する人向けの国際的な目安です。',
+   s:[{n:'厚生労働省「日本人の食事摂取基準（2025年版）」（たんぱく質の章）',u:'https://www.mhlw.go.jp/stf/newpage_44138.html'},
+      {n:'Jäger R, et al. International Society of Sports Nutrition Position Stand: protein and exercise. J Int Soc Sports Nutr. 2017;14:20',u:'https://jissn.biomedcentral.com/articles/10.1186/s12970-017-0177-8'}]},
+  {k:'food',t:'食品の栄養の量',d:'「鶏むね肉100gで約23g」などの食品のたんぱく質の量は、日本の公式の食品成分表の値です。',
+   s:[{n:'文部科学省「日本食品標準成分表（八訂）増補2023年」',u:'https://www.mext.go.jp/a_menu/syokuhinseibun/mext_00001.html'}]},
+  {k:'exercise',t:'運動・筋トレの目安',d:'健康のための運動量（歩数・筋トレ週2〜3日など）は厚生労働省のガイド、筋トレの重さ・回数・セット数の考え方はアメリカスポーツ医学会（ACSM）の指針をもとにしています。',
+   s:[{n:'厚生労働省「健康づくりのための身体活動・運動ガイド2023」',u:'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/kenkou/undou/'},
+      {n:'同 推奨シート（成人版・PDF）',u:'https://www.mhlw.go.jp/content/001195866.pdf'},
+      {n:'同 推奨シート（高齢者版）',u:'https://kennet.mhlw.go.jp/information/information/exercise/s-00-004.html'},
+      {n:'Phillips SM, et al. American College of Sports Medicine Position Stand. Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews. Med Sci Sports Exerc. 2026',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/'},
+      {n:'WHO guidelines on physical activity and sedentary behaviour (2020)',u:'https://www.who.int/publications/i/item/9789240015128'}]},
+  {k:'recovery',t:'筋肉の回復・軽めの日',d:'同じ部位はおよそ48時間あけること、睡眠が短い日は強度を下げることなどは、下の資料の一般的な考え方をもとにしています。アプリの判定は目安で、体の状態の診断ではありません。',
+   s:[{n:'American College of Sports Medicine position stand. Progression models in resistance training for healthy adults. Med Sci Sports Exerc. 2009;41(3):687-708',u:'https://pubmed.ncbi.nlm.nih.gov/19204579/'},
+      {n:'Phillips SM, et al. American College of Sports Medicine Position Stand (2026). Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/'},
+      {n:'厚生労働省「健康づくりのための睡眠ガイド2023」',u:'https://www.mhlw.go.jp/content/001305530.pdf'}]},
+  {k:'sleep',t:'睡眠の目安',d:'大人は6時間以上を目安に（個人差あり）、高齢の人は床にいる時間が8時間以上にならないように、が日本の公式の目安です。AI トレーナーが話す「7〜9時間」は米国の睡眠学会の推奨です。',
+   s:[{n:'厚生労働省「健康づくりのための睡眠ガイド2023」',u:'https://www.mhlw.go.jp/content/001305530.pdf'},
+      {n:'厚生労働省 睡眠対策のページ',u:'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/kenkou/suimin'},
+      {n:'Watson NF, et al. Recommended Amount of Sleep for a Healthy Adult: A Joint Consensus Statement of the American Academy of Sleep Medicine and Sleep Research Society. Sleep. 2015;38(6):843-844',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC4434546/'}]},
+  {k:'weight',t:'減量・増量のペース',d:'AI トレーナーが話す「減量は1週間に体重の0.5〜1%まで」は、下の論文の推奨です。',
+   s:[{n:'Helms ER, et al. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. J Int Soc Sports Nutr. 2014;11:20',u:'https://jissn.biomedcentral.com/articles/10.1186/1550-2783-11-20'}]},
+  {k:'supplement',t:'サプリメント',d:'AI トレーナーが話すクレアチンの量（1日3〜5g）は、下の資料の内容です。サプリは食事の代わりにはなりません。',
+   s:[{n:'Kreider RB, et al. International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation. J Int Soc Sports Nutr. 2017;14:18',u:'https://jissn.biomedcentral.com/articles/10.1186/s12970-017-0173-z'}]},
+  {k:'sick',t:'体調が悪い日',d:'熱やだるさがある日は運動を休み、つらい症状が続くときは医療機関に相談することをすすめています。アプリは診断をしません。',
+   s:[{n:'厚生労働省「健康づくりのための身体活動・運動ガイド2023」（安全に運動するための注意）',u:'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/kenkou/undou/'}]},
+  {k:'ai',t:'AI トレーナーの答え',d:'AI トレーナー（Anthropic社の Claude）には、この画面の資料にもとづく目安を「一般的な目安」として伝えるよう指示しています。AI の答えは医療アドバイスではありません。けが・体調・持病については医師に相談してください。',
+   s:[]}
+];
+function lhCite(k,label){return `<button type="button" class="lh-cite" data-cite="${k||''}">${label||'出典'} ›</button>`;}
+function _lhSrcCss(){
+  if(!document.getElementById('lh-src-css')){
+    const st=document.createElement('style');st.id='lh-src-css';
+    st.textContent=`.lh-cite{background:none;border:0;padding:2px 0;margin:0 0 0 4px;color:var(--accent,#4f46e5);font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;}
+.lh-cite-row{display:block;margin-top:6px;text-align:right;}
+#lh-src{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;}
+#lh-src .lh-src-box{background:var(--bg,#fff);color:var(--fg,#1f2330);width:100%;max-width:640px;max-height:88vh;border-radius:16px 16px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);}
+#lh-src .lh-src-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;border-bottom:1px solid var(--line,#e4e6ee);}
+#lh-src .lh-src-hd b{font-size:17px;}
+#lh-src .lh-src-x{background:none;border:0;font-size:20px;color:inherit;padding:4px 8px;cursor:pointer;}
+#lh-src .lh-src-bd{overflow-y:auto;padding:8px 16px 24px;-webkit-overflow-scrolling:touch;}
+#lh-src .lh-src-lead{font-size:13px;color:var(--fg3,#5b6070);line-height:1.7;margin:6px 0 4px;}
+#lh-src section{border:1px solid var(--line,#e4e6ee);border-radius:12px;padding:10px 12px;margin:10px 0;}
+#lh-src section.on{border-color:var(--accent,#4f46e5);box-shadow:0 0 0 2px rgba(79,70,229,.15);}
+#lh-src h3{font-size:15px;margin:0 0 4px;}
+#lh-src p{font-size:13px;line-height:1.7;margin:0 0 6px;}
+#lh-src ol{margin:0;padding-left:1.3em;font-size:12.5px;line-height:1.6;}
+#lh-src li{margin:4px 0;}
+#lh-src a{color:var(--accent,#4f46e5);word-break:break-all;}`;
+    document.head.appendChild(st);
+  }
+}
+_lhSrcCss();
+function lhOpenSources(k){
+  document.getElementById('lh-src')?.remove();
+  _lhSrcCss();
+  const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const el=document.createElement('div');el.id='lh-src';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','健康情報の出典');
+  const evid=typeof legalUrl==='function'?legalUrl('evidence'):'';
+  el.innerHTML=`<div class="lh-src-box"><div class="lh-src-hd"><b>健康情報の出典</b><button type="button" class="lh-src-x" aria-label="閉じる">✕</button></div><div class="lh-src-bd">
+<p class="lh-src-lead">LifeWith が出すカロリー・たんぱく質・運動・睡眠などの目安と、AI トレーナーの答えのもとになっている資料です。リンクを押すと元の資料が開きます。<br>※示す数字は健康な人向けの一般的な目安で、病気の診断・治療のためのものではありません。持病がある方・妊娠中の方・治療中の方は、医師や管理栄養士の指示を優先してください。資料を出している団体が、このアプリを推奨・監修しているわけではありません。</p>
+${LH_SOURCES.map(x=>`<section data-k="${x.k}"><h3>${e(x.t)}</h3><p>${e(x.d)}</p>${x.s.length?`<ol>${x.s.map(s=>`<li>${e(s.n)}<br><a href="${e(s.u)}" target="_blank" rel="noopener">${e(s.u)}</a></li>`).join('')}</ol>`:''}</section>`).join('')}
+${evid?`<p class="lh-src-lead">計算のくわしい内訳: <a href="${e(evid)}" target="_blank" rel="noopener">目安の根拠（くわしい説明）</a></p>`:''}
+</div></div>`;
+  document.body.appendChild(el);
+  const close=()=>el.remove();
+  el.querySelector('.lh-src-x').onclick=close;
+  el.addEventListener('click',ev=>{if(ev.target===el)close();});
+  if(k){const sec=el.querySelector(`section[data-k="${k}"]`);if(sec){sec.classList.add('on');setTimeout(()=>sec.scrollIntoView({block:'start'}),30);}}
+}
+document.addEventListener('click',ev=>{
+  const b=ev.target&&ev.target.closest&&ev.target.closest('[data-cite]');
+  if(!b)return;
+  ev.preventDefault();ev.stopPropagation();
+  lhOpenSources(b.getAttribute('data-cite'));
+},true);
 // ── 最初の質問・健康チェック・ジム登録・プラン・はじめてガイド（v2.106.0） ─────────
 // ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない（TDZ回避）
 var ONB_PURPOSE=[['muscle','💪 筋肉をつけたい'],['lose','🔥 やせたい'],['health','🏃 体力・健康'],['look','✨ 見た目を整える'],['sport','🏅 競技・部活']];
@@ -11616,7 +11809,7 @@ function onbPlanHtml(h){
     ${(h.parq||[]).length?`<div class="ow-warn">健康チェックで当てはまる項目がありました。<b>運動を始める前に、医師に相談してください。</b>LifeWithのAIは強い負荷を避けて提案します。</div>`:''}
     <div class="ow-plan"><div class="ow-plan-head">${esc(pl.tpl.name)}<small>週${+h.gymFreq||3}日${h.minutes?'・1回'+h.minutes+'分':''}</small></div>
     ${pl.days.map(x=>`<div class="ow-day${x.day?'':' rest'}"><b>${x.dow}</b><span>${x.day?esc(x.day.label)+'：'+esc(x.day.exercises.slice(0,3).map(e=>e.name).join('・'))+(x.day.exercises.length>3?' ほか':''):'休み'}</span></div>`).join('')}</div>
-    ${nu?`<div class="ow-nu"><div><small>1日の目安</small><b>${nu.kcal.toLocaleString()}<span>kcal</span></b></div><div><small>たんぱく質</small><b>${nu.protein}<span>g</span></b></div></div>${nu.minor?'<p class="ow-hint">18歳未満なので、食事は減らしすぎない目安にしています</p>':''}`:'<p class="ow-hint">体のことを入れると、1日の目安カロリーも出せます（プロフィールからいつでも）</p>'}
+    ${nu?`<div class="ow-nu"><div><small>1日の目安</small><b>${nu.kcal.toLocaleString()}<span>kcal</span></b></div><div><small>たんぱく質</small><b>${nu.protein}<span>g</span></b></div></div><p class="ow-hint">厚生労働省「日本人の食事摂取基準（2025年版）」をもとに計算${lhCite('kcal')}</p>${nu.minor?'<p class="ow-hint">18歳未満なので、食事は減らしすぎない目安にしています</p>':''}`:'<p class="ow-hint">体のことを入れると、1日の目安カロリーも出せます（プロフィールからいつでも）</p>'}
     <div class="ow-pro"><span class="pw-tag">PREMIUM</span> プレミアムなら、AIが睡眠・食事・予定まで見て、このメニューを毎週あなたに合わせて組み直します</div>
     <button type="button" class="ob-btn" id="ow-trial">${enforced&&!pro?(canBuy?'1か月無料でプレミアムを試す':'1か月無料で試す（iPhoneアプリで近日）'):'このプランではじめる'}</button>
     <button type="button" class="ob-skip-btn" id="ow-free">${enforced&&!pro?'無料ではじめる':'あとで見直す'}</button>`;
@@ -11854,7 +12047,7 @@ function mmAiBoxHtml(){
     return `<div class="card mm-ai-box"><div class="mm-ai-head"><span class="pw-tag">PREMIUM</span><b>AIの判定（今日）</b><button type="button" class="mm-ai-redo" id="mm-ai-redo" aria-label="もう一度判定する">↺</button></div>
       ${focus.length?`<div class="mm-ai-focus">${focus.map(k=>`<span>${esc(_mmNames([k])[0])}</span>`).join('')}</div>`:''}
       ${ai.today?`<p class="mm-ai-today">${esc(ai.today)}</p>`:''}
-      <p class="mm-hint" style="margin:0">図の色はAIの判定です。部位をタップすると理由が出ます</p>
+      <p class="mm-hint" style="margin:0">図の色はAIの判定です。部位をタップすると理由が出ます${lhCite('recovery')}</p>
       <button type="button" class="mm-ai-ask" id="mm-ai-ask">このおすすめでAIにメニューを聞く</button></div>`;
   }
   return `${window._mmAiErr?`<p class="mm-ai-err">${esc(window._mmAiErr)}</p>`:''}<button type="button" class="mm-ai-btn" id="mm-ai-btn"><span class="pw-tag">PREMIUM</span> AIにくわしく判定してもらう<small>睡眠・食事・前回の量まで見て、15部位の回復と今日の鍛えどきを判定</small></button>`;
@@ -12311,7 +12504,7 @@ function lhMealFeedback(ds){
   document.getElementById('lh-fb-pop')?.remove();
   const el=document.createElement('div');el.id='lh-fb-pop';el.className='lh-fb-pop';el.setAttribute('role','status');
   const tg=sc.tg;
-  el.innerHTML=`<div class="fb-score"><b>${sc.score}</b><small>点</small></div><div class="fb-body"><div class="fb-nums">${tg?`${sc.kcal.toLocaleString()} / ${tg.kcal.toLocaleString()}kcal・たんぱく質 ${sc.p} / ${tg.protein}g`:`${sc.kcal.toLocaleString()}kcal・たんぱく質 ${sc.p}g`}</div><div class="fb-msg">${esc(lhMealAdvice(ds||todayStr(),sc))}</div>${typeof lhBuddyMealHtml==='function'?lhBuddyMealHtml(sc):''}</div><button type="button" class="fb-x" aria-label="閉じる">×</button>`;
+  el.innerHTML=`<div class="fb-score"><b>${sc.score}</b><small>点</small></div><div class="fb-body"><div class="fb-nums">${tg?`${sc.kcal.toLocaleString()} / ${tg.kcal.toLocaleString()}kcal・たんぱく質 ${sc.p} / ${tg.protein}g`:`${sc.kcal.toLocaleString()}kcal・たんぱく質 ${sc.p}g`}</div><div class="fb-msg">${esc(lhMealAdvice(ds||todayStr(),sc))}${lhCite('protein')}</div>${typeof lhBuddyMealHtml==='function'?lhBuddyMealHtml(sc):''}</div><button type="button" class="fb-x" aria-label="閉じる">×</button>`;
   document.body.appendChild(el);
   const close=()=>el.remove();
   el.querySelector('.fb-x').onclick=close;
@@ -12366,7 +12559,7 @@ function openConditionSheet(){
     <div class="training-sheet-title">今日の調子<button class="training-sheet-close" data-x>✕</button></div>
     <div class="cond-big"><b>${c.sick?'🤒':c.score}</b><span>${esc(c.label)}</span></div>
     <ul class="cond-list">${c.parts.map(p=>`<li><span class="cond-k">${p.k}</span><span class="cond-bar"><i style="width:${Math.round(p.v/p.max*100)}%"></i></span><span class="cond-v">${p.v}/${p.max}</span><small>${esc(p.note)}</small></li>`).join('')}</ul>
-    <p class="fr-lead">${c.partial?'睡眠や食事を記録すると、もっと正確になります。':''}睡眠・この2日のトレーニング量・昨日の食事から計算した目安です。体調が悪いときは無理をしないでください</p>
+    <p class="fr-lead">${c.partial?'睡眠や食事を記録すると、もっと正確になります。':''}睡眠・この2日のトレーニング量・昨日の食事から計算した目安です。体調が悪いときは無理をしないでください${lhCite('recovery')}</p>
     ${c.score<60&&!c.sick?'<button type="button" class="vl-import-btn primary" id="cond-light">今日は軽めにする</button>':''}
     ${typeof lhSickCondHtml==='function'?lhSickCondHtml():''}`);
   el.querySelector('[data-x]').onclick=()=>el.remove();
