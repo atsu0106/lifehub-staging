@@ -2112,6 +2112,49 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 .sl-shot-btn{margin-top:6px;}
 /* v2.129.0: アプリ版は画面を縮めなくなったので、キーボードが出ている間はページの下に余白を足して、下の方の入力欄もキーボードの上まで動かせるようにする */
 html.kb-open body{padding-bottom:var(--kb,0px);}
+/* v2.130.0 聞かれる前に提案する（js/nudge.js） */
+.lh-nudge{padding:12px 14px;border:1px solid color-mix(in srgb,var(--accent,#4f46e5) 30%,transparent);background:color-mix(in srgb,var(--accent,#4f46e5) 6%,var(--card,#fff));}
+.lh-nudge-top{display:flex;gap:10px;align-items:flex-start;}
+.lh-nudge-img{width:40px;height:40px;object-fit:contain;flex-shrink:0;}
+.lh-nudge-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+.lh-nudge-txt b{font-size:15px;line-height:1.4;}
+.lh-nudge-txt span{font-size:13px;line-height:1.6;color:var(--fg2);}
+.lh-nudge-x{background:none;border:0;color:var(--fg3);font-size:14px;padding:2px 4px;cursor:pointer;flex-shrink:0;}
+.lh-nudge-ask{display:block;width:100%;margin-top:10px;padding:10px 12px;border:0;border-radius:10px;background:var(--accent,#4f46e5);color:#fff;font-size:13px;font-weight:600;text-align:left;line-height:1.5;cursor:pointer;}
+.ai-suggest{display:flex;gap:8px;overflow-x:auto;padding:6px 12px 2px;flex-shrink:0;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.ai-suggest::-webkit-scrollbar{display:none;}
+.ai-suggest[hidden]{display:none!important;}
+.ai-sg{flex:0 0 auto;max-width:78%;white-space:normal;text-align:left;padding:8px 12px;border-radius:14px;border:1px solid var(--border);background:var(--card,#fff);color:var(--fg);font-size:12.5px;line-height:1.45;cursor:pointer;}
+
+/* ── v2.131.0 ホームの整理: 今日のことだけ・ほぼ1画面 ── */
+:root:not([data-stoic]) body.has-hero #stoic-today,:root:not([data-stoic]) body.has-hero #streak-home{display:none!important;}
+.slot-wait{display:none!important;}
+.home-ai{margin:10px 12px 0;background:var(--surface);border-radius:14px;border-left:3px solid var(--accent);overflow:hidden;}
+.home-ai:not(:has(>:not([hidden]))){display:none;}
+.home-ai>.ai-brief-card{margin:0;border-left:0;border-radius:0;background:none;}
+.home-ai>.ai-suggest-card{margin:0;border:0;border-radius:0;box-shadow:none;background:none;border-top:1px solid var(--border);padding-top:4px;}
+.home-ai>.ai-suggest-card .ais-head{display:none;}
+.home-ai>.ai-suggest-card.teaser{border-top:1px solid var(--border);}
+.home-ai .ais-main b{font-size:14px;}
+:root[data-stoic] #home-ai{order:3;background:transparent;border-left:0;border-top:1px solid var(--border);border-radius:0;}
+button.hh-pill{font:inherit;font-size:12px;font-weight:700;cursor:pointer;}
+.hh-small.ok{box-shadow:inset 0 0 0 2px var(--ok,#22c55e);}
+.hh-ok{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-left:2px;border-radius:50%;background:var(--ok,#22c55e);color:#fff;font-size:11px;vertical-align:1px;}
+.hh-dots{display:flex;gap:3px;margin-top:4px;position:relative;z-index:1;}
+.hh-dots i{font-style:normal;font-size:10px;font-weight:800;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--surface2);color:var(--fg3);}
+.hh-dots i.on{background:var(--accent);color:#fff;}
+.tut-card.tut-mini{padding:8px 10px 8px 14px;}
+.tut-mini .tut-head{margin:0;}
+.tut-mini .tut-head b{font-size:13px;}
+.tut-mini .tut-close{min-width:36px;min-height:36px;font-size:14px;}
+.tut-chips{display:flex;gap:6px;}
+.tut-mini .tut-item{flex:1;min-height:40px;gap:6px;justify-content:center;padding:0 6px;border:1px solid var(--border);border-radius:10px;}
+.tut-mini .tut-item b{font-size:12px;white-space:nowrap;}
+.tut-mini .tut-item .sk-dot{width:14px;height:14px;flex:none;}
+#streak-sheet .streak-card{margin:0;box-shadow:none;}
+body.has-hero #tab-cal>#tut-card,body.has-hero #tab-cal>#trial-card,body.has-hero #tab-cal>#league-card,body.has-hero #tab-cal>#daily-mission-card,body.has-hero #tab-cal>#trend-card,body.has-hero #tab-cal>#health-advice-card{margin-left:12px;margin-right:12px;margin-top:10px;}
+#streak-sheet .stk-head>span:first-child{display:none;}
+#streak-sheet .stk-head{justify-content:flex-end;}
 </style>
 </head>
 <body>
@@ -2170,16 +2213,17 @@ html.kb-open body{padding-bottom:var(--kb,0px);}
 
   <section id="tab-cal" class="tab on">
     <div id="home-hero" class="home-hero" hidden></div>
+    <div id="home-ai" class="home-ai"><!-- v2.131.0 ひとことと提案を1枚に -->
+      <div id="ai-brief-card" class="ai-brief-card" hidden></div>
+      <div id="ai-suggest-card" class="card ai-suggest-card" hidden></div>
+    </div>
     <div id="trial-card" class="card trial-card" hidden></div>
     <div id="league-card" class="card lg-card" hidden></div><!-- v2.123.0 週のリーグ（友達と勝負） -->
     <div id="tut-card" class="card tut-card" hidden></div>
     <div id="mm-home-card" class="card mm-home-card" hidden></div>
-    <div id="ai-brief-card" class="ai-brief-card" hidden></div>
-    <div id="ai-suggest-card" class="card ai-suggest-card" hidden></div>
     <div id="stoic-today" class="card stoic-today" hidden></div>
     <div id="daily-mission-card" class="daily-mission-card" hidden></div>
     <div id="streak-card" class="card streak-card" hidden></div>
-    <div id="goal-card" class="goal-card"></div>
     <div id="health-advice-card" class="card health-advice-card" hidden></div>
     <div id="trend-card" class="card lv-card trend-card" hidden></div>
     <button class="training-start-btn" id="training-start-btn" onclick="startTraining()">
@@ -2253,6 +2297,7 @@ html.kb-open body{padding-bottom:var(--kb,0px);}
 
   <section id="tab-me" class="tab">
     <div class="card me-head"><span class="me-avatar" id="me-avatar">?</span><span><span class="me-name" id="me-name"></span><span class="me-sub">プロフィール・プラン・設定</span></span></div>
+    <div id="goal-card" class="goal-card"></div><!-- v2.131.0 ホームから移動 -->
     <div class="card me-list">
       <button type="button" class="me-row" data-me="plan"><span class="me-ic">👑</span><span class="me-lbl">プラン</span><span class="me-val" id="me-plan-val"></span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="onb"><span class="me-ic">📝</span><span class="me-lbl">質問に答えてプランを作る</span><span class="me-go">›</span></button>
@@ -2524,6 +2569,7 @@ html.kb-open body{padding-bottom:var(--kb,0px);}
     <img id="ran-status-img" src="" alt="" onerror="this.style.display='none'">
     <div id="ran-status-text"></div>
   </div>
+  <div id="ai-suggest" class="ai-suggest" hidden></div>
   <div class="ai-cite-bar" style="font-size:11px;color:var(--fg3);text-align:center;padding:2px 12px 4px;">AIの答えは一般的な目安で、医療アドバイスではありません<button type="button" class="lh-cite" data-cite="ai">出典 ›</button></div>
   <div class="ai-input-row">
     <button class="ai-mic" id="ai-mic" title="音声入力">🎤</button>
@@ -3024,6 +3070,12 @@ html.kb-open body{padding-bottom:var(--kb,0px);}
           <span class="st-ic" style="background:#111;">👑</span>
           <span class="st-label">プラン</span>
           <span class="st-val" id="st-plan-state" style="font-size:12px;color:var(--fg3);">無料</span>
+          <span class="st-arrow">›</span>
+        </div>
+        <div class="st-row" id="st-testfree-row" style="cursor:pointer;" hidden><!-- v2.130.0 テスト用の購入のときだけ出る -->
+          <span class="st-ic" style="background:#f59e0b;">🧪</span>
+          <span class="st-label">テスト: 無料の画面で見る</span>
+          <span class="st-val" id="st-testfree-state" style="font-size:12px;color:var(--fg3);">オフ（プレミアム）</span>
           <span class="st-arrow">›</span>
         </div>
         <div class="st-row" id="st-ai-consent-row" style="cursor:pointer;">
@@ -3657,7 +3709,7 @@ html.kb-open body{padding-bottom:var(--kb,0px);}
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='45cd7c18fe'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='7a30a6c601'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -6598,6 +6650,8 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.131.0',d:'ホームを整理して、ほぼ1画面に。食事・睡眠・体重のタイルに今日の記録の✓（食事は朝・昼・夕の点）。AIのひとことと提案を1枚に。「🔥◯日連続」を押すと連続記録の詳細。目標と週のリーグはプロフィールへ。ガイドやお知らせは一度に1枚だけ'},
+  {v:'v2.130.0',d:'食事・睡眠・トレーニング・体重の画面を開くと、いちばん上に記録に合わせたひとこと（「たんぱく質があと40g」「今日は脚の日がちょうどいい」など）。AIトレーナーを開くと、聞きたくなりそうな質問を3つ（押すとそのまま聞ける）'},
   {v:'v2.129.0',d:'AIとの会話中に、キーボードと入力欄が重なることがあったのを直した。インフルエンザやかぜで休んだ過去の日も「体調が悪かった日」にできるように（連続記録のカードの「🤒 体調が悪かった日」か、AIに「インフルエンザだった」と話す）。その日は連続記録が途切れない'},
   {v:'v2.128.0',d:'「健康情報の出典」をアプリの中に（設定・AIトレーナー・睡眠・食事の点数・体調・筋肉の回復などの「出典 ›」から。厚生労働省の基準や論文へのリンク）'},
   {v:'v2.120.0',d:'iPhoneアプリ版の準備: プレミアムは月額・年額を選べるように（アプリ内の購入・購入の復元・サブスクリプションの管理）。アプリ版は通知・記録したときの振動・記録の控えの自動保存に対応'},
@@ -9733,8 +9787,8 @@ function calcGameStats(){
       card.className='ai-brief-card'+(loading?' loading':'');
       const companion=CHARS.ran; // v2.119.0: AIの言葉はAIトレーナーの顔で（相棒は心・AIは頭脳）
       const compIcon=`<img src="${companion.img}" alt="AIトレーナー" style="width:36px;height:36px;object-fit:contain;flex-shrink:0;" onerror="this.style.display='none'">`;
-      card.innerHTML=`<div class="ai-brief-label">✦ AIからの今日のひとこと</div><div style="display:flex;align-items:flex-start;gap:10px;margin-top:4px;">${compIcon}<div class="ai-brief-text">${safeHtml(text)}</div></div><button class="ai-brief-refresh" title="更新">↺</button>`;
-      card.querySelector('.ai-brief-refresh').onclick=()=>generateBrief(true);
+      card.innerHTML=`<div class="ai-brief-label">✦ AIトレーナーから</div><div style="display:flex;align-items:flex-start;gap:10px;margin-top:4px;">${compIcon}<div class="ai-brief-text">${safeHtml(text)}</div></div><button class="ai-brief-refresh" title="更新">↺</button>`;
+      card.querySelector('.ai-brief-refresh').onclick=()=>{generateBrief(true);if(window._aisFailed&&typeof renderAiSuggest==='function')renderAiSuggest(true);};
     }
     document.addEventListener('lh-ai-consent',()=>{try{generateBrief(false);}catch(e){}});
     document.addEventListener('lh-stoic',()=>{try{generateBrief(false);}catch(e){}});
@@ -11928,14 +11982,17 @@ function renderTutorial(){
   const el=document.getElementById('tut-card');if(!el)return;
   const t=db.settings.tutorial;
   if(!t||t.closed||(t.rec&&t.map&&t.ai)){el.hidden=true;return;}
-  const items=[['rec','今日やることを1つ記録する','体重や朝食をワンタップで'],['map','筋肉マップを見る','鍛えどきの部位がわかります'],['ai','AIに話しかける','「今日なにやればいい？」と聞いてみよう']];
+  // v2.131.0: 細い1行に。始めてから3日たったら自動で出さない
+  if(!t.start){t.start=todayStr();save(db);}
+  if((new Date(todayStr())-new Date(t.start))/86400000>=3){el.hidden=true;return;}
+  const items=[['rec','記録する','体重や朝食をワンタップで'],['map','筋肉マップ','鍛えどきの部位がわかります'],['ai','AIに話す','「今日なにやればいい？」と聞いてみよう']];
   const done=items.filter(([k])=>t[k]).length;
-  el.hidden=false;
-  el.innerHTML=`<div class="tut-head"><b>はじめてガイド</b><span>${done} / 3</span><button type="button" class="tut-close" aria-label="ガイドを閉じる">あとで</button></div>${items.map(([k,l,s])=>`<button type="button" class="tut-item${t[k]?' done':''}" data-tut="${k}"><span class="sk-dot"></span><span class="tut-txt"><b>${l}</b><small>${s}</small></span></button>`).join('')}`;
+  el.hidden=false;el.classList.add('tut-mini');
+  el.innerHTML=`<div class="tut-head"><b>はじめてガイド</b><span>${done}/3</span><button type="button" class="tut-close" aria-label="ガイドを閉じる">✕</button></div><div class="tut-chips">${items.map(([k,l,s])=>`<button type="button" class="tut-item${t[k]?' done':''}" data-tut="${k}" title="${s}"><span class="sk-dot"></span><b>${l}</b></button>`).join('')}</div>`;
   el.querySelector('.tut-close').onclick=()=>{t.closed=true;save(db);renderTutorial();};
   el.querySelectorAll('.tut-item').forEach(b=>b.onclick=()=>{
     const k=b.dataset.tut;t[k]=true;save(db);
-    if(k==='rec'){const st0=document.getElementById('stoic-today');st0?.scrollIntoView({behavior:'smooth',block:'start'});st0?.classList.add('tut-flash');setTimeout(()=>st0?.classList.remove('tut-flash'),1600);renderTutorial();}
+    if(k==='rec'){const st0=document.querySelector('#home-hero .hh-grid3')||document.getElementById('stoic-today');st0?.scrollIntoView({behavior:'smooth',block:'start'});st0?.classList.add('tut-flash');setTimeout(()=>st0?.classList.remove('tut-flash'),1600);renderTutorial();}
     else if(k==='map')switchToTab('ana');
     else if(k==='ai'){switchToTab('ai');const inp=document.getElementById('ai-input');if(inp){inp.value='今日なにやればいい？';inp.dispatchEvent(new Event('input'));}}
   });
@@ -12081,8 +12138,7 @@ async function renderAiSuggest(force){
   if(force||!c||c.date!==today){
     if(window._aisBusy)return;
     window._aisBusy=true;
-    el.hidden=false;el.className='card ai-suggest-card loading';
-    el.innerHTML=`<div class="ais-head"><span class="ais-lbl">✦ AIからの提案</span></div><p class="ais-load">記録を見て考えています…</p>`;
+    el.hidden=true;el.className='card ai-suggest-card loading'; // v2.131.0: 考え中は出さない（ひとことと一緒の枠）
     const menu=(db.trainingMenus||{})[today];
     const r=await lhAiJson('suggest','あなたはLifeWithのAIトレーナー「ラン」です。ユーザーに頼まれていなくても、記録を読んで役に立つ具体的な提案をします。落ち着いた丁寧な口調（です・ます調）で短く。',
       `${_pmDataCtx()}\n【今日のトレーニングの予定】${menu?menu.replace(/\n/g,' / '):'まだない'}\n\n上のデータを読んで、今日のユーザーに役立つ提案を最大2つ出してください。
@@ -12093,8 +12149,8 @@ async function renderAiSuggest(force){
 ・データが少なくて言えることがなければ items は空
 形式: {"items":[{"kind":"menu","title":"...","body":"...","menu":"背中の日\\nラットプルダウン 3×10"}]}`,1000,true);
     window._aisBusy=false;
-    if(r.data&&Array.isArray(r.data.items)){c={date:today,items:r.data.items.slice(0,2),hide:[]};_pmSet('lh_ai_suggest',c);}
-    else{el.innerHTML=`<div class="ais-head"><span class="ais-lbl">✦ AIからの提案</span><button type="button" class="ais-redo" aria-label="もう一度">↺</button></div><p class="ais-load">${esc(r.err||'提案を作れませんでした')}</p>`;el.className='card ai-suggest-card';el.querySelector('.ais-redo').onclick=()=>renderAiSuggest(true);return;}
+    if(r.data&&Array.isArray(r.data.items)){window._aisFailed=false;c={date:today,items:r.data.items.slice(0,2),hide:[]};_pmSet('lh_ai_suggest',c);}
+    else{window._aisFailed=true;el.hidden=true;return;} // v2.131.0: 失敗はカードを出さず、ひとことの↺でやり直す
   }
   const items=(c.items||[]).map((x,i)=>Object.assign({i},x)).filter(x=>x&&x.title&&!(c.hide||[]).includes(x.i));
   if(!items.length){el.hidden=true;return;}
@@ -12265,8 +12321,9 @@ function renderHomeHero(){
   if(typeof lhCondition==='function'){const c=lhCondition();pills.push(c.sick?`<button type="button" class="hh-pill hh-cond low" id="hh-cond">🤒 <b>休む日</b></button>`:`<button type="button" class="hh-pill hh-cond ${c.score>=80?'good':c.score>=60?'mid':'low'}" id="hh-cond">調子 <b>${c.score}</b><small>${esc(c.label)}</small></button>`);} // v2.125.0: 体調が悪い日
   const sk=typeof getStreaks==='function'?getStreaks():{};
   const best=Math.max(sk.workout&&!sk.workout.unset?sk.workout.count:0,sk.meals?sk.meals.count:0,sk.sleep?sk.sleep.count:0);
-  pills.push(`<span class="hh-pill hh-fire">🔥 <b>${best}</b>日連続</span>`);
-  if(sk.workout&&!sk.workout.unset){const w=sk.workout,pct=Math.min(100,Math.round(w.thisWeek/w.freq*100));pills.push(`<span class="hh-pill hh-week${w.metThis?' done':''}">今週 <b>${w.thisWeek}</b>/${w.freq}回<i style="--p:${pct}%"></i></span>`);}
+  pills.push(`<button type="button" class="hh-pill hh-fire" data-stk>🔥 <b>${best}</b>日連続</button>`); // v2.131.0: 押すと連続記録の詳細
+  if(sk.workout&&!sk.workout.unset){const w=sk.workout,pct=Math.min(100,Math.round(w.thisWeek/w.freq*100));pills.push(`<button type="button" class="hh-pill hh-week${w.metThis?' done':''}" data-stk>今週 <b>${w.thisWeek}</b>/${w.freq}回<i style="--p:${pct}%"></i></button>`);}
+  else if(sk.workout&&sk.workout.unset)pills.push('<button type="button" class="hh-pill hh-week" data-stk>🎯 週の目標を決める</button>');
   if(typeof lhPromiseKept==='function'){const k=lhPromiseKept((()=>{const d=new Date(t+'T00:00:00');d.setDate(d.getDate()-1);return fmt(d);})());if(k===true)pills.push('<span class="hh-pill hh-prom">🌙 約束 ✓</span>');}
   if(!(typeof lhBuddyOn==='function'&&lhBuddyOn())&&typeof lhUnlocked==='function'&&lhUnlocked('level')&&typeof calcGameStats==='function'){try{const g=calcGameStats();if(g&&g.level)pills.push(`<span class="hh-pill hh-lv">Lv.<b>${g.level}</b></span>`);}catch(e){}}
   // トレーニング開始・今日のやりごろ
@@ -12285,21 +12342,24 @@ function renderHomeHero(){
   const yd=(()=>{const d=new Date(t+'T00:00:00');d.setDate(d.getDate()-1);return fmt(d);})();
   const sh=typeof _pmSleepH==='function'?_pmSleepH(yd):null;
   const wt=_hhLatestWeight();
-  const small=[];
-  if(f.meals!==false)small.push(['meals','hh-meal','食事',m&&m.kcal?`<b>${m.kcal.toLocaleString()}</b>${tg?`<small>/${tg.kcal.toLocaleString()}kcal</small>`:'<small>kcal</small>'}`:'<small>記録する</small>','🍱']);
-  if(f.sleep!==false)small.push(['sleep','hh-sleep','睡眠',sh!=null?`<b>${Math.floor(sh)}</b><small>時間${Math.round((sh%1)*60)?Math.round((sh%1)*60)+'分':''}</small>`:'<small>昨夜を記録</small>','😴']);
-  small.push(['health','hh-weight','体重',wt?`<b>${wt.w.toFixed(1)}</b><small>kg</small>`:'<small>記録する</small>','⚖️']);
-  const sc=[['voice','🎤','話して<br>記録'],['ai','🤖','AIに聞く'],['find','🔍','種目を探す'],['report','📊','週の<br>レポート'],['plan','📅','週間<br>プランナー'],['album','📷','食事の<br>アルバム']];
+  const small=[]; // v2.131.0: [行き先, class, 名前, 値, アイコン, 今日済んだか, 済んだ数の点]
+  if(f.meals!==false){const ml=(db.meals||{})[t]||{},md=['breakfast','lunch','dinner'].map(k=>(ml[k]||[]).length>0);
+    small.push(['meals','hh-meal','食事',m&&m.kcal?`<b>${m.kcal.toLocaleString()}</b>${tg?`<small>/${tg.kcal.toLocaleString()}kcal</small>`:'<small>kcal</small>'}`:'<small>記録する</small>','🍱',md.every(Boolean),`<span class="hh-dots" aria-label="朝・昼・夕 ${md.filter(Boolean).length}/3">${md.map((x,i)=>`<i class="${x?'on':''}">${'朝昼夕'[i]}</i>`).join('')}</span>`]);}
+  if(f.sleep!==false)small.push(['sleep','hh-sleep','睡眠',sh!=null?`<b>${Math.floor(sh)}</b><small>時間${Math.round((sh%1)*60)?Math.round((sh%1)*60)+'分':''}</small>`:'<small>昨夜を記録</small>','😴',sh!=null,'']);
+  const wToday=wt&&wt.ds===t;
+  small.push(['health','hh-weight','体重',wt?`<b>${wt.w.toFixed(1)}</b><small>kg${wToday?'':'（今日まだ）'}</small>`:'<small>記録する</small>','⚖️',wToday,'']);
+  const sc=[['voice','🎤','話して<br>記録'],['find','🔍','種目を<br>探す'],['plan','📅','週間<br>プランナー'],['album','📷','食事の<br>アルバム']]; // v2.131.0: AIは下のボタン、レポートは分析タブにあるので外した
   el.innerHTML=`${typeof lhBuddyStripHtml==='function'?lhBuddyStripHtml():''}<div class="hh-status">${pills.join('')}</div>
     <div class="hh-grid2">
       <button type="button" class="hh-tile hh-train" id="hh-train"><span class="hh-t-lbl">LET'S GO</span><span class="hh-t-title">トレーニング<br>開始</span><span class="hh-t-sub">${esc(trainSub)}</span><span class="hh-blob"></span><img class="hh-ran" src="${esc(ran.img)}" alt="" onerror="this.style.display='none'"></button>
       <button type="button" class="hh-tile hh-ready" id="hh-ready"><span class="hh-t-lbl">今日のやりごろ</span><span class="hh-t-title">${esc(readyHead)}</span><span class="hh-t-sub">${esc(readySub)}</span><span class="hh-blob"></span><span class="hh-body">${typeof mmSvg==='function'?mmSvg('f',fill,44,92,'筋肉マップ'):''}</span></button>
     </div>
-    <div class="hh-grid3">${small.map(([k,c,l,v,ic])=>`<button type="button" class="hh-tile hh-small ${c}" data-go="${k}"><span class="hh-s-lbl">${l}</span><span class="hh-s-val">${v}</span><span class="hh-s-ic" aria-hidden="true">${ic}</span></button>`).join('')}</div>
+    <div class="hh-grid3">${small.map(([k,c,l,v,ic,ok,dots])=>`<button type="button" class="hh-tile hh-small ${c}${ok?' ok':''}" data-go="${k}"><span class="hh-s-lbl">${l}${ok?' <span class="hh-ok" aria-label="今日の記録OK">✓</span>':''}</span>${dots||''}<span class="hh-s-val">${v}</span><span class="hh-s-ic" aria-hidden="true">${ic}</span></button>`).join('')}</div>
     <div class="hh-row">${sc.map(([k,ic,l])=>`<button type="button" class="hh-sc" data-sc="${k}"><span class="hh-sc-ic" aria-hidden="true">${ic}</span><span class="hh-sc-l">${l}</span></button>`).join('')}</div>`;
   el.querySelector('#hh-train').onclick=()=>startTraining();
   el.querySelector('#hh-buddy')?.addEventListener('click',()=>{if(typeof lhOpenBuddy==='function')lhOpenBuddy();});
   el.querySelector('#hh-cond')?.addEventListener('click',()=>{if(typeof openConditionSheet==='function')openConditionSheet();});
+  el.querySelectorAll('[data-stk]').forEach(b=>b.onclick=()=>lhOpenStreakSheet());
   el.querySelector('#hh-ready').onclick=()=>{window._anaView='muscle';switchToTab('ana');};
   el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>_hhGo(b.dataset.go));
   el.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{
@@ -12312,7 +12372,36 @@ function renderHomeHero(){
     else if(k==='album'){if(typeof openMealAlbum==='function')openMealAlbum();}
   });
 }
+// ── 連続記録の詳細（v2.131.0: ホームのカードをやめ、🔥を押すと開く） ──
+function lhOpenStreakSheet(){
+  const card=document.getElementById('streak-card');if(!card)return;
+  if(typeof renderStreaks==='function')renderStreaks();
+  const sh=_vlSheet('streak-sheet','<div class="training-sheet-title">連続記録<button class="training-sheet-close" data-x>✕</button></div><div id="stk-slot"></div>');
+  const home=document.getElementById('streak-home'),slot=sh.querySelector('#stk-slot');
+  slot.appendChild(card);
+  const back=()=>{if(home&&card.parentNode!==home)home.appendChild(card);};
+  const close=()=>{back();sh.remove();};
+  sh.querySelector('[data-x]').onclick=close;
+  sh.addEventListener('click',e=>{if(e.target===sh)back();});
+  window._stkClose=close;
+  if(!card._stkBound){card._stkBound=1;card.addEventListener('click',e=>{if((e.target.closest('.stk-row[data-go]')&&!e.target.closest('.stk-adj'))||e.target.closest('[data-act="sick"]'))window._stkClose&&window._stkClose();},true);}
+}
+// ── お知らせ枠（v2.131.0）: ガイド・お試し・リーグの誘い・ミッションなどは一度に1枚だけ ──
+function lhHomeSlot(){
+  const ids=['tut-card','trial-card','league-card','health-advice-card','daily-mission-card','trend-card'];
+  let shown=false;
+  ids.forEach(id=>{const e=document.getElementById(id);if(!e)return;
+    if(e.hidden){e.classList.remove('slot-wait');return;}
+    if(!shown){e.classList.remove('slot-wait');shown=true;}else e.classList.add('slot-wait');});
+}
+(function(){
+  const mo=new MutationObserver(()=>lhHomeSlot());
+  ['tut-card','trial-card','league-card','health-advice-card','daily-mission-card','trend-card'].forEach(id=>{const e=document.getElementById(id);if(e)mo.observe(e,{attributes:true,attributeFilter:['hidden']});});
+  const sc=document.getElementById('streak-card');
+  if(sc&&!document.getElementById('streak-home')){const h=document.createElement('div');h.id='streak-home';sc.parentNode.insertBefore(h,sc);h.appendChild(sc);}
+})();
 renderHomeHero();
+lhHomeSlot();
 // ── トレーニング → 記録の「今日のメニュー」（v2.110.0） ─────────────
 // db.trainingMenus[日付] のテキスト（1行目にメニュー名、続けて「種目名 セット×回数」）を種目ごとに出す
 // ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない（TDZ回避）
@@ -12854,6 +12943,149 @@ function lhDayRecordsText(ds){
 [体] ${[hl.weight?`体重${hl.weight}kg`:'',hl.bodyFat?`体脂肪${hl.bodyFat}%`:'',hl.steps?`歩数${hl.steps}`:''].filter(Boolean).join(' ')||'記録なし'}
 [予定していたメニュー] トレーニング: ${tm?tm.replace(/\n/g,' / '):'なし'}｜食事: ${Object.keys(ML).filter(k=>mp[k]).map(k=>ML[k]+':'+mp[k]).join(' / ')||'なし'}`;
 }
+// ── 聞かれる前に提案する（v2.130.0） ─────────────────────────────
+// オーナー: 「ユーザーが何か気になって開いたら、聞く前にこちらからそれについて提案する状態が理想」
+// 1) 食事・睡眠・トレーニング・体重の画面を開いたら、いちばん上に「その画面のひとこと」を出す（記録から計算。AI は使わない＝無料ですぐ出る）
+// 2) AI の画面を開いたら、そのときの記録に合わせた「聞きたくなりそうな質問」を3つ並べる（押すとそのまま聞く）
+// 言い切らない・診断しない。数字の目安には出典（js/sources.js）を付ける
+// ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない（TDZ回避）
+function _ndDs(off){const d=new Date(todayStr()+'T00:00:00');d.setDate(d.getDate()+off);return fmt(d);}
+function _ndEsc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function _ndMin2(t){if(!t)return null;const [h,m]=String(t).split(':').map(Number);if(isNaN(h))return null;let v=h*60+(m||0);if(v<12*60)v+=1440;return v;} // 寝た時刻（0時〜11時台は「翌日の」扱い）
+function _ndFmtMin(v){v=((v%1440)+1440)%1440;return `${Math.floor(v/60)}:${String(v%60).padStart(2,'0')}`;}
+function _ndSick(){return typeof lhIsSick==='function'&&lhIsSick();}
+
+// ── 食事 ──
+function lhNudgeMeals(){
+  if(_ndSick())return {t:'今日は体調が悪い日',b:'食べやすいもの（おかゆ・うどん・スープ・ゼリーなど）と水分をこまめにとりましょう。目安のカロリーは気にしなくて大丈夫です',ask:'体調が悪い日。食べやすくて体にいいものを教えて',cite:'sick'};
+  const t=todayStr(),h=new Date().getHours();
+  const m=typeof _pmMeal==='function'?_pmMeal(t):null;
+  const tg=typeof _pmTarget==='function'?_pmTarget():null;
+  if(!m||!m.kcal){
+    if(h<10)return {t:'朝ごはんから記録しよう',b:'写真を1枚撮るだけで、AI がカロリーとたんぱく質を出します。朝にたんぱく質をとると、1日の目安に届きやすくなります',ask:'朝ごはんにおすすめの、たんぱく質がとれるメニューを教えて',cite:'protein'};
+    return {t:'今日の食事はまだ記録がありません',b:'食べたものを AI に話すか、写真を選ぶだけで記録できます。たとえば「昼はカレーライス大盛り」と送ってください',ask:'今日食べたものを記録したい'};
+  }
+  if(tg&&tg.kcal&&m.kcal>tg.kcal*1.1)return {t:`目安より ${Math.round(m.kcal-tg.kcal).toLocaleString()}kcal 多めです`,b:'次の食事は、野菜と汁物を中心に軽めにすると調整できます。1日だけで気にしすぎなくて大丈夫です',ask:`今日は目安より${Math.round(m.kcal-tg.kcal)}kcal多い。次の食事はどうすればいい？`,cite:'kcal'};
+  if(tg&&tg.protein){
+    const left=Math.round(tg.protein-m.p);
+    if(left>=15&&h>=11){
+      const eggs=Math.max(1,Math.round(left/6));
+      return {t:`たんぱく質があと ${left}g`,b:`鶏むね肉100g（約23g）、卵2個（約12g）、納豆1パック（約7g）などで補えます。${h>=19?'夜なら、魚や豆腐のおかずを1品足すのが手軽です':'次の食事で1品足すと届きます'}`,ask:`たんぱく質があと${left}g足りない。${h>=19?'今夜':'次の食事'}で何を食べればいい？コンビニで買えるものも教えて`,cite:'food'};
+    }
+    if(left<15&&m.kcal<=tg.kcal*1.1)return {t:'今日はバランスよく食べられています',b:`カロリー ${m.kcal.toLocaleString()} / ${tg.kcal.toLocaleString()}kcal、たんぱく質 ${m.p} / ${tg.protein}g。この調子で続けましょう`,ask:'明日の食事もこの調子でいくには、何を意識すればいい？',cite:'kcal'};
+  }
+  return {t:`今日は ${m.kcal.toLocaleString()}kcal・たんぱく質 ${m.p}g`,b:'体のプロフィール（身長・体重・目的）を入れると、あなたに合った1日の目安と、あと何を食べればいいかを出せます',ask:'今日の食事のバランスを見て、足りないものを教えて'};
+}
+
+// ── 睡眠 ──
+function lhNudgeSleep(){
+  const nights=[];for(let i=1;i<=7;i++){const ds=_ndDs(-i);const r=db.sleep&&db.sleep[ds];const mn=typeof _lhSleepMin==='function'?_lhSleepMin(r):null;if(mn!=null)nights.push({ds,mn,bed:_ndMin2(r.bedtime)});}
+  if(nights.length<2)return {t:'睡眠を2〜3日記録してみよう',b:'寝る前に「🌙 就寝」、起きたら「☀️ 起床」を押すだけです。3日分たまると、寝る時刻のずれや長さの傾向を出します',ask:'ぐっすり眠るために、今夜からできることを教えて',cite:'sleep'};
+  const avg=nights.reduce((a,n)=>a+n.mn,0)/nights.length;
+  const ah=`${Math.floor(avg/60)}時間${Math.round(avg%60)?Math.round(avg%60)+'分':''}`;
+  const beds=nights.map(n=>n.bed).filter(v=>v!=null);
+  const spread=beds.length>=3?Math.max(...beds)-Math.min(...beds):0;
+  const recent=nights.slice(0,3).map(n=>n.bed).filter(v=>v!=null);
+  const later=recent.length===3&&recent[0]>recent[1]&&recent[1]>recent[2]&&recent[0]-recent[2]>=40;
+  if(later){const goal=_ndFmtMin(Math.round(recent[2]/15)*15);return {t:'寝る時刻が少しずつ遅くなっています',b:`この3日で ${_ndFmtMin(recent[2])} → ${_ndFmtMin(recent[0])}。今夜は ${goal} ごろを目安にすると、リズムが戻りやすくなります`,ask:'寝る時刻がだんだん遅くなってる。早く寝るコツを教えて',cite:'sleep'};}
+  if(avg<360)return {t:`最近の睡眠は平均 ${ah}`,b:'6時間を下回る日が続いています（大人は6時間以上が目安・個人差あり）。トレーニングは軽めにして、今夜は30分早く布団に入ってみましょう',ask:`最近の睡眠が平均${ah}。睡眠を増やすにはどうすればいい？`,cite:'sleep'};
+  if(spread>=90)return {t:'寝る時刻がばらばらです',b:`この1週間で、寝る時刻に最大 ${Math.floor(spread/60)}時間${spread%60?spread%60+'分':''}の差があります。毎日同じくらいの時刻に寝起きすると、眠りの質が上がりやすくなります`,ask:'寝る時刻をそろえるコツを教えて',cite:'sleep'};
+  return {t:`いい調子です。平均 ${ah}`,b:'睡眠の長さも寝る時刻も安定しています。このリズムを続けましょう',ask:'今の睡眠をもっと良くするには、何ができる？',cite:'sleep'};
+}
+
+// ── トレーニング ──
+function lhNudgeWo(){
+  if(_ndSick())return null; // 体調が悪い日は、トレーニングの画面の「休む日」の帯がある
+  const done=Object.keys(db.workouts||{}).some(d=>(db.workouts[d]||[]).length);
+  if(!done)return {t:'最初のメニューを AI に組んでもらおう',b:'ジムか家か、使える時間を伝えるだけで、今日のメニューを組みます。最初は軽めの重さで、フォームを覚えるところから',ask:'筋トレ初心者です。今日のメニューを組んで（ジム・45分くらい）',cite:'exercise'};
+  if(typeof lhLightInfo==='function'){const li=lhLightInfo();if(li&&li.reason&&!li.on&&!li.dismissed)return null;} // 「今日は軽めがおすすめ」が出ている日は重ねない
+  if(typeof mmState!=='function'||typeof MM_PARTS==='undefined')return null;
+  const s=mmState();
+  const groups=[{n:'脚',k:['quads','hams','glutes']},{n:'胸',k:['chest']},{n:'背中',k:['back']},{n:'肩',k:['shoulder']},{n:'腕',k:['biceps','triceps']}];
+  const g=groups.map(x=>{const ds=x.k.map(k=>s[k]&&s[k].days).filter(v=>v!=null);const rest=x.k.some(k=>s[k]&&s[k].st==='rest');return {n:x.n,days:ds.length?Math.min(...ds):null,rest};});
+  const todayDone=((db.workouts||{})[todayStr()]||[]).length>0;
+  if(todayDone)return {t:'今日のトレーニング、おつかれさまです',b:'終わったら、たんぱく質をとって、今夜はしっかり寝ましょう。回復が次の伸びにつながります',ask:'今日のトレーニングのあと、何を食べればいい？',cite:'recovery'};
+  const ready=g.filter(x=>!x.rest&&x.days!=null&&x.days>=3).sort((a,b)=>b.days-a.days);
+  const never=g.filter(x=>x.days==null);
+  if(ready.length){const top=ready.slice(0,2);return {t:`今日は${top.map(x=>x.n).join("と")}の日がちょうどいいです`,b:top.map(x=>`${x.n}は${x.days}日空いています`).join('、')+'。同じ部位はおよそ48時間あけると回復しやすくなります',ask:`今日は${top.map(x=>x.n).join('と')}を鍛えたい。メニューを組んで`,cite:'recovery'};}
+  if(never.length)return {t:`${never.map(x=>x.n).slice(0,2).join('と')}はまだ記録がありません`,b:'主な筋肉は週2回以上鍛えるのが目安です。足りない部位を1種目ずつ足すと、全身がバランスよく伸びます',ask:`${never.map(x=>x.n).slice(0,2).join('と')}の種目を、初心者向けに教えて`,cite:'exercise'};
+  return {t:'今日は軽めか、休みの日にしても大丈夫です',b:'どの部位もここ2日以内に鍛えています。疲れが残っていれば、休むのもトレーニングのうちです',ask:'今日は軽めにしたい。疲れを残さないメニューを組んで',cite:'recovery'};
+}
+
+// ── 体重 ──
+function lhNudgeHealth(){
+  const pts=[];for(let i=0;i<=21;i++){const ds=_ndDs(-i);const w=+(((db.health||{})[ds]||{}).weight);if(w>0)pts.push({i,w});}
+  if(!pts.length||pts[0].i>6)return {t:'体重をはかってみよう',b:'毎朝、トイレのあと・食事の前にはかると、日によるブレが小さくなります。週に2〜3回でも傾向は見えます',ask:'体重をはかるのにいちばんいいタイミングは？'};
+  if(pts.length<3)return {t:'あと数回はかると、ペースが見えます',b:'3回分たまると、1週間あたりどれくらい変わっているかを出します',ask:'体重が日によって変わるのはなぜ？'};
+  const last=pts[0],first=pts[pts.length-1];
+  const days=first.i-last.i;if(days<5)return null;
+  const diff=last.w-first.w,perWeek=diff/days*7,pct=Math.abs(perWeek)/last.w*100;
+  const goal=((db.settings.healthProfile||{}).goal)||'';
+  const dTxt=`${days}日で ${diff>0?'+':diff<0?'−':'±'}${Math.abs(diff).toFixed(1)}kg（1週間あたり ${perWeek>0?'+':perWeek<0?'−':'±'}${Math.abs(perWeek).toFixed(1)}kg）`;
+  if((goal==='cut'||goal==='recomp')&&perWeek<0&&pct>1)return {t:'減るペースが少し速めです',b:`${dTxt}。1週間に体重の1%より速く減ると、筋肉も減りやすくなります。食事を少し増やすか、たんぱく質をしっかりとりましょう`,ask:'体重の減りが速すぎる。筋肉を減らさないにはどうすればいい？',cite:'weight'};
+  if((goal==='cut'||goal==='recomp')&&perWeek<0)return {t:'いいペースで減っています',b:`${dTxt}。1週間に体重の0.5〜1%くらいまでが、筋肉を残しやすいペースです`,ask:'このペースで減量を続けるコツは？',cite:'weight'};
+  if((goal==='cut'||goal==='recomp')&&perWeek>=0)return {t:'体重が横ばいです',b:`${dTxt}。2週間以上変わらなければ、1日の量を少し（100〜200kcal）減らすか、歩く量を増やしてみましょう`,ask:'減量中なのに体重が減らない。何を変えればいい？',cite:'kcal'};
+  if(goal==='bulk'&&perWeek<=0)return {t:'体重が増えていません',b:`${dTxt}。筋肉を増やすには、食べる量を少し増やすのが近道です。間食を1回足してみましょう`,ask:'筋肉を増やしたいのに体重が増えない。何を食べればいい？',cite:'kcal'};
+  return {t:'体重の流れ',b:`${dTxt}。毎日の上下は水分でも変わるので、週ごとの流れで見ましょう`,ask:'最近の体重の流れを見て、アドバイスして'};
+}
+
+function lhNudgeFor(sub){
+  try{return sub==='meals'?lhNudgeMeals():sub==='sleep'?lhNudgeSleep():sub==='wo'?lhNudgeWo():sub==='health'?lhNudgeHealth():null;}catch(e){return null;}
+}
+function _ndHideKey(sub){return 'lh_nudge_hide_'+sub+'_'+todayStr()+'_'+(window._LH_PID||'');}
+function lhRenderNudge(sub){
+  const host=document.getElementById('other-'+sub);if(!host)return;
+  let el=host.querySelector(':scope > .lh-nudge');
+  let n=null;try{if(!localStorage.getItem(_ndHideKey(sub)))n=lhNudgeFor(sub);}catch(e){n=lhNudgeFor(sub);}
+  if(!n){if(el)el.remove();return;}
+  if(!el){el=document.createElement('div');el.className='card lh-nudge';const bar=host.querySelector(':scope > .date-bar');if(bar)bar.after(el);else host.prepend(el);}
+  const who=typeof lhStoic==='function'&&lhStoic()?'':'<img src="assets/characters/01_Ran_pointing.png" alt="" class="lh-nudge-img" onerror="this.remove()">';
+  el.innerHTML=`<div class="lh-nudge-top">${who}<div class="lh-nudge-txt"><b>${_ndEsc(n.t)}</b><span>${_ndEsc(n.b)}${n.cite&&typeof lhCite==='function'?lhCite(n.cite):''}</span></div><button type="button" class="lh-nudge-x" aria-label="今日は閉じる">✕</button></div>${n.ask?`<button type="button" class="lh-nudge-ask">💬 ${_ndEsc(n.ask)}</button>`:''}`;
+  el.querySelector('.lh-nudge-x').onclick=()=>{try{localStorage.setItem(_ndHideKey(sub),'1');}catch(e){}el.remove();};
+  const a=el.querySelector('.lh-nudge-ask');if(a)a.onclick=()=>lhAskNow(n.ask);
+}
+
+// ── AI の画面: 質問の候補 ──
+function lhAskNow(text){
+  if(typeof switchToTab==='function')switchToTab('ai');
+  setTimeout(()=>{const inp=document.getElementById('ai-input'),btn=document.getElementById('ai-send');if(!inp||!btn)return;inp.value=text;inp.dispatchEvent(new Event('input'));btn.click();},350);
+}
+function lhAiSuggestions(){
+  const out=[],add=q=>{if(q&&!out.includes(q)&&out.length<3)out.push(q);};
+  const h=new Date().getHours();
+  if(_ndSick()){add('体調が悪い日。食べやすくて体にいいものを教えて');add('熱が下がったら、トレーニングはいつからどう戻せばいい？');}
+  try{const li=typeof lhLightInfo==='function'?lhLightInfo():null;if(li&&li.reason&&!li.sick)add(`${li.reason}。今日のメニューは軽めにしたい。組んで`);}catch(e){}
+  [lhNudgeWo,lhNudgeMeals,lhNudgeSleep,lhNudgeHealth].forEach(f=>{try{const n=f();if(n&&n.ask)add(n.ask);}catch(e){}});
+  add(h<11?'今日の予定に合わせて、トレーニングと食事のプランを立てて':h<17?'今日の夕飯のおすすめを教えて':'今日1日をふり返って、明日やることを1つ決めて');
+  add('今週の記録をふり返って、よかった所と次にやることを教えて');
+  return out.slice(0,3);
+}
+function lhRenderAiSuggest(){
+  const row=document.getElementById('ai-suggest');if(!row)return;
+  const msgs=document.getElementById('ai-messages');
+  const empty=!msgs||!!msgs.querySelector('.ai-empty')||!msgs.querySelector('.ai-msg');
+  if(!empty){row.hidden=true;return;}
+  const qs=lhAiSuggestions();
+  row.innerHTML=qs.map(q=>`<button type="button" class="ai-sg">${_ndEsc(q)}</button>`).join('');
+  row.hidden=!qs.length;
+  row.querySelectorAll('.ai-sg').forEach(b=>b.onclick=()=>{const inp=document.getElementById('ai-input'),btn=document.getElementById('ai-send');if(!inp||!btn)return;inp.value=b.textContent;inp.dispatchEvent(new Event('input'));row.hidden=true;btn.click();});
+}
+
+// ── つなぐ ──
+(function(){
+  if(typeof renderOther==='function'){
+    const orig=renderOther;
+    renderOther=function(){const r=orig.apply(this,arguments);try{lhRenderNudge(st.otherSub);}catch(e){}return r;};
+  }
+  // AI の画面が開いたら候補を出す（.open が付いたとき）
+  const m=document.getElementById('ai-modal');
+  if(m&&window.MutationObserver){
+    let was=false;
+    new MutationObserver(()=>{const on=m.classList.contains('open');if(on&&!was)lhRenderAiSuggest();was=on;}).observe(m,{attributes:true,attributeFilter:['class']});
+  }
+  const send=document.getElementById('ai-send');
+  if(send)send.addEventListener('click',()=>{const row=document.getElementById('ai-suggest');if(row)row.hidden=true;});
+})();
 // ── 相棒（v2.119.0）: 記録への反応・なかよし度・毎朝の様子 ─────────
 // 方針: AIは頭脳、相棒は心。相棒は表情と気持ちだけ（アドバイスはしない）。責めない（なかよし度は下がらない）
 // 性格・口ぐせは projects/lifehub/characters/設定書.md に合わせる。ストイックモードでは出さない
@@ -13153,14 +13385,22 @@ var LH_RC_ENTITLEMENT='premium';
 
   // ── 課金（RevenueCat） ──
   const RC=P.Purchases;
+  N.setTestFree=function(on){try{localStorage.setItem('lh_test_free',on?'1':'0');}catch(e){}if(N.lastInfo)applyInfo(N.lastInfo);};
   function applyInfo(info){
     const ci=info&&(info.customerInfo||info);
     const ent=ci&&ci.entitlements&&ci.entitlements.active&&ci.entitlements.active[LH_RC_ENTITLEMENT];
-    N.pro=!!ent;
-    N.proToken=N.pro?lhDeviceId():null; // Worker は この ID で RevenueCat に問い合わせる
+    // v2.130.0: テスト用の購入（TestFlight・Xcode から入れたアプリ＝サンドボックス）のときだけ、
+    // 設定の「🧪 無料の画面で見る」で無料の状態に切り替えられる（オーナー:「テストフライトは有料と無料を自由に切り替えれるように」）。
+    // App Store から入れた一般の人の購入は isSandbox が false なので、スイッチは出ず、何も変わらない
+    N.lastInfo=info;
+    N.sandbox=!!(ent&&ent.isSandbox);
+    N.forceFree=N.sandbox&&(()=>{try{return localStorage.getItem('lh_test_free')==='1';}catch(e){return false;}})();
+    N.pro=!!ent&&!N.forceFree;
+    N.proToken=N.pro?lhDeviceId():null; // Worker は この ID で RevenueCat に問い合わせる（無料の画面で見ている間は送らない＝AI の回数も無料と同じ）
     N.managementURL=(ci&&ci.managementURL)||null;
+    try{const r=document.getElementById('st-testfree-row');if(r){r.hidden=!N.sandbox;const v=document.getElementById('st-testfree-state');if(v)v.textContent=N.forceFree?'オン（無料の画面）':'オフ（プレミアム）';}}catch(e){}
     // v2.122.0: お試し中か（RevenueCat の periodType が TRIAL）・いつ終わるか・自動更新するか
-    N.trial=ent&&String(ent.periodType||'').toUpperCase()==='TRIAL'?{ends:ent.expirationDate||null,willRenew:ent.willRenew!==false,plan:/year/i.test(ent.productIdentifier||'')?'year':'month'}:null;
+    N.trial=ent&&!N.forceFree&&String(ent.periodType||'').toUpperCase()==='TRIAL'?{ends:ent.expirationDate||null,willRenew:ent.willRenew!==false,plan:/year/i.test(ent.productIdentifier||'')?'year':'month'}:null;
     try{if(typeof renderPlanRow==='function')renderPlanRow();if(typeof renderMeTab==='function')renderMeTab();}catch(e){}
     try{document.dispatchEvent(new Event('lh-plan-change'));}catch(e){}
   }
@@ -13296,6 +13536,15 @@ var LH_RC_ENTITLEMENT='premium';
     })();
   }
 })();
+// v2.130.0: 設定の「🧪 テスト: 無料の画面で見る」（テスト用の購入のときだけ表示）
+(function(){
+  const r=document.getElementById('st-testfree-row');if(!r)return;
+  r.onclick=()=>{
+    const N=window.LH_NATIVE;if(!N||!N.sandbox||typeof N.setTestFree!=='function')return;
+    N.setTestFree(!N.forceFree);
+    if(typeof showToast==='function')showToast(N.forceFree?'無料の画面に切り替えました（テスト用）':'プレミアムに戻しました（テスト用）');
+  };
+})();
 // ── 週のリーグ（v2.121.0・友達が一番 v2.123.0） ─────────────────────────────
 // 1週間（月曜〜日曜）の「がんばりポイント」で競う。①友達の組（コードを送って誘う・一番の売り）②みんなのリーグ（同じ段の知らない人・参加は選べる。Duolingo のリーグの形）
 // 出会いの入口にしない（research/ranking_20261129.md）: 名前は決まった言葉から選ぶだけ・メッセージ/フォロー/プロフィール画面なし
@@ -13372,7 +13621,7 @@ function renderLeagueRow(){
   v.textContent=!s?'友達と勝負':f&&f.members&&f.members.length>1?`友達の中で${f.rank}位`:s.last&&s.last.pub!==false&&s.last.rank?`${LG_TIER_IC[s.last.tier]||''} ${s.last.rank}位`:'参加中';
   try{renderLeagueCard();}catch(e){}
 }
-// ホームのカード。参加前は「友達と1週間で勝負しよう」、参加中は順位と先週との比べ
+// ホームのカード。参加前だけ「友達と1週間で勝負しよう」（v2.131.0）
 function renderLeagueCard(){
   const el=document.getElementById('league-card');if(!el)return;
   if(!lhLeagueAvailable()){el.hidden=true;return;}
@@ -13384,19 +13633,10 @@ function renderLeagueCard(){
     el.innerHTML=`<div class="lgc-head"><span class="lgc-ic">🏆</span><div><b>友達と1週間で勝負しよう</b><small>記録するだけでポイント。コードを送るだけで、同じランキングに</small></div></div>
       <div class="lgc-btns"><button type="button" class="aic-ok lgc-go">はじめる</button><button type="button" class="lgc-later">今はしない</button></div>`;
     el.querySelector('.lgc-go').onclick=()=>openLeague();
-    el.querySelector('.lgc-later').onclick=()=>{try{localStorage.setItem(LG_CARD_HIDE,String(Date.now()+14*86400000));}catch(e){}el.hidden=true;};
+    el.querySelector('.lgc-later').onclick=()=>{try{localStorage.setItem(LG_CARD_HIDE,String(Date.now()+3650*86400000));}catch(e){}el.hidden=true;showToast('リーグはプロフィールからいつでも始められます');}; // v2.131.0: 二度と出さない
     return;
   }
-  const d=s.last,f=d&&d.friends,v=lgVsText();
-  let main;
-  if(f&&f.members&&f.members.length>1)main=`<b>友達の中で ${f.rank}位</b><small>${f.members.length}人の組</small>`;
-  else if(f)main=`<b>友達を誘おう</b><small>コード ${esc(f.code)} を送ると、同じ組になれます</small>`;
-  else if(d&&d.pub!==false&&d.rank)main=`<b>${LG_TIER_IC[d.tier]||''}${esc(d.tierName||'')}リーグ ${d.rank}位</b><small>友達とも勝負できます</small>`;
-  else main=`<b>友達を誘おう</b><small>コードを作って送ると、友達と勝負できます</small>`;
-  el.hidden=false;
-  el.innerHTML=`<button type="button" class="lgc-tap"><span class="lgc-ic">🏆</span><span class="lgc-main">${main}</span><span class="lgc-pt"><b>${v.now}</b><small>今週のポイント</small></span></button>
-    <div class="lgc-vs ${v.df>=0?'up':'down'}">${esc(v.txt)}</div>`;
-  el.querySelector('.lgc-tap').onclick=()=>openLeague();
+  el.hidden=true; // v2.131.0: 参加後はホームに出さない（順位はプロフィールの「週のリーグ」）
 }
 // トレーニングを終えたら、今日のポイントを見せる（参加中だけ）
 function lhLeagueNudge(){
