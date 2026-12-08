@@ -2248,6 +2248,27 @@ body.in-training .rest-pill{display:none!important;}
 #mo-training .training-btns{padding:8px 14px 0;}
 #mo-training .training-sub-btn{flex:1;min-height:48px;padding:0 10px;white-space:nowrap;}
 #mo-training .training-end-btn{margin:8px 14px calc(var(--safe-bot,0px) + 14px);}
+/* v2.132.1: 上がノッチに重なる・上のボタンが押しにくい → 押すものは下半分に */
+#mo-training .training-hdr{padding:calc(max(env(safe-area-inset-top,0px),20px) + 6px) 16px 4px;}
+#mo-training .training-timer{font-size:28px;}
+#mo-training .training-end-btn{margin:8px 14px calc(max(env(safe-area-inset-bottom,0px),8px) + 6px);}
+.ws-review{padding-top:calc(max(env(safe-area-inset-top,0px),20px) + 16px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px);}
+.ws-root{display:flex;flex-direction:column;overflow:hidden;padding:0 14px;}
+.ws-top{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 0 8px;}
+.ws-dock{flex:none;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);}
+.ws-dock .ws-chips{padding:0 0 8px;}
+.ws-dock .ws-pend{margin-top:0;gap:8px;}
+.ws-pend-lbl{display:flex;justify-content:space-between;}
+.ws-pend-lbl span{font-weight:700;}
+#mo-training .ws-in{font-size:36px!important;font-weight:900;}
+.ws-quick{display:flex;align-items:center;gap:6px;}
+.ws-quick button{flex:1;min-height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer;}
+.ws-quick span{font-size:12px;opacity:.6;font-weight:800;}
+#mo-training .ws-mic{flex:1.6;justify-content:center;border-radius:12px;min-height:48px;}
+#mo-training .ws-mic.on{background:#16a34a;border-color:#16a34a;}
+#mo-training .ws-sub-sm{flex:1;}
+.ws-top .ws-clear{margin:10px 0 0;}
+body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px),20px) + 60px);background:#16a34a;}
 </style>
 </head>
 <body>
@@ -3230,12 +3251,12 @@ body.in-training .rest-pill{display:none!important;}
       <div class="training-timer-label">TRAINING</div>
       <div class="training-timer" id="training-timer">00:00</div>
     </div>
-    <button type="button" class="ws-mic" id="ws-mic" hidden>🎙 話して記録</button>
   </div>
   <div id="ws-root" class="ws-root"></div>
   <div class="training-btns">
-    <button class="training-sub-btn" onclick="openTrainingMenu()">📋 メニュー</button>
-    <button class="training-sub-btn" id="training-ai-log" onclick="talkToLogWorkout()">💬 AIに話す</button>
+    <button type="button" class="training-sub-btn ws-mic" id="ws-mic" hidden>🎙 話して記録</button>
+    <button class="training-sub-btn ws-sub-sm" onclick="openTrainingMenu()">📋 メニュー</button>
+    <button class="training-sub-btn ws-sub-sm" id="training-ai-log" onclick="talkToLogWorkout()">💬 AI</button>
   </div>
   <button class="training-end-btn" onclick="wsFinish()">トレーニング終了</button>
 </div>
@@ -3799,7 +3820,7 @@ body.in-training .rest-pill{display:none!important;}
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='e97ad796b9'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='dff9ee2394'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -6727,6 +6748,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.132.1',d:'トレーニング画面: 押すボタン（種目の切り替え・±・できた・話して記録）を下に集めて、親指で押しやすく。前回の記録がない種目は重さをワンタップで選べる'},
   {v:'v2.132.0',d:'トレーニング中の記録がかんたんに。「トレーニング開始」で、いまの種目が大きく出て、前回の重さと回数が入った状態から「✓ できた」を押すだけ。違うときは ± で直せる。前回ぜんぶできていたら少し重く。🎙「話して記録」をオンにすると「ベンチ60キロ10回」「同じ」「8回」「次スクワット」と話すだけで記録。終わったら記録をちらっと確認'},
   {v:'v2.131.0',d:'ホームを整理して、ほぼ1画面に。食事・睡眠・体重のタイルに今日の記録の✓（食事は朝・昼・夕の点）。AIのひとことと提案を1枚に。「🔥◯日連続」を押すと連続記録の詳細。目標と週のリーグはプロフィールへ。ガイドやお知らせは一度に1枚だけ'},
   {v:'v2.130.0',d:'食事・睡眠・トレーニング・体重の画面を開くと、いちばん上に記録に合わせたひとこと（「たんぱく質があと40g」「今日は脚の日がちょうどいい」など）。AIトレーナーを開くと、聞きたくなりそうな質問を3つ（押すとそのまま聞ける）'},
@@ -12824,25 +12846,29 @@ function wsRender(){
   const left=o.sets-done.length;
   const prev=typeof woPrevLine==='function'?woPrevLine(o.name,_wsDay(),o.cat):'';
   const hasNext=s.cur<s.order.length-1;
-  root.innerHTML=`<div class="ws-chips ws-order">${chips}<button type="button" class="ws-chip ws-chip-add" data-act="add">＋</button></div>
-    <div class="ws-card">
+  // v2.132.1: よく押すもの（種目の切り替え・±・できた）は下半分に。上は見るだけ
+  const quick=o.cat==='weight'&&!(+p.w>0)?`<div class="ws-quick">${[20,30,40,50,60,80].map(v=>`<button type="button" data-qw="${v}">${v}</button>`).join('')}<span>kg</span></div>`:'';
+  root.innerHTML=`<div class="ws-top">
       <div class="ws-head">${typeof exPicHtml==='function'?exPicHtml(o.name,44):''}<div class="ws-title"><b>${esc(o.name)}</b><small>${o.sets}セット${o.reps?` × ${esc(o.reps)}`:''}</small></div></div>
       ${prev}
       ${rows?`<ol class="ws-sets">${rows}</ol>`:''}
+      ${left<=0?`<div class="ws-clear">${esc(o.name)} クリア！${hasNext?'<button type="button" class="ws-next" data-act="next">次の種目へ ›</button>':''}</div>`:''}
+      <div class="ws-rest" id="ws-rest" hidden></div>
+      ${_wsV.on?`<div class="ws-voice"><div class="ws-partial" id="ws-partial"></div>
+        ${(s.heard||[]).slice(0,3).map(h=>`<div class="ws-heard${h.ok?'':' ng'}"><span>${h.ok?'✓':'？'}</span>${esc(h.msg)}<small>「${esc(h.text)}」</small></div>`).join('')}
+        <div class="ws-hint">「ベンチ60キロ10回」「同じ」「8回」「次スクワット」「取り消し」</div>
+        <label class="ws-speak"><input type="checkbox" id="ws-speak"${db.settings.wsSpeak?' checked':''}> 記録した内容を読み上げる</label></div>`:''}
+      ${s.adding?wsAddHtml():''}
+    </div>
+    <div class="ws-dock">
+      <div class="ws-chips ws-order">${chips}<button type="button" class="ws-chip ws-chip-add" data-act="add" aria-label="種目を追加">＋</button></div>
       <div class="ws-pend">
-        <div class="ws-pend-lbl">${done.length+1}セット目${left<=0?'（追加）':''}</div>
-        ${o.cat==='weight'?_wsStepper('w',p.w,'kg'):''}${o.cat!=='stretch'?_wsStepper('r',p.r,'回'):''}
-        ${p.why?`<div class="ws-why">${esc(p.why)}</div>`:''}
+        <div class="ws-pend-lbl">${done.length+1}セット目${left<=0?'（追加）':`<span>あと${left}セット</span>`}</div>
+        ${o.cat==='weight'?_wsStepper('w',p.w,'kg'):''}${quick}${o.cat!=='stretch'?_wsStepper('r',p.r,'回'):''}
+        ${p.why&&!quick?`<div class="ws-why">${esc(p.why)}</div>`:''}
         <button type="button" class="ws-done" data-act="done">✓ できた</button>
       </div>
-      ${left<=0?`<div class="ws-clear">${esc(o.name)} クリア！${hasNext?'<button type="button" class="ws-next" data-act="next">次の種目へ ›</button>':''}</div>`:`<div class="ws-left">あと${left}セット</div>`}
-    </div>
-    <div class="ws-rest" id="ws-rest" hidden></div>
-    ${_wsV.on?`<div class="ws-voice"><div class="ws-partial" id="ws-partial"></div>
-      ${(s.heard||[]).slice(0,3).map(h=>`<div class="ws-heard${h.ok?'':' ng'}"><span>${h.ok?'✓':'？'}</span>${esc(h.msg)}<small>「${esc(h.text)}」</small></div>`).join('')}
-      <div class="ws-hint">「ベンチ60キロ10回」「同じ」「8回」「次スクワット」「取り消し」</div>
-      <label class="ws-speak"><input type="checkbox" id="ws-speak"${db.settings.wsSpeak?' checked':''}> 記録した内容を読み上げる</label></div>`:''}
-    ${s.adding?wsAddHtml():''}`;
+    </div>`;
   wsBind(root,s);
   wsTickRest();
 }
@@ -12860,6 +12886,7 @@ function wsBind(root,s){
   const apply=(f,v)=>{const t=target();if(!t)return;t[f]=Math.max(0,Math.round(v*100)/100);if(s.edit){delete t.q;save(db);}else t.why='';wsPut(s);};
   root.querySelectorAll('.ws-pm').forEach(b=>b.onclick=()=>{const f=b.dataset.d[0],sg=b.dataset.d[1]==='+'?1:-1,t=target();if(!t)return;apply(f,(+t[f]||0)+sg*(f==='w'?wsStep(o.name):1));wsRender();});
   root.querySelectorAll('.ws-in').forEach(i=>i.onchange=()=>{apply(i.dataset.f,parseFloat(i.value)||0);wsRender();});
+  root.querySelectorAll('[data-qw]').forEach(b=>b.onclick=()=>{apply('w',+b.dataset.qw);wsRender();});
   root.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
     const a=b.dataset.act;
     if(a==='done'){const p=wsPend(s);wsRecord(s,o,{w:p.w,r:p.r});wsFeedback(true,'');wsPut(s);
