@@ -3908,7 +3908,7 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='5a1c8274af'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='c802e8b6db'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -4323,14 +4323,18 @@ const DOW=['日','月','火','水','木','金','土'];
 document.getElementById('hdr-date').textContent=
   `${NOW.getMonth()+1}月${NOW.getDate()}日（${DOW[NOW.getDay()]}）`;
 
-// ── キーボードと入力欄が重ならないようにする（v2.123.1 → v2.129.0） ─────────────────
-// 下から出てくる画面（.aic-ov など）と AI の画面は画面の下に固定されていて、キーボードが出ても動かない。
-// キーボードの高さを CSS の --kb に入れ（style.css で下の余白にする）、lhKbHeight() で AI の画面にも渡す。
-// v2.129.0（オーナー:「AIとの会話中にキーボードと入力欄がかぶるバグがずっと起きてる」）:
-//   iPhoneアプリ版は、画面を縮める仕組み（resize: native）と、AI の画面が自分で上げる仕組みが重なって、
-//   タイミングによって入力欄がキーボードの下に隠れたり、上に浮いたりしていた。
-//   → アプリ版は画面を縮めない（resize: none）で、キーボードの高さを iPhone から直接もらう（Keyboard プラグインの通知）。
-//   → Web版（Safari）は今までどおり visualViewport で測る。
+// ── キーボードと入力欄が重ならないようにする（v2.123.1 → v2.129.0 → v2.139.0） ─────────────────
+// キーボードの高さを CSS の --kb に入れ、lhKbHeight() で AI の画面にも渡す。
+// v2.129.0: アプリ版は画面を縮めない（resize: none）で、キーボードの高さを iPhone から直接もらう。Web版（Safari）は visualViewport で測る。
+// v2.139.0（オーナー:「キーボードと入力欄が被るバグずっと起こってる。食事入力の時は絶対起こる」「全部絶対何もなんないようにしといて」）
+//   原因: 下から出る画面のうち、style.css に名前を書いたもの（.aic-ov・.training-sheet など）だけがキーボードの分だけ上がっていた。
+//         食事の追加（#mo-ml-add）などの .overlay は名前がなく、上がらなかった。新しい画面を作るたびに同じことが起きうる。
+//   直し方: 名前の一覧に頼らない。入力欄にフォーカスが来たら、
+//     ① その入力欄を含む「画面に固定された入れ物」（position:fixed）を探し、キーボードの分だけ下に余白を足す（入れ物が大きすぎれば縮める）
+//     ② 入力欄がキーボードの上の見える所にあるか、実際の位置を測って確かめる
+//     ③ 隠れていれば、入れ物の中をスクロール → それでも足りなければ入れ物ごと上にずらす（最後の守り）
+//     キーボードが閉じたら、足したものを全部元に戻す。どの画面でも、これから作る画面でも同じように効く
+//   テスト: tools/test/e2e.mjs の K（すべての入力欄でキーボードを出したことにして、見える所にあるかを確かめる）
 (function(){
   const root=document.documentElement;
   const vv=window.visualViewport;
@@ -4343,8 +4347,9 @@ document.getElementById('hdr-date').textContent=
     const kb=Math.max(0,Math.round(window.innerHeight-vv.height-(vv.offsetTop||0)));
     return kb>60?kb:0;
   }
-  // 今のキーボードの高さ（px）。閉じていれば 0
+  // 今のキーボードの高さ（px）。閉じていれば 0（window._lhFakeKb はテスト用）
   window.lhKbHeight=function(){
+    if(typeof window._lhFakeKb==='number')return window._lhFakeKb;
     if(K){
       if(!nativeOpen)return 0;
       // 日本語の変換候補の列などで高さが変わったのに通知が来ない時のために、測った値が大きければそちらを使う
@@ -4352,14 +4357,107 @@ document.getElementById('hdr-date').textContent=
     }
     return vvH();
   };
+  // 見えている範囲（getBoundingClientRect と同じ座標）
+  function visible(){
+    const kb=window.lhKbHeight();
+    let top=0;
+    if(vv&&typeof window._lhFakeKb!=='number'&&!K)top=Math.max(0,vv.offsetTop||0);
+    return {top,bottom:window.innerHeight-kb};
+  }
+  const isField=t=>t&&t.matches&&t.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=button]):not([type=submit]):not([type=hidden]),textarea,select,[contenteditable="true"]');
+  // 入力欄を含む、画面に固定された一番外側の入れ物
+  function fixedHost(el){
+    let host=null;
+    for(let p=el.parentElement;p&&p!==document.body&&p!==root;p=p.parentElement){
+      const cs=getComputedStyle(p);
+      if(cs.position==='fixed')host=p;
+    }
+    return host;
+  }
+  // 足したものを覚えておき、キーボードが閉じたら戻す
+  const touched=new Map();
+  function setStyle(el,prop,val){
+    if(!touched.has(el))touched.set(el,{});
+    const rec=touched.get(el);
+    if(!(prop in rec))rec[prop]=el.style.getPropertyValue(prop);
+    el.style.setProperty(prop,val);
+  }
+  function restoreAll(){
+    touched.forEach((rec,el)=>Object.keys(rec).forEach(p=>{if(rec[p])el.style.setProperty(p,rec[p]);else el.style.removeProperty(p);}));
+    touched.clear();
+  }
+  function scrollables(el,stop){
+    const L=[];
+    for(let p=el.parentElement;p&&p!==stop&&p!==document.body&&p!==root;p=p.parentElement){
+      const cs=getComputedStyle(p);
+      if(/(auto|scroll)/.test(cs.overflowY)&&p.scrollHeight>p.clientHeight+1)L.push(p);
+    }
+    return L;
+  }
+  // 入力欄 t がキーボードに隠れないようにする
+  function ensure(t){
+    if(!t||document.activeElement!==t||!isField(t))return;
+    const kb=window.lhKbHeight();if(kb<=0)return;
+    const host=fixedHost(t),ai=t.closest('#ai-modal');
+    if(host&&!ai){
+      // ① 入れ物の下にキーボードの分の余白（style.css で既に足している画面には足さない）
+      const pb=parseFloat(getComputedStyle(host).paddingBottom)||0;
+      if(pb<kb-1){setStyle(host,'padding-bottom',kb+'px');setStyle(host,'box-sizing','border-box');}
+      // 入れ物の中の、入力欄を含む直接の子（下から出る小窓の本体）が見える高さより大きければ縮めてスクロールできるようにする
+      let sheet=t;while(sheet.parentElement&&sheet.parentElement!==host)sheet=sheet.parentElement;
+      if(sheet!==t&&sheet.parentElement===host){
+        const v=visible(),maxH=Math.max(160,Math.round(v.bottom-v.top-12));
+        if(sheet.getBoundingClientRect().height>maxH+1){
+          setStyle(sheet,'max-height',maxH+'px');
+          const oy=getComputedStyle(sheet).overflowY;if(!/(auto|scroll)/.test(oy))setStyle(sheet,'overflow-y','auto');
+        }
+      }
+    }
+    // ② 実際の位置を測る
+    const v=visible(),pad=12;
+    let r=t.getBoundingClientRect();
+    const want=()=>{r=t.getBoundingClientRect();if(r.bottom>v.bottom-pad)return r.bottom-(v.bottom-pad);if(r.top<v.top+pad)return r.top-(v.top+pad);return 0;};
+    let d=want();if(!d)return;
+    // ③ 入れ物の中をスクロール（内側から）
+    for(const s of scrollables(t,host||null)){
+      const before=s.scrollTop;s.scrollTop=before+d;d=want();if(!d)return;
+    }
+    if(ai){
+      // AI の画面: 画面ごと上げる（ai-chat.js の調整で足りなかった時の守り）
+      const m=document.getElementById('ai-modal');
+      if(m&&d>0){const b=parseFloat(m.style.bottom)||0;m.style.bottom=(b+d)+'px';const h=parseFloat(m.style.height)||m.getBoundingClientRect().height;m.style.height=Math.max(200,h-d)+'px';}
+      return;
+    }
+    if(host){
+      // 最後の守り: 入れ物の中身ごと上にずらす
+      let sheet=t;while(sheet.parentElement&&sheet.parentElement!==host)sheet=sheet.parentElement;
+      const cur=sheet.style.transform&&/translateY\((-?[\d.]+)px\)/.exec(sheet.style.transform);
+      const now=cur?parseFloat(cur[1]):0;
+      setStyle(sheet,'transform',`translateY(${Math.round(now-d)}px)`);
+      return;
+    }
+    // ふつうのページの入力欄: ページをスクロール（body の下の余白は style.css の html.kb-open で足してある）
+    window.scrollBy(0,d+(d>0?40:-40));
+  }
+  window.lhKbEnsure=()=>ensure(document.activeElement);
   function upd(){
     const v=window.lhKbHeight();
-    if(v===last)return;last=v;
-    root.style.setProperty('--kb',v+'px');
-    root.classList.toggle('kb-open',v>0);
-    try{document.dispatchEvent(new CustomEvent('lh-kb',{detail:{h:v}}));}catch(e){}
+    if(v!==last){
+      last=v;
+      root.style.setProperty('--kb',v+'px');
+      root.classList.toggle('kb-open',v>0);
+      if(v<=0)restoreAll();
+      try{document.dispatchEvent(new CustomEvent('lh-kb',{detail:{h:v}}));}catch(e){}
+    }
+    if(v>0)schedule();
   }
   window.lhKbUpdate=upd;
+  let timers=[];
+  function schedule(){
+    timers.forEach(clearTimeout);
+    // キーボードが出きるまで（日本語の変換候補の列のぶんも）何度か確かめる
+    timers=[30,120,320,650,1100].map(ms=>setTimeout(()=>{try{ensure(document.activeElement);}catch(e){}},ms));
+  }
   if(K){
     try{K.setResizeMode({mode:'none'});}catch(e){}
     const show=i=>{nativeOpen=true;nativeH=Math.max(0,Math.round((i&&i.keyboardHeight)||0));upd();};
@@ -4376,13 +4474,10 @@ document.getElementById('hdr-date').textContent=
     vv.addEventListener('scroll',upd,{passive:true});
   }
   window.addEventListener('resize',upd,{passive:true});
-  const isField=t=>t&&t.matches&&t.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=button]),textarea,select,[contenteditable="true"]');
-  document.addEventListener('focusin',e=>{
-    const t=e.target;if(!isField(t)||t.closest('#ai-modal'))return;
-    // キーボードが出きるまで少し待ってから、入力欄が見える所まで動かす（日本語の変換候補の列のぶんも）
-    [60,350,650].forEach(ms=>setTimeout(()=>{upd();if(document.activeElement===t){try{t.scrollIntoView({block:'center',behavior:ms<300?'auto':'smooth'});}catch(err){}}},ms));
-  });
-  document.addEventListener('focusout',()=>setTimeout(upd,300));
+  document.addEventListener('focusin',e=>{if(isField(e.target)){upd();schedule();}});
+  // 入力欄の中で文字を打って高さが変わった時（textarea が伸びる等）も確かめる
+  document.addEventListener('input',e=>{if(isField(e.target)&&window.lhKbHeight()>0)setTimeout(()=>ensure(e.target),0);});
+  document.addEventListener('focusout',()=>setTimeout(()=>{upd();if(!isField(document.activeElement)&&window.lhKbHeight()<=0)restoreAll();},300));
 })();
 // ── Tabs ──────────────────────────────────────────────────
 const fabNav=document.getElementById('fab-nav');
@@ -6836,6 +6931,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.139.0',d:'キーボードと入力欄が重なるバグを、すべての画面で直しました（食事の追加・体のデータ・サプリなど）。どの画面でも入力欄がキーボードの上に来るように、実際の位置を測って合わせます。AIトレーナーが記録や保存をした時に「応答を取得できませんでした」と出ることがあったのも直しました'},
   {v:'v2.138.0',d:'食事を「量だけ」でも記録できるように。何を食べたか入れなくても、少なめ・ふつう・多めを押すだけで、ふだんの量（なければ目標）から目安のカロリーとたんぱく質を入れます。食事の時間の「いつもの？」と、食事の画面の各食事から使えます'},
   {v:'v2.137.0',d:'食事の時間にアプリを開くと「昼ごはんはいつもの？」と、よく食べる組み合わせを出すように。押すだけで、カロリーとたんぱく質ごと記録されます。朝ごはんをあまり食べない人には、朝は聞きません'},
   {v:'v2.136.0',d:'朝はじめてアプリを開くと「起きたのは？」と聞くように。「今」が選ばれているので、そのまま［記録する］を押すだけで昨夜の睡眠が入ります。寝た時刻は、前の晩にアプリを最後に使った時刻やいつもの時刻から入れておきます。夜中の0時を過ぎてから「今寝る」を押した時に、次の夜の記録になっていたのを直しました'},
@@ -10323,6 +10419,8 @@ function lhAttachPlanBtn(el,plan){
           thinkingEl.className='ai-msg ai';
         }
         window._lhSavedPlan=false; // v2.133.0
+        // v2.139.0: ツールと一緒に書いた答えの文を取っておく（ツールのあとの返事が空だと「応答を取得できませんでした」になっていた）
+        let preText='';const usedTools=[];
         while(true){
           const res=await fetch(workerUrl,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify(reqBody)});
           if(!res.ok)throw new Error('HTTP '+res.status);
@@ -10344,6 +10442,7 @@ function lhAttachPlanBtn(el,plan){
           const toolUseBlocks=data.content?.filter(c=>c.type==='tool_use')||[];
           if(data.stop_reason==='tool_use'&&toolUseBlocks.length>0){
             apiMessages.push({role:'assistant',content:data.content});
+            {const tx=(data.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n').trim();if(tx)preText=(preText?preText+'\n\n':'')+tx;toolUseBlocks.forEach(t=>usedTools.push(t.name));}
             if(toolUseBlocks.some(t=>t.name==='save_training_plan'))window._lhSavedPlan=true;
             // v2.116.0: 記録・追加・消す・書き換える・完了は確認する。メニューの保存・冷蔵庫・検索はすぐ実行
             const needConfirm=toolUseBlocks.filter(t=>/^(delete_|edit_|log_|add_)|^(complete_task|achieve_goal)$/.test(t.name));
@@ -10356,7 +10455,8 @@ function lhAttachPlanBtn(el,plan){
             apiMessages.push({role:'user',content:toolResults});
             reqBody.messages=apiMessages;reqBody.lh_feature='chat_tool'; // v2.103.0: 同じ質問の中のツールの続きは回数に数えない
           } else {
-            reply=data.content?.find(c=>c.type==='text')?.text||'応答を取得できませんでした';
+            const fin=(data.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n').trim();
+            reply=fin&&preText&&!fin.includes(preText.slice(0,20))?preText+'\n\n'+fin:(fin||preText||(usedTools.length?lhToolDoneText(usedTools):'応答を取得できませんでした'));
             break;
           }
         }
@@ -10380,6 +10480,12 @@ function lhAttachPlanBtn(el,plan){
     btn.disabled=false;
   }
 
+  // v2.139.0: 答えの文がなくツールだけ使った時の一言
+  function lhToolDoneText(names){
+    const m={save_training_plan:'今日のメニューを入れ替えました。',save_meal_plan:'食事のメニューを入れました。',remember:'覚えておきました。',log_workout:'筋トレを記録しました。',log_meal:'食事を記録しました。',log_sleep:'睡眠を記録しました。',log_health:'体のデータを記録しました。',set_sick_days:'体調が悪い日として記録しました。',rate_tip:'コツの感想を記録しました。'};
+    const L=[...new Set(names.map(n=>m[n]).filter(Boolean))];
+    return L.length?L.join(''):'できました。';
+  }
   // ── キーボード対応 ──
   function _aiKbAdjust(){
     const m=document.getElementById('ai-modal');
