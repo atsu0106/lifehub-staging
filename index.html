@@ -2336,6 +2336,15 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
 .ms-bed small{font-size:11px;color:var(--fg3);}
 .ms-dur{font-size:14px;font-weight:600;}
 .ms-later{background:none;border:none;color:var(--fg3);font:inherit;font-size:13px;padding:8px;cursor:pointer;}
+/* v2.137.0 食事の「いつもの？」 */
+.mu-pop{position:fixed;left:12px;right:12px;bottom:calc(var(--nav-h,64px) + 20px + env(safe-area-inset-bottom,0px));z-index:9400;display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;background:var(--bg);border:1px solid var(--border);box-shadow:0 10px 30px rgba(0,0,0,.22);}
+.mu-head{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:15px;}
+.mu-x{background:none;border:none;color:var(--fg3);font-size:16px;padding:4px 8px;cursor:pointer;}
+.mu-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.mu-chip{min-height:44px;padding:6px 14px;border-radius:14px;border:1px solid var(--accent);background:var(--surface);color:var(--fg);font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;text-align:left;}
+.mu-chip small{font-size:11px;font-weight:400;color:var(--fg3);}
+.mu-sub{display:flex;gap:16px;}
+.mu-link{background:none;border:none;color:var(--fg3);font:inherit;font-size:13px;padding:4px 0;cursor:pointer;text-decoration:underline;}
 </style>
 </head>
 <body>
@@ -3895,7 +3904,7 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='2d63237eb9'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='9dd911cfe0'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -6823,6 +6832,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.137.0',d:'食事の時間にアプリを開くと「昼ごはんはいつもの？」と、よく食べる組み合わせを出すように。押すだけで、カロリーとたんぱく質ごと記録されます。朝ごはんをあまり食べない人には、朝は聞きません'},
   {v:'v2.136.0',d:'朝はじめてアプリを開くと「起きたのは？」と聞くように。「今」が選ばれているので、そのまま［記録する］を押すだけで昨夜の睡眠が入ります。寝た時刻は、前の晩にアプリを最後に使った時刻やいつもの時刻から入れておきます。夜中の0時を過ぎてから「今寝る」を押した時に、次の夜の記録になっていたのを直しました'},
   {v:'v2.135.1',d:'AIトレーナー: 痛みの相談では、痛む種目を抜いたメニューにその場で入れ替えるように。「軽めにして」などの作り直しも確実に今日のメニューへ入れます。食事や睡眠の質問には、その話題の中で次にやることを答えます'},
   {v:'v2.135.0',d:'iPhoneアプリ版: 記録の控えを、あなたのiCloudに自動で保存するように。アプリを消したり機種を変えたりしても、同じApple IDなら入れ直した時に戻せます（設定 → データ → iCloudの控え）'},
@@ -15388,7 +15398,8 @@ function lhMorningAsk(force){
   const draw=()=>{el.querySelectorAll('.ms-chip').forEach(c=>c.classList.toggle('on',c.dataset.p===pick));el.querySelector('#ms-wake').hidden=pick!=='other';dur();};
   el.querySelectorAll('.ms-chip').forEach(c=>c.onclick=()=>{pick=c.dataset.p;draw();if(pick==='other')el.querySelector('#ms-wake').focus();});
   el.querySelector('#ms-wake').oninput=dur;el.querySelector('#ms-bed').oninput=dur;
-  const later=()=>{try{localStorage.setItem(LH_MS_ASKED,todayStr());}catch(e){}el.remove();};
+  const next=()=>{if(typeof _muTry==='function')setTimeout(()=>_muTry(4),1500);}; // v2.137.0: 続けて食事の「いつもの？」
+  const later=()=>{try{localStorage.setItem(LH_MS_ASKED,todayStr());}catch(e){}el.remove();next();};
   el.querySelector('[data-x]').onclick=later;el.querySelector('#ms-later').onclick=later;
   el.addEventListener('click',e=>{if(e.target===el)try{localStorage.setItem(LH_MS_ASKED,todayStr());}catch(x){}});
   el.querySelector('#ms-ok').onclick=()=>{
@@ -15403,6 +15414,7 @@ function lhMorningAsk(force){
     showToast(m!=null?`昨夜は ${Math.floor(m/60)}時間${m%60?m%60+'分':''} 眠りました`:'記録しました');
     try{if(typeof renderHomeHero==='function')renderHomeHero();if(typeof renderSleepTab==='function'&&document.getElementById('tab-sleep')?.classList.contains('on'))renderSleepTab();}catch(e){}
     if(typeof lhBuddyReact==='function')try{lhBuddyReact('sleep',{ds:night,once:true});}catch(e){}
+    next();
   };
   draw();
   return true;
@@ -15416,6 +15428,69 @@ document.addEventListener('visibilitychange',()=>{
   setTimeout(()=>_msTry(2),800);
 });
 setInterval(()=>{if(document.visibilityState==='visible')_msTouch();},60000);
+// ── 食事の「いつもの？」（v2.137.0） ─────────────────────────────
+// オーナー:「ユーザーが可能な限り手や頭を動かさずとも情報を収集し…」→ やることリスト A4
+//  ・食事の時間帯（朝 6〜11時・昼 11:30〜16:30・夜 18:30〜24時）にアプリを開いて、その食事がまだ記録されていなければ、
+//    画面の下に「昼ごはんは？」と、よく食べる組み合わせ（直近30日・同じ食事・2回以上）を最大3つ出す
+//  ・押すだけで今日のその食事に入る（カロリー・たんぱく質も前と同じ）。［ほかのもの］は食事の画面へ、［食べてない］はその日は聞かない
+//  ・朝ごはんを食べない人（記録した日の3割未満）には朝は聞かない。朝の「起きましたか？」が出る時はそちらが先
+// ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない（TDZ回避）
+var LH_MU_ASKED='lh_usual_asked',LH_MU_WIN={breakfast:[360,660,'朝ごはん'],lunch:[690,990,'昼ごはん'],dinner:[1110,1440,'夜ごはん']};
+function _muNow(){return window._devNow?new Date(window._devNow):new Date();}
+function lhUsualMealType(d){const m=(d||_muNow()).getHours()*60+(d||_muNow()).getMinutes();return Object.keys(LH_MU_WIN).find(k=>m>=LH_MU_WIN[k][0]&&m<LH_MU_WIN[k][1])||null;}
+function _muAsked(){try{const o=JSON.parse(localStorage.getItem(LH_MU_ASKED)||'null');return o&&o.d===todayStr()?o.k:[];}catch(e){return [];}}
+function _muMark(k){const L=_muAsked();if(!L.includes(k))L.push(k);try{localStorage.setItem(LH_MU_ASKED,JSON.stringify({d:todayStr(),k:L}));}catch(e){}}
+// よく食べる組み合わせ [{key,label,items,kcal,n}]（多い順・同じ数なら最近の順）
+function lhUsualMeals(k){
+  const M=db.meals||{},by=new Map();let rec=0,any=0;
+  for(let i=1;i<=30;i++){
+    const ds=_egDs(-i),dm=M[ds];if(!dm)continue;
+    const its=(dm[k]||[]).filter(it=>it&&it.name);
+    if(['breakfast','lunch','dinner'].some(x=>(dm[x]||[]).length))any++;
+    if(!its.length)continue;rec++;
+    const key=its.map(it=>it.name).sort().join(' + ');
+    const c=by.get(key)||{key,items:its,n:0,last:i};c.n++;by.set(key,c);
+  }
+  if(k==='breakfast'&&any>=5&&rec/any<0.3)return []; // 朝は食べないことが多い人には聞かない
+  return [...by.values()].filter(c=>c.n>=2).sort((a,b)=>b.n-a.n||a.last-b.last).slice(0,3).map(c=>({key:c.key,label:c.items.map(it=>it.name).join('・'),items:c.items,n:c.n,kcal:c.items.reduce((a,it)=>a+(+it.kcal||0),0)}));
+}
+function lhUsualShouldAsk(){
+  const k=lhUsualMealType();if(!k)return null;
+  if(!db||!db.userProfile||!db.userProfile.setupAt)return null;
+  if(_muAsked().includes(k))return null;
+  if((((db.meals||{})[todayStr()]||{})[k]||[]).length)return null;
+  if(typeof lhMorningShouldAsk==='function'&&lhMorningShouldAsk())return null;
+  const L=lhUsualMeals(k);return L.length?{k,L}:null;
+}
+function lhUsualRecord(k,c){
+  const ds=todayStr();
+  if(!db.meals)db.meals={};
+  if(!db.meals[ds])db.meals[ds]={breakfast:[],lunch:[],dinner:[],snack:[]};
+  if(!db.meals[ds][k])db.meals[ds][k]=[];
+  c.items.forEach(it=>{const x=Object.assign({},it,{id:uid()});Object.keys(x).forEach(f=>{if(/photo|img|image/i.test(f))delete x[f];});if(it.nutrients)x.nutrients=Object.assign({},it.nutrients);db.meals[ds][k].push(x);});
+  save(db);_muMark(k);
+  try{if(typeof renderMeals==='function')renderMeals();if(typeof renderHomeHero==='function')renderHomeHero();}catch(e){}
+  if(typeof lhMealFeedback==='function')lhMealFeedback(ds);else showToast('記録しました');
+}
+function lhUsualAsk(force){
+  const q=lhUsualShouldAsk();if(!q)return false;
+  if(!force&&(document.getElementById('mu-pop')||(typeof _msBusy==='function'&&_msBusy())))return false;
+  const {k,L}=q,lbl=LH_MU_WIN[k][2];
+  const el=document.createElement('div');el.id='mu-pop';el.className='mu-pop';el.setAttribute('role','dialog');el.setAttribute('aria-label',lbl+'の記録');
+  el.innerHTML=`<div class="mu-head"><span>🍱 ${lbl}は${L[0].n>=3?'いつもの？':'？'}</span><button type="button" class="mu-x" aria-label="閉じる">✕</button></div>
+    <div class="mu-chips">${L.map((c,i)=>`<button type="button" class="mu-chip" data-i="${i}">${esc(c.label)}${c.kcal?`<small>${c.kcal.toLocaleString()}kcal</small>`:''}</button>`).join('')}</div>
+    <div class="mu-sub"><button type="button" class="mu-link" data-a="other">ほかのもの</button><button type="button" class="mu-link" data-a="none">食べてない</button></div>`;
+  document.body.appendChild(el);
+  const close=()=>el.remove();
+  el.querySelectorAll('.mu-chip').forEach(b=>b.onclick=()=>{close();lhUsualRecord(k,L[+b.dataset.i]);});
+  el.querySelector('.mu-x').onclick=()=>{_muMark(k);close();};
+  el.querySelector('[data-a="none"]').onclick=()=>{_muMark(k);close();};
+  el.querySelector('[data-a="other"]').onclick=()=>{_muMark(k);close();try{if(typeof _hhGo==='function')_hhGo('meals');}catch(e){}};
+  return true;
+}
+function _muTry(n){if(lhUsualAsk())return;if(n>0&&(lhUsualShouldAsk()||(typeof lhMorningShouldAsk==='function'&&lhMorningShouldAsk()&&lhUsualMealType())))setTimeout(()=>_muTry(n-1),2500);}
+setTimeout(()=>_muTry(24),3000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>_muTry(4),1500);});
 </script>
 <div id="lu-overlay" hidden style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;"></div>
 <div id="share-pv-modal" class="share-pv-modal" hidden>
