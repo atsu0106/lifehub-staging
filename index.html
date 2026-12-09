@@ -2324,6 +2324,18 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
 .hh-td-go{flex:1;padding:12px 10px;border-radius:14px;border:none;background:var(--accent);color:#fff;font-size:15px;font-weight:800;}
 .hh-today.rest .hh-td-go{background:transparent;color:var(--accent);border:1.5px solid var(--accent);font-size:13px;}
 .hh-td-more{flex:none;padding:12px 14px;border-radius:14px;border:1px solid rgba(79,70,229,.25);background:rgba(255,255,255,.6);color:var(--accent);font-size:13px;font-weight:700;}
+/* v2.136.0 朝の「起きましたか？」 */
+.ms-q{font-size:13px;color:var(--fg3);margin-top:4px;}
+.ms-chips{display:flex;gap:8px;flex-wrap:wrap;}
+.ms-chip{min-height:48px;padding:6px 16px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--fg);font:inherit;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+.ms-chip small{font-size:12px;font-weight:400;color:var(--fg3);}
+.ms-chip.on{border-color:var(--accent);background:var(--accent);color:#fff;}
+.ms-chip.on small{color:#fff;opacity:.9;}
+.ms-time{font:inherit;font-size:18px;padding:8px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--fg);}
+.ms-bed{display:flex;flex-direction:column;gap:4px;}
+.ms-bed small{font-size:11px;color:var(--fg3);}
+.ms-dur{font-size:14px;font-weight:600;}
+.ms-later{background:none;border:none;color:var(--fg3);font:inherit;font-size:13px;padding:8px;cursor:pointer;}
 </style>
 </head>
 <body>
@@ -3883,7 +3895,7 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='3a507bb5bb'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='2d63237eb9'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -6811,6 +6823,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.136.0',d:'朝はじめてアプリを開くと「起きたのは？」と聞くように。「今」が選ばれているので、そのまま［記録する］を押すだけで昨夜の睡眠が入ります。寝た時刻は、前の晩にアプリを最後に使った時刻やいつもの時刻から入れておきます。夜中の0時を過ぎてから「今寝る」を押した時に、次の夜の記録になっていたのを直しました'},
   {v:'v2.135.1',d:'AIトレーナー: 痛みの相談では、痛む種目を抜いたメニューにその場で入れ替えるように。「軽めにして」などの作り直しも確実に今日のメニューへ入れます。食事や睡眠の質問には、その話題の中で次にやることを答えます'},
   {v:'v2.135.0',d:'iPhoneアプリ版: 記録の控えを、あなたのiCloudに自動で保存するように。アプリを消したり機種を変えたりしても、同じApple IDなら入れ直した時に戻せます（設定 → データ → iCloudの控え）'},
   {v:'v2.134.0',d:'ホームに「今日の判断」: 体調・睡眠・食事・部位の回復・今週の残り・今日の予定をまとめて、やるか休むか・何をどのくらいやるかを1つに（AIトレーナーも同じ判断で話します）。食事・睡眠・トレーニングのタイミングのコツ（出典つき）を「やってみる」で試して、感想を返すと、合ったコツをすすめるようになります'},
@@ -8509,7 +8522,7 @@ function renderSleepTab(){
   const today=todayStr();
   const ydD=new Date(today+'T00:00:00');ydD.setDate(ydD.getDate()-1);
   const yd=fmt(ydD);
-  document.getElementById('sl-bed-badge').textContent=(db.sleep[today]||{}).bedtime||'';
+  document.getElementById('sl-bed-badge').textContent=(db.sleep[typeof lhNightKey==='function'?lhNightKey():today]||{}).bedtime||'';
   document.getElementById('sl-wake-badge').textContent=(db.sleep[yd]||{}).wakeTime||'';
   if(typeof renderSleepVideos==='function')renderSleepVideos();
 }
@@ -8530,7 +8543,7 @@ document.getElementById('sl-waketime').addEventListener('change',()=>{
 document.getElementById('sl-bed-now').onclick=()=>{
   const now=new Date();
   const t=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
-  const today=todayStr();
+  const today=typeof lhNightKey==='function'?lhNightKey(now):todayStr(); // v2.136.0: 0時を過ぎて押しても前の夜の記録に入れる
   if(!db.sleep[today])db.sleep[today]={};
   db.sleep[today].bedtime=t;
   save(db);st.slDate=today;renderSleepTab();
@@ -15304,6 +15317,105 @@ function lhTrialTick(){
 setTimeout(lhTrialTick,3500);
 document.addEventListener('lh-plan-change',()=>setTimeout(lhTrialTick,300));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')lhTrialTick();});
+// ── 朝の「起きましたか？」（v2.136.0） ─────────────────────────────
+// オーナー:「朝起きたときにわざわざ睡眠の小窓を開いて記録するのではなく、アプリ側から、今起きたのか、
+//   今ではないのであれば起きた時間は何時なのか、何時に寝たのかを聞いてくれるようにしたい」
+//  ・朝（4時〜15時）にはじめてアプリを開いた時、昨夜の起きた時刻がまだなければ下から小窓を出す
+//  ・起きた時刻:［今］を最初から選んでおく（いつもより2時間以上遅く開いた時は［いつもの］を選んでおく）
+//  ・寝た時刻: 記録済み → ヘルスケア → 前の晩にアプリを最後に使った時刻 → いつもの寝る時刻 → ねむりの約束 の順に推測して入れておく
+//  ・1タップ（記録する）で終わる。「あとで」を押したら、その日はもう出さない
+// 夜の記録の日付は「寝始めた夜の日付」（夜中の1時に寝ても前の日）＝ fmt(時刻 − 12時間)。health-sync.js と同じ
+// ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない（TDZ回避）
+var LH_MS_ASKED='lh_morning_asked',LH_MS_ACT='lh_last_active';
+function _msHM(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function _msMin(t){if(!t||!/^\d{1,2}:\d{2}$/.test(t))return null;const a=t.split(':').map(Number);return a[0]*60+a[1];}
+function _msFromMin(m){m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+function _msNow(){return window._devNow?new Date(window._devNow):new Date();}
+function lhNightKey(d){return fmt(new Date((d||_msNow()).getTime()-12*3600000));} // その時刻が属する夜の日付
+// 直近の夜の時刻の真ん中（kind: 'wakeTime' | 'bedtime'）。寝る時刻は夜中をまたぐので正午を基準に並べる
+function lhTypicalSleep(kind,days){
+  const L=[];for(let i=1;i<=(days||14);i++){const d=new Date(todayStr()+'T00:00:00');d.setDate(d.getDate()-i);const s=(db.sleep||{})[fmt(d)];const m=s&&_msMin(s[kind]);if(m!=null)L.push(kind==='bedtime'&&m<12*60?m+1440:m);}
+  if(L.length<3)return null;
+  L.sort((a,b)=>a-b);return _msFromMin(L[Math.floor(L.length/2)]);
+}
+// アプリを使った最後の時刻を覚える（寝た時刻の推測に使う）。開いた時に、前の値を先に取り出しておく
+var _msPrevActive=+localStorage.getItem(LH_MS_ACT)||0;
+function _msTouch(){try{localStorage.setItem(LH_MS_ACT,String(_msNow().getTime()));}catch(e){}}
+// 寝た時刻の推測 {t:'00:40',src:'…'}
+function lhGuessBed(night){
+  const s=(db.sleep||{})[night]||{};
+  if(s.bedtime)return {t:s.bedtime,src:s.src==='health'?'ヘルスケア':'記録済み',fixed:true};
+  if(_msPrevActive){
+    const a=new Date(_msPrevActive),k=lhNightKey(a),h=a.getHours();
+    if(k===night&&(h>=20||h<5))return {t:_msFromMin(Math.round((a.getHours()*60+a.getMinutes())/5)*5),src:'スマホでアプリを最後に使った時刻'};
+  }
+  const ty=lhTypicalSleep('bedtime');if(ty)return {t:ty,src:'いつもの寝る時刻'};
+  const p=typeof lhSleepPromise==='function'&&lhSleepPromise();if(p&&p.bed)return {t:p.bed,src:'ねむりの約束'};
+  return {t:'00:00',src:''};
+}
+function lhMorningShouldAsk(){
+  const now=_msNow(),h=now.getHours();
+  if(h<4||h>=15)return false;
+  if(!db||!db.userProfile||!db.userProfile.setupAt)return false;
+  if(localStorage.getItem(LH_MS_ASKED)===todayStr())return false;
+  const night=_egDs(-1);const s=(db.sleep||{})[night]||{};
+  return !s.wakeTime;
+}
+function _msBusy(){return [...document.querySelectorAll('.training-sheet,.aic-ov,#mo-ann,#mo-char-intro,.onb-ov,#lu-overlay')].some(e=>!e.hidden&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden');}
+function lhMorningAsk(force){
+  if(!force&&(!lhMorningShouldAsk()||_msBusy()))return false;
+  const now=_msNow(),night=_egDs(-1),nowT=_msHM(now);
+  const typ=lhTypicalSleep('wakeTime')||((typeof lhSleepPromise==='function'&&lhSleepPromise())||{}).wake||'';
+  const late=typ&&(now.getHours()*60+now.getMinutes())-_msMin(typ)>=120;
+  const bed=lhGuessBed(night);
+  let pick=late?'usual':'now';
+  const el=_vlSheet('ms-sheet',`
+    <div class="training-sheet-title">おはようございます<button class="training-sheet-close" data-x aria-label="閉じる">✕</button></div>
+    <div class="ms-q">起きたのは</div>
+    <div class="ms-chips">
+      <button type="button" class="ms-chip" data-p="now">今<small>${nowT}</small></button>
+      ${typ&&typ!==nowT?`<button type="button" class="ms-chip" data-p="usual">いつもの<small>${esc(typ)}</small></button>`:''}
+      <button type="button" class="ms-chip" data-p="other">ほかの時刻</button>
+    </div>
+    <input type="time" id="ms-wake" class="ms-time" value="${esc(typ||nowT)}" hidden aria-label="起きた時刻">
+    <div class="ms-q">寝たのは</div>
+    <div class="ms-bed"><input type="time" id="ms-bed" class="ms-time" value="${esc(bed.t)}" aria-label="寝た時刻">${bed.src?`<small>${esc(bed.src)}${bed.fixed?'':'から推測。違えば直してください'}</small>`:''}</div>
+    <div class="ms-dur" id="ms-dur"></div>
+    <button type="button" class="vl-import-btn primary" id="ms-ok">記録する</button>
+    <button type="button" class="ms-later" id="ms-later">あとで</button>`);
+  const wakeVal=()=>pick==='now'?nowT:pick==='usual'?typ:el.querySelector('#ms-wake').value;
+  const dur=()=>{const b=_msMin(el.querySelector('#ms-bed').value),w=_msMin(wakeVal());const o=el.querySelector('#ms-dur');if(b==null||w==null){o.textContent='';return;}let d=w-b;if(d<=0)d+=1440;o.textContent=`睡眠 ${Math.floor(d/60)}時間${d%60?d%60+'分':''}`;};
+  const draw=()=>{el.querySelectorAll('.ms-chip').forEach(c=>c.classList.toggle('on',c.dataset.p===pick));el.querySelector('#ms-wake').hidden=pick!=='other';dur();};
+  el.querySelectorAll('.ms-chip').forEach(c=>c.onclick=()=>{pick=c.dataset.p;draw();if(pick==='other')el.querySelector('#ms-wake').focus();});
+  el.querySelector('#ms-wake').oninput=dur;el.querySelector('#ms-bed').oninput=dur;
+  const later=()=>{try{localStorage.setItem(LH_MS_ASKED,todayStr());}catch(e){}el.remove();};
+  el.querySelector('[data-x]').onclick=later;el.querySelector('#ms-later').onclick=later;
+  el.addEventListener('click',e=>{if(e.target===el)try{localStorage.setItem(LH_MS_ASKED,todayStr());}catch(x){}});
+  el.querySelector('#ms-ok').onclick=()=>{
+    const w=wakeVal(),b=el.querySelector('#ms-bed').value;if(!w)return;
+    if(!db.sleep)db.sleep={};
+    const s=db.sleep[night]=Object.assign({},db.sleep[night]||{});
+    s.wakeTime=w;if(b)s.bedtime=b;
+    if(!s.src)s.src='ask';
+    save(db);try{localStorage.setItem(LH_MS_ASKED,todayStr());}catch(e){}
+    el.remove();
+    const m=typeof _lhSleepMin==='function'?_lhSleepMin(s):null;
+    showToast(m!=null?`昨夜は ${Math.floor(m/60)}時間${m%60?m%60+'分':''} 眠りました`:'記録しました');
+    try{if(typeof renderHomeHero==='function')renderHomeHero();if(typeof renderSleepTab==='function'&&document.getElementById('tab-sleep')?.classList.contains('on'))renderSleepTab();}catch(e){}
+    if(typeof lhBuddyReact==='function')try{lhBuddyReact('sleep',{ds:night,once:true});}catch(e){}
+  };
+  draw();
+  return true;
+}
+// 開いた時・戻ってきた時に聞く。ほかの小窓が出ていたら少し待ってもう一度だけ試す
+function _msTry(n){if(lhMorningAsk())return;if(n>0&&lhMorningShouldAsk())setTimeout(()=>_msTry(n-1),2500);}
+setTimeout(()=>{_msTouch();_msTry(24);},1800); // ほかの小窓（お知らせ等）が閉じるまで最大1分ほど待つ
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'){_msTouch();return;}
+  _msPrevActive=+localStorage.getItem(LH_MS_ACT)||0;_msTouch();
+  setTimeout(()=>_msTry(2),800);
+});
+setInterval(()=>{if(document.visibilityState==='visible')_msTouch();},60000);
 </script>
 <div id="lu-overlay" hidden style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;"></div>
 <div id="share-pv-modal" class="share-pv-modal" hidden>
