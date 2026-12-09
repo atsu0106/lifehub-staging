@@ -3908,7 +3908,7 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='a185e7b2d9'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='2fa4357379'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -13847,6 +13847,7 @@ function lhCondition(){
   const sh=typeof _pmSleepH==='function'?_pmSleepH(y):null;
   if(sh!=null){
     let v=sh>=7?40:sh>=6?30:sh>=5?18:8,note=`昨夜 ${Math.floor(sh)}時間${Math.round((sh%1)*60)?Math.round((sh%1)*60)+'分':''}`;
+    if(((db.sleep||{})[y]||{}).bedGuess)note+='（寝た時刻は推測）';
     const stg=((db.sleep||{})[y]||{}).stages; // v2.141.0（B3）ヘルスケアの睡眠の段階: 深い睡眠が1割未満なら少し下げる
     if(stg){const tot=stg.deep+stg.rem+stg.light;if(tot>0){const r=stg.deep/tot;note+=`・深い睡眠 ${stg.deep}分`;if(r<0.1){v=Math.max(4,v-6);note+='（少なめ）';}}}
     parts.push({k:'睡眠',v,max:40,note});
@@ -15146,8 +15147,9 @@ async function lhHealthSync(force,days){
       const key=fmt(new Date(x.s.getTime()-12*3600000)); // 寝始めた夜の日付（夜中の1時に寝ても前の日）
       if(!db.sleep)db.sleep={};
       const cur=db.sleep[key]||{};
-      if(cur.bedtime&&cur.wakeTime)return;
-      db.sleep[key]=Object.assign({},cur,{bedtime:cur.bedtime||_hsHM(x.s),wakeTime:cur.wakeTime||_hsHM(x.e),src:'health'});n++;
+      if(cur.bedtime&&cur.wakeTime&&!cur.bedGuess)return; // v2.141.1: 寝た時刻が推測なら、ヘルスケアの実測で置き換える
+      const nv=Object.assign({},cur,{bedtime:cur.bedGuess||!cur.bedtime?_hsHM(x.s):cur.bedtime,wakeTime:cur.wakeTime||_hsHM(x.e),src:'health'});delete nv.bedGuess;
+      db.sleep[key]=nv;n++;
     });
   }catch(e){}
   // v2.141.0: 睡眠の段階（深い・浅い・レム・途中で起きた）を夜ごとに分で足す
@@ -15596,6 +15598,7 @@ function lhMorningAsk(force){
     if(!db.sleep)db.sleep={};
     const s=db.sleep[night]=Object.assign({},db.sleep[night]||{});
     s.wakeTime=w;if(b)s.bedtime=b;
+    if(b&&!bed.fixed&&b===bed.t)s.bedGuess=true;else delete s.bedGuess; // v2.141.1 推測のまま＝印（ヘルスケアが来たら置き換える・データの分析では分ける）
     if(!s.src)s.src='ask';
     save(db);try{localStorage.setItem(LH_MS_ASKED,todayStr());}catch(e){}
     el.remove();
@@ -15764,6 +15767,7 @@ function lhOutcomeFinalize(){
     const sh=typeof _pmSleepH==='function'?_pmSleepH(ds):null,m=typeof _pmMeal==='function'?_pmMeal(ds):null,tg=typeof _pmTarget==='function'?_pmTarget():null;
     const ns={sleepH:sh!=null?Math.round(sh*10)/10:null,prot:m&&tg&&tg.protein?Math.round(m.p/tg.protein*100)/100:null,kcal:m&&tg&&tg.kcal?Math.round(m.kcal/tg.kcal*100)/100:null};
     {const nx=(db.health||{})[(()=>{const d=new Date(ds+'T00:00:00');d.setDate(d.getDate()+1);return fmt(d);})()]||{},stg=((db.sleep||{})[ds]||{}).stages; // v2.141.0 ヘルスケアがあれば翌朝の体のサインも
+      if(((db.sleep||{})[ds]||{}).bedGuess)ns.bg=1; // 寝た時刻が推測（睡眠時間は目安）
       if(nx.hrv!=null)ns.hrv=nx.hrv;if(nx.rhr!=null)ns.rhr=nx.rhr;if(stg)ns.deep=stg.deep;}
     if(JSON.stringify(o.d)!==JSON.stringify(nd)||JSON.stringify(o.s)!==JSON.stringify(ns)){o.d=nd;o.s=ns;ch=true;}
   });
@@ -15881,7 +15885,7 @@ function lhMorningRecordNow(){
   const s=db.sleep[night]=Object.assign({},db.sleep[night]||{});
   s.wakeTime=_msHM(now);
   let guessed='';
-  if(!s.bedtime){const g=lhGuessBed(night);if(g&&g.src){s.bedtime=g.t;guessed=g.t;}}
+  if(!s.bedtime){const g=lhGuessBed(night);if(g&&g.src){s.bedtime=g.t;s.bedGuess=true;guessed=g.t;}}
   if(!s.src)s.src='notify';
   save(db);try{localStorage.setItem(LH_MS_ASKED,todayStr());}catch(e){}
   document.getElementById('ms-sheet')?.remove();
