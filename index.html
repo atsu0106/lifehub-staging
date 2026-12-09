@@ -3908,7 +3908,7 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='c802e8b6db'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='30029d8867'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -6931,6 +6931,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.140.0',d:'トレーニングした次の朝に「昨日のトレーニングはきつかった？ちょうどいい？楽だった？」を1タップで聞くように。感想に合わせて今日の判断の強さを調整します（きつかったが続けば軽めに、楽が続けば重さを上げる）。提案どおりにできたかもアプリの中に記録して、AIトレーナーが続けやすい提案に生かします。この記録はあなたの端末の中だけにあり、外には送りません'},
   {v:'v2.139.0',d:'キーボードと入力欄が重なるバグを、すべての画面で直しました（食事の追加・体のデータ・サプリなど）。どの画面でも入力欄がキーボードの上に来るように、実際の位置を測って合わせます。AIトレーナーが記録や保存をした時に「応答を取得できませんでした」と出ることがあったのも直しました'},
   {v:'v2.138.0',d:'食事を「量だけ」でも記録できるように。何を食べたか入れなくても、少なめ・ふつう・多めを押すだけで、ふだんの量（なければ目標）から目安のカロリーとたんぱく質を入れます。食事の時間の「いつもの？」と、食事の画面の各食事から使えます'},
   {v:'v2.137.0',d:'食事の時間にアプリを開くと「昼ごはんはいつもの？」と、よく食べる組み合わせを出すように。押すだけで、カロリーとたんぱく質ごと記録されます。朝ごはんをあまり食べない人には、朝は聞きません'},
@@ -9298,7 +9299,8 @@ function lhTodayPlan(){
   const freshA=_tpAreas(fresh).filter(a=>!_tpAreas(recov).includes(a));
   const wk=typeof getStreaks==='function'?getStreaks().workout:null;
   const need=wk&&!wk.unset?wk.need:null,left=wk&&!wk.unset?wk.daysLeft:null;
-  const intens=c.score<60?'light':c.score>=80?'push':'normal';
+  let intens=c.score<60?'light':c.score>=80?'push':'normal';
+  let feelNote='';if(typeof lhFeelAdjust==='function'&&!c.sick){const fa=lhFeelAdjust(intens);intens=fa.intens;feelNote=fa.note;} // v2.140.0 本人の感想で強さを調整
   const title=menu?lhMenuTitle(menu):'';
   let mode,head,why=[];
   if(c.sick){mode='rest';head='今日は休む日';why.push('体調が悪い日にしています。予定は体調が戻ってからにずらす');}
@@ -9311,6 +9313,7 @@ function lhTodayPlan(){
   else if(intens==='light'&&need!=null&&left!=null&&need<left){mode='rest';head='今日は休んでもOK';why.push(`休んでも、今週あと${need}回・残り${left}日で目標に届く`);}
   else if(need===0&&!menu&&intens!=='push'){mode='rest';head='今日は休んでもOK';why.push('今週の目標回数はもう達成している');}
   else{mode=intens==='light'?'light':'go';head=(freshA.slice(0,2).join('・')||'全身')+(intens==='light'?'を軽めに':'がやりごろ');}
+  if(feelNote)why.push(feelNote);
   if(!c.sick)why.push(`調子${c.score}点（${c.parts.map(p=>p.note).join('・')||'記録が少ない'}）`);
   const intensText={light:'重さを1割下げて、各種目1セット減らす',push:'前回すべての回数ができた種目は+2.5kg（ダンベルは+1〜2kg）',normal:'前回と同じ重さで、全セットの回数をそろえる'}[intens];
   const train=['go','light','swap','done'].includes(mode);
@@ -9642,6 +9645,7 @@ function lhTrainerFacts(){
     out.push('【食事の数字】'+L.join(' / ')+(tg?`（目標: ${tg.kcal}kcal・たんぱく質${tg.protein}g）`:''));
   }}catch(e){}
   if(typeof lhTodayPlanText==='function')out.push(lhTodayPlanText()); // v2.134.0
+  if(typeof lhOutcomeText==='function'){const ot=lhOutcomeText();if(ot)out.push(ot);} // v2.140.0 提案と結果
   return out.join('\n')+'\n';
 }
 
@@ -15502,6 +15506,7 @@ function lhMorningAsk(force){
     <div class="ms-q">寝たのは</div>
     <div class="ms-bed"><input type="time" id="ms-bed" class="ms-time" value="${esc(bed.t)}" aria-label="寝た時刻">${bed.src?`<small>${esc(bed.src)}${bed.fixed?'':'から推測。違えば直してください'}</small>`:''}</div>
     <div class="ms-dur" id="ms-dur"></div>
+    ${typeof lhFeelHtml==='function'?lhFeelHtml():''}
     <button type="button" class="vl-import-btn primary" id="ms-ok">記録する</button>
     <button type="button" class="ms-later" id="ms-later">あとで</button>`);
   const wakeVal=()=>pick==='now'?nowT:pick==='usual'?typ:el.querySelector('#ms-wake').value;
@@ -15527,6 +15532,7 @@ function lhMorningAsk(force){
     if(typeof lhBuddyReact==='function')try{lhBuddyReact('sleep',{ds:night,once:true});}catch(e){}
     next();
   };
+  if(typeof lhFeelBind==='function')lhFeelBind(el); // v2.140.0 昨日のトレーニングの感想
   draw();
   return true;
 }
@@ -15619,7 +15625,7 @@ function lhUsualRecord(k,c){
 }
 function lhUsualAsk(force){
   const q=lhUsualShouldAsk();if(!q)return false;
-  if(!force&&(document.getElementById('mu-pop')||(typeof _msBusy==='function'&&_msBusy())))return false;
+  if(!force&&(document.getElementById('mu-pop')||document.getElementById('oc-pop')||(typeof _msBusy==='function'&&_msBusy())))return false;
   const {k,L}=q,lbl=LH_MU_WIN[k][2];
   const el=document.createElement('div');el.id='mu-pop';el.className='mu-pop';el.setAttribute('role','dialog');el.setAttribute('aria-label',lbl+'の記録');
   el.innerHTML=`<div class="mu-head"><span>🍱 ${lbl}は${L.length&&L[0].n>=3?'いつもの？':'？'}</span><button type="button" class="mu-x" aria-label="閉じる">✕</button></div>
@@ -15640,6 +15646,117 @@ setTimeout(()=>_muTry(24),3000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>_muTry(4),1500);});
 // 食事の画面: まだ何もない食事に「量だけ 少なめ・ふつう・多め」（v2.138.0）
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#ml-list .mu-size');if(!b)return;lhRoughRecord(st.mlDate||todayStr(),b.dataset.k,b.dataset.s);});
+// ── 提案と結果の記録（v2.140.0） ─────────────────────────────
+// オーナー:「どうやってユーザーの情報を集めようかな。その情報が一番の武器になると思ってる」→「作って計画にも入れといて」
+// 武器になるのは「提案した → やった／やらなかった → どう感じた・何が良くなった」の流れ。まずは端末の中だけに記録する（サーバーには送らない）
+//  db.outcome[日付] = {
+//    p: その日の「今日の判断」（トレーニングする前の最後の提案）{mode,intens,head,score,title,areas}
+//    d: 結果（次の日に確定）{did:やったか, sets:セット数, areas:鍛えた部位, follow:提案どおりか(true/false/null)}
+//    s: その日の数字 {sleepH:その夜の睡眠, prot:たんぱく質の目標比, kcal:カロリーの目標比}
+//    f: 翌朝の感想 'hard'|'ok'|'easy'（朝の「起きましたか？」の小窓で聞く）
+//  }
+//  ・使い道: 感想を「今日の判断」の強さに反映（きつかったが続けば上げない・楽が続けば上げる）、AIトレーナーに最近の流れを渡す
+//  ・やることリスト E1。同意した人だけ匿名のまとめを送る（E2）は 1.1 以降
+// ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない（TDZ回避）
+var LH_OC_KEEP=120,LH_FEEL=[['hard','きつかった'],['ok','ちょうどいい'],['easy','楽だった']];
+function lhOutcomes(){if(!db.outcome||typeof db.outcome!=='object')db.outcome={};return db.outcome;}
+function _ocDs(n,base){const d=new Date((base||todayStr())+'T00:00:00');d.setDate(d.getDate()+n);return fmt(d);}
+function _ocAreasOf(es){const out=[];(es||[]).forEach(e=>{const m=typeof mmMusclesOf==='function'?mmMusclesOf(e.name):null;((m&&m.main)||[]).forEach(k=>{const a=typeof _TP_AREA!=='undefined'?_TP_AREA[k]:k;if(a&&!out.includes(a))out.push(a);});});return out;}
+// 今日の提案を残す（トレーニングを記録する前の最後の提案。記録したあとは上書きしない）
+function lhOutcomeSnap(){
+  try{
+    if(typeof lhTodayPlan!=='function')return;
+    const t=todayStr(),O=lhOutcomes(),cur=O[t]||{};
+    const p=lhTodayPlan();
+    if(p.mode==='done'&&cur.p)return;
+    const areas=p.mode==='swap'?p.fresh.slice(0,2):(p.menu&&typeof _tpMenuParts==='function'?_tpAreas(_tpMenuParts(p.menu)):p.fresh.slice(0,2));
+    const np={mode:p.mode,intens:p.intens,head:p.head,score:p.score,title:p.title||'',areas};
+    if(JSON.stringify(cur.p)===JSON.stringify(np))return;
+    O[t]=Object.assign({},cur,{p:np});save(db);
+  }catch(e){}
+}
+// 過ぎた日の結果を確定する
+function lhOutcomeFinalize(){
+  const O=lhOutcomes(),t=todayStr();let ch=false;
+  Object.keys(O).forEach(ds=>{
+    if(ds>=t)return;const o=O[ds];
+    const es=((db.workouts||{})[ds]||[]).filter(e=>(e.sets||[]).length);
+    const sets=es.reduce((a,e)=>a+e.sets.length,0),areas=_ocAreasOf(es);
+    let follow=null;
+    if(o.p){const want=o.p.mode==='rest'?'rest':'train';
+      if(want==='rest')follow=!sets;
+      else if(!sets)follow=false;
+      else follow=!o.p.areas.length||o.p.areas.some(a=>areas.includes(a));}
+    const nd={did:sets>0,sets,areas,follow};
+    const sh=typeof _pmSleepH==='function'?_pmSleepH(ds):null,m=typeof _pmMeal==='function'?_pmMeal(ds):null,tg=typeof _pmTarget==='function'?_pmTarget():null;
+    const ns={sleepH:sh!=null?Math.round(sh*10)/10:null,prot:m&&tg&&tg.protein?Math.round(m.p/tg.protein*100)/100:null,kcal:m&&tg&&tg.kcal?Math.round(m.kcal/tg.kcal*100)/100:null};
+    if(JSON.stringify(o.d)!==JSON.stringify(nd)||JSON.stringify(o.s)!==JSON.stringify(ns)){o.d=nd;o.s=ns;ch=true;}
+  });
+  // 古いものを消す
+  const old=_ocDs(-LH_OC_KEEP);Object.keys(O).forEach(ds=>{if(ds<old){delete O[ds];ch=true;}});
+  if(ch)save(db);
+}
+// 翌朝の感想
+function lhFeelSet(ds,v){const O=lhOutcomes();O[ds]=Object.assign({},O[ds]||{},{f:v});save(db);}
+function lhFeelPending(){const y=_ocDs(-1),es=((db.workouts||{})[y]||[]).filter(e=>(e.sets||[]).length);return es.length&&!(lhOutcomes()[y]||{}).f?y:null;}
+function lhFeelHtml(){
+  const y=lhFeelPending();if(!y)return '';
+  const title=(((lhOutcomes()[y]||{}).p||{}).title)||_ocAreasOf((db.workouts||{})[y]).slice(0,2).join('・')||'トレーニング';
+  return `<div class="ms-q">昨日の${esc(title)}は</div><div class="ms-chips oc-feel" data-d="${y}">${LH_FEEL.map(([k,l])=>`<button type="button" class="ms-chip oc-f" data-f="${k}">${l}</button>`).join('')}</div>`;
+}
+function lhFeelBind(el){
+  el.querySelectorAll('.oc-feel .oc-f').forEach(b=>b.onclick=()=>{const box=b.closest('.oc-feel');lhFeelSet(box.dataset.d,b.dataset.f);box.querySelectorAll('.oc-f').forEach(x=>x.classList.toggle('on',x===b));});
+}
+// 直近のトレーニングの感想（新しい順に最大 n 回）
+function lhRecentFeels(n){const O=lhOutcomes();return Object.keys(O).filter(ds=>ds<todayStr()&&O[ds].f).sort().reverse().slice(0,n||3).map(ds=>({ds,f:O[ds].f}));}
+// 「今日の判断」の強さを、本人の感想で調整する {intens,note}
+function lhFeelAdjust(intens){
+  const L=lhRecentFeels(2);if(!L.length)return {intens,note:''};
+  if(L[0].f==='hard'&&intens==='push')return {intens:'normal',note:'前回のトレーニングが「きつかった」ので、重さは上げずに回数をそろえる'};
+  if(L.length>=2&&L.every(x=>x.f==='hard')&&intens==='normal')return {intens:'light',note:'最近2回のトレーニングが「きつかった」ので軽めに'};
+  if(L.length>=2&&L.every(x=>x.f==='easy')&&intens==='normal')return {intens:'push',note:'最近2回のトレーニングが「楽だった」ので、重さを上げてよい'};
+  return {intens,note:''};
+}
+// 本人の傾向（AIトレーナーとホームで使う）
+function lhOutcomeStats(days){
+  lhOutcomeFinalize();
+  const O=lhOutcomes(),from=_ocDs(-(days||14)),L=Object.keys(O).filter(ds=>ds>=from&&ds<todayStr()&&O[ds].p&&O[ds].d).map(ds=>O[ds]);
+  const n=L.length,fol=L.filter(o=>o.d.follow===true).length;
+  const trainP=L.filter(o=>o.p.mode!=='rest'),did=trainP.filter(o=>o.d.did).length;
+  const light=trainP.filter(o=>o.p.intens==='light'),lightDid=light.filter(o=>o.d.did).length;
+  const feels=L.filter(o=>o.f).reduce((m,o)=>(m[o.f]=(m[o.f]||0)+1,m),{});
+  return {n,fol,trainP:trainP.length,did,light:light.length,lightDid,feels};
+}
+function lhOutcomeText(){
+  try{
+    const st=lhOutcomeStats(14);if(!st.n)return '';
+    const O=lhOutcomes(),FL=Object.fromEntries(LH_FEEL);
+    const rows=Object.keys(O).filter(ds=>ds<todayStr()&&ds>=_ocDs(-7)&&O[ds].p&&O[ds].d).sort().map(ds=>{const o=O[ds];return `・${+ds.slice(5,7)}/${+ds.slice(8)} 提案「${o.p.head}」→ ${o.d.did?`${o.d.areas.join('・')||'トレーニング'} ${o.d.sets}セット`:'やらなかった'}${o.d.follow===true?'（提案どおり）':o.d.follow===false?'（提案と違う）':''}${o.f?`・翌朝「${FL[o.f]}」`:''}`;});
+    return `【最近の提案と結果（アプリの記録。押しつけず、続けやすい提案に生かす）】直近14日: 提案どおり ${st.fol}/${st.n}日・トレーニングをすすめた日にやった ${st.did}/${st.trainP}日${st.light?`・軽めをすすめた日にやった ${st.lightDid}/${st.light}日`:''}${Object.keys(st.feels).length?`・感想 ${Object.entries(st.feels).map(([k,v])=>FL[k]+v).join('・')}`:''}\n${rows.join('\n')}\n`;
+  }catch(e){return '';}
+}
+setTimeout(()=>{lhOutcomeFinalize();lhOutcomeSnap();},2500);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>{lhOutcomeFinalize();lhOutcomeSnap();},1200);});
+setInterval(()=>{if(document.visibilityState==='visible')lhOutcomeSnap();},5*60000);
+// 朝の「起きましたか？」が出ない日（起きた時刻がもう入っている等）は、小さな窓で感想だけ聞く
+var LH_FEEL_ASKED='lh_feel_asked';
+function lhFeelAsk(){
+  const h=(window._devNow?new Date(window._devNow):new Date()).getHours();
+  if(h<4||h>=15)return false;
+  const y=lhFeelPending();if(!y||localStorage.getItem(LH_FEEL_ASKED)===todayStr())return false;
+  if(typeof lhMorningShouldAsk==='function'&&lhMorningShouldAsk())return false;
+  if(document.getElementById('oc-pop')||document.getElementById('mu-pop')||(typeof _msBusy==='function'&&_msBusy()))return false;
+  const el=document.createElement('div');el.id='oc-pop';el.className='mu-pop';el.setAttribute('role','dialog');
+  el.innerHTML=`<div class="mu-head"><span>💪 昨日のトレーニングはどうでしたか？</span><button type="button" class="mu-x" aria-label="閉じる">✕</button></div>${lhFeelHtml().replace(/<div class="ms-q">[^<]*<\/div>/,'')}`;
+  document.body.appendChild(el);
+  const done=()=>{try{localStorage.setItem(LH_FEEL_ASKED,todayStr());}catch(e){}el.remove();};
+  el.querySelector('.mu-x').onclick=done;
+  el.querySelectorAll('.oc-f').forEach(b=>b.onclick=()=>{lhFeelSet(y,b.dataset.f);done();showToast('ありがとうございます。今日の提案に生かします');if(typeof renderHomeHero==='function')try{renderHomeHero();}catch(e){}});
+  return true;
+}
+function _ocTry(n){if(lhFeelAsk())return;if(n>0&&lhFeelPending())setTimeout(()=>_ocTry(n-1),3000);}
+setTimeout(()=>_ocTry(15),4000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>_ocTry(3),2500);});
 </script>
 <div id="lu-overlay" hidden style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;"></div>
 <div id="share-pv-modal" class="share-pv-modal" hidden>
