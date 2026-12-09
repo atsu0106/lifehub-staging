@@ -3205,6 +3205,12 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
           <span class="st-label">エクスポート（バックアップ）</span>
           <span class="st-arrow">›</span>
         </div>
+        <div class="st-row" id="st-cloud-row" style="cursor:pointer;display:none;"><!-- v2.135.0 アプリ版だけ -->
+          <span class="st-ic" style="background:#3b82f6;">☁️</span>
+          <span class="st-label">iCloudの控え</span>
+          <span class="st-val" id="st-cloud-val" style="font-size:12px;color:var(--fg3);margin-left:auto;margin-right:6px;"></span>
+          <span class="st-arrow">›</span>
+        </div>
         <div class="st-row" id="st-import-row" style="cursor:pointer;">
           <span class="st-ic" style="background:#10b981;">📥</span>
           <span class="st-label">インポート（復元）</span>
@@ -3877,7 +3883,7 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='63299045c2'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='982cb15552'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -6805,6 +6811,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.135.0',d:'iPhoneアプリ版: 記録の控えを、あなたのiCloudに自動で保存するように。アプリを消したり機種を変えたりしても、同じApple IDなら入れ直した時に戻せます（設定 → データ → iCloudの控え）'},
   {v:'v2.134.0',d:'ホームに「今日の判断」: 体調・睡眠・食事・部位の回復・今週の残り・今日の予定をまとめて、やるか休むか・何をどのくらいやるかを1つに（AIトレーナーも同じ判断で話します）。食事・睡眠・トレーニングのタイミングのコツ（出典つき）を「やってみる」で試して、感想を返すと、合ったコツをすすめるようになります'},
   {v:'v2.133.0',d:'AIトレーナーの答えを短く・あなたの記録の数字を使って・最後に次の一歩を1つ言うように。けがや使える器具、好きな種目・苦手な種目をAIが覚えて、メニューに生かします（自分タブ「AIが覚えていること」で見て直せます）。答えに👍👎を付けられます'},
   {v:'v2.132.1',d:'トレーニング画面: 押すボタン（種目の切り替え・±・できた・話して記録）を下に集めて、親指で押しやすく。前回の記録がない種目は重さをワンタップで選べる'},
@@ -14556,10 +14563,65 @@ var LH_RC_ENTITLEMENT='premium';
       }catch(e){}
     }
     N.backupNow=writeBackup;
-    const later=()=>{if(!ready)return;clearTimeout(timer);timer=setTimeout(writeBackup,3000);};
+    // ── v2.135.0: iCloud にも控え（アプリを消しても、同じ Apple ID なら入れ直した時に戻せる） ──
+    let CL=null;try{CL=C.registerPlugin('LWCloud');}catch(e){}
+    const CLOUD_OK='lh_cloud_ok';
+    const recDays=()=>{const s=new Set();try{['workouts','meals','sleep'].forEach(k=>Object.keys((db&&db[k])||{}).forEach(d=>s.add(d)));}catch(e){}return s.size;};
+    const fmtAt=at=>{const d=new Date(at);return isNaN(d)?'':`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;};
+    let cTimer=null,asked=false;
+    async function cloudRestore(){
+      const r=await CL.load();if(!r||!r.data)return false;
+      let b=null;try{b=JSON.parse(r.data);}catch(e){}
+      if(!b||!b.data||!Object.keys(b.data).some(k=>k.startsWith('lifehub2')))return false;
+      localStorage.clear();
+      Object.entries(b.data).forEach(([k,v])=>{if(typeof v==='string')localStorage.setItem(k,v);});
+      localStorage.setItem(MARK,'c');localStorage.setItem(CLOUD_OK,'1');localStorage.setItem('lh_cloud_at',r.at||new Date().toISOString());
+      localStorage.setItem('lh_bk_restored',r.at||'1');
+      location.reload();return true;
+    }
+    async function offerRestore(m){
+      if(asked||!m||!m.days)return false;asked=true;
+      const yes=window.confirm(`iCloudに記録の控えがあります（${fmtAt(m.at)}・${m.days}日分）。\nこの端末に戻しますか？\n\n「キャンセル」を選ぶと、iCloudの控えはこの端末の記録で上書きされます。`);
+      if(yes)return await cloudRestore();
+      localStorage.setItem(CLOUD_OK,'1');localStorage.setItem('lh_cloud_skip','1');return false; // 戻さないと決めた → 次からは上書きしてよい
+    }
+    async function cloudSave(force){
+      if(!CL||localStorage.getItem(CLOUD_OK)!=='1')return {ok:false,reason:'wait'};
+      const days=recDays();if(!days)return {ok:false,reason:'empty'};
+      try{
+        // まだこの端末から一度も保存していない時に、iCloudの方が記録が多ければ上書きしない（入れ直し直後を守る）
+        if(!localStorage.getItem('lh_cloud_at')&&!localStorage.getItem('lh_cloud_skip')&&!force){const m=await CL.info().catch(()=>({}));if(m&&m.days>days){await offerRestore(m);return {ok:false,reason:'newer'};}}
+        const data={};keys().forEach(k=>{data[k]=localStorage.getItem(k);});
+        const at=new Date().toISOString();
+        const r=await CL.save({data:JSON.stringify({v:1,at,data}),at,days});
+        if(r&&r.ok){localStorage.setItem('lh_cloud_at',at);localStorage.removeItem('lh_cloud_err');}else if(r&&r.reason)localStorage.setItem('lh_cloud_err',r.reason);
+        cloudRow();return r||{};
+      }catch(e){return {ok:false,reason:'err'};}
+    }
+    N.cloudSave=cloudSave;
+    function cloudRow(){
+      const row=document.getElementById('st-cloud-row');if(!row||!CL)return;row.style.display='';
+      const v=document.getElementById('st-cloud-val'),at=localStorage.getItem('lh_cloud_at'),err=localStorage.getItem('lh_cloud_err');
+      if(v)v.textContent=err==='no_icloud'?'iCloudにサインインしていません':err==='too_big'?'記録が多すぎて保存できません':at?fmtAt(at)+' に保存':'まだ保存していません';
+    }
+    if(CL){
+      cloudRow();
+      document.getElementById('st-cloud-row')?.addEventListener('click',async()=>{
+        const m=await CL.info().catch(()=>({}));
+        const el=_vlSheet('cloud-sheet',`<div class="training-sheet-title">☁️ iCloudの控え<button class="training-sheet-close" data-x>✕</button></div>
+          <p class="fr-lead">記録（写真をのぞく）を、あなたのiCloudに自動で控えています。アプリを消したり、iPhoneを買い替えたりしても、同じApple IDなら入れ直した時に戻せます。こちらのサーバーには送りません。</p>
+          <ul class="tp-list"><li>この端末から最後に保存: ${esc(localStorage.getItem('lh_cloud_at')?fmtAt(localStorage.getItem('lh_cloud_at')):'まだ')}</li><li>iCloudにある控え: ${esc(m&&m.at?fmtAt(m.at)+'・'+m.days+'日分':'なし')}</li></ul>
+          <div class="tp-btns"><button type="button" class="vl-import-btn primary" id="cl-save">今すぐ保存</button><button type="button" class="vl-import-btn" id="cl-load">iCloudから戻す</button></div>`);
+        el.querySelector('[data-x]').onclick=()=>el.remove();
+        el.querySelector('#cl-save').onclick=async()=>{localStorage.setItem(CLOUD_OK,'1');const r=await cloudSave(true);showToast(r&&r.ok?'iCloudに保存しました':r&&r.reason==='no_icloud'?'iPhoneの設定でiCloudにサインインしてください':r&&r.reason==='empty'?'まだ記録がありません':'保存できませんでした');el.remove();};
+        el.querySelector('#cl-load').onclick=async()=>{if(!m||!m.at){showToast('iCloudに控えがありません');return;}if(!confirm(`iCloudの控え（${fmtAt(m.at)}・${m.days}日分）に戻しますか？\nこの端末の今の記録は、控えの内容に置き換わります。`))return;if(!await cloudRestore())showToast('戻せませんでした');};
+      });
+      try{CL.addListener('changed',m=>{if(!localStorage.getItem('lh_cloud_at')&&m&&m.days>recDays())offerRestore(m);});}catch(e){}
+    }
+    const later=()=>{if(!ready)return;clearTimeout(timer);timer=setTimeout(writeBackup,3000);if(CL){clearTimeout(cTimer);cTimer=setTimeout(cloudSave,30000);}};
     const _save=save;
     save=function(d){const r=_save.apply(this,arguments);later();return r;};
-    document.addEventListener('visibilitychange',()=>{if(document.hidden&&ready){clearTimeout(timer);writeBackup();}});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&ready){clearTimeout(timer);writeBackup();if(CL){clearTimeout(cTimer);cloudSave();}}});
     (async()=>{
       try{
         // 控えを書いた印が無い＝初めての起動か、保存領域が消えた
@@ -14575,6 +14637,13 @@ var LH_RC_ENTITLEMENT='premium';
             return;
           }
         }
+        // v2.135.0: 入れ直し（端末に控えも無い）→ iCloudの控えを探す。同期に数秒かかるので少し待つ
+        if(CL&&!localStorage.getItem(MARK)){
+          let m=null;for(let i=0;i<8;i++){m=await CL.info().catch(()=>null);if(m&&m.at)break;await new Promise(r=>setTimeout(r,1000));}
+          if(m&&m.at&&m.days>0){if(await offerRestore(m))return;}
+          else if(recDays()===0){/* 控えが見つからない新しい端末: 記録ができてから保存（その前に控えが届けば、もう一度聞く） */}
+          localStorage.setItem(CLOUD_OK,'1');
+        }else if(CL)localStorage.setItem(CLOUD_OK,'1');
         if(localStorage.getItem('lh_bk_restored')){localStorage.removeItem('lh_bk_restored');setTimeout(()=>showToast('記録を控えから戻しました'),800);}
       }catch(e){}
       ready=true;writeBackup();
