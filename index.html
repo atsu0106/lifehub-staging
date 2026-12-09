@@ -3908,7 +3908,7 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='2fa4357379'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='ee3eda946b'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -6931,7 +6931,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
-  {v:'v2.141.0',d:'朝のお知らせを追加しました（iPhoneアプリ版）。いつも起きる時刻に「おはようございます」と通知が届き、［今起きた］を押すだけで起きた時刻を記録できます（寝た時刻は推測して入れます）。通知には今日のトレーニングの予定と寝る時刻ものせます。設定の通知で時刻を変えたり、オフにしたりできます。ヘルスケアとつなげるようにもしました（iPhoneアプリ版・任意）。Apple Watch をつけている人は、睡眠の深さ・心拍の変動・安静時の心拍も「今日の調子」に入り、いつもより疲れている日は軽めを提案します。読み込んだ値は端末の中だけに保存します'},
+  {v:'v2.141.0',d:'朝のお知らせを追加しました（iPhoneアプリ版）。いつも起きる時刻に「おはようございます」と通知が届き、［今起きた］を押すと、起きた時刻と寝た時刻をその場で記録できます。朝の「起きましたか？」は、起きる時刻の目安の1時間前から聞くようにしました（夜中にアプリを開いたときは聞きません）。通知には今日のトレーニングの予定と寝る時刻ものせます。設定の通知で時刻を変えたり、オフにしたりできます。ヘルスケアとつなげるようにもしました（iPhoneアプリ版・任意）。Apple Watch をつけている人は、睡眠の深さ・心拍の変動・安静時の心拍も「今日の調子」に入り、いつもより疲れている日は軽めを提案します。読み込んだ値は端末の中だけに保存します'},
   {v:'v2.140.0',d:'トレーニングした次の朝に「昨日のトレーニングはきつかった？ちょうどいい？楽だった？」を1タップで聞くように。感想に合わせて今日の判断の強さを調整します（きつかったが続けば軽めに、楽が続けば重さを上げる）。提案どおりにできたかもアプリの中に記録して、AIトレーナーが続けやすい提案に生かします。この記録はあなたの端末の中だけにあり、外には送りません'},
   {v:'v2.139.0',d:'キーボードと入力欄が重なるバグを、すべての画面で直しました（食事の追加・体のデータ・サプリなど）。どの画面でも入力欄がキーボードの上に来るように、実際の位置を測って合わせます。AIトレーナーが記録や保存をした時に「応答を取得できませんでした」と出ることがあったのも直しました'},
   {v:'v2.138.0',d:'食事を「量だけ」でも記録できるように。何を食べたか入れなくても、少なめ・ふつう・多めを押すだけで、ふだんの量（なければ目標）から目安のカロリーとたんぱく質を入れます。食事の時間の「いつもの？」と、食事の画面の各食事から使えます'},
@@ -14711,7 +14711,7 @@ var LH_RC_ENTITLEMENT='premium';
       }catch(e){return false;}
     };
     // v2.141.0: 朝の通知のボタン（［今起きた］［ほかの時刻］）。押すとアプリが開いて記録する
-    try{LN.registerActionTypes({types:[{id:'lw_morning',actions:[{id:'woke_now',title:'今起きた',foreground:true},{id:'woke_other',title:'ほかの時刻',foreground:true}]}]});}catch(e){}
+    try{LN.registerActionTypes({types:[{id:'lw_morning',actions:[{id:'woke_now',title:'今起きた',foreground:true}]}]});}catch(e){}
     try{LN.addListener('localNotificationActionPerformed',a=>{try{const x=a&&a.notification&&a.notification.extra;if(x&&x.kind==='morning'&&typeof lhMorningAction==='function')setTimeout(()=>lhMorningAction(a.actionId,x),300);}catch(e){}});}catch(e){}
     try{if(typeof lhApplyNotify==='function')lhApplyNotify();if(typeof renderNotifySettings==='function')renderNotifySettings();}catch(e){}
   }
@@ -15553,9 +15553,16 @@ function lhGuessBed(night){
   const p=typeof lhSleepPromise==='function'&&lhSleepPromise();if(p&&p.bed)return {t:p.bed,src:'ねむりの約束'};
   return {t:'00:00',src:''};
 }
+// v2.141.2: 聞き始めるのは「起きる時刻の目安（ねむりの約束 → いつもの起きる時刻）の1時間前」から
+// （オーナー: 深夜1時や2時にたまたま起きていて開いた人に聞いても記入しない。そこで聞いてしまうと、その日はもう聞かずに記入を忘れる）
+function lhMorningStartMin(){
+  const p=typeof lhSleepPromise==='function'&&lhSleepPromise();
+  const m=_msMin((p&&p.wake)||lhTypicalSleep('wakeTime'));
+  return m==null?4*60:Math.max(3*60,m-60);
+}
 function lhMorningShouldAsk(){
-  const now=_msNow(),h=now.getHours();
-  if(h<4||h>=15)return false;
+  const now=_msNow(),h=now.getHours(),cur=h*60+now.getMinutes(),st=lhMorningStartMin();
+  if(cur<st||cur>=Math.min(23*60,Math.max(15*60,st+8*60)))return false;
   if(!db||!db.userProfile||!db.userProfile.setupAt)return false;
   if(localStorage.getItem(LH_MS_ASKED)===todayStr())return false;
   const night=_egDs(-1);const s=(db.sleep||{})[night]||{};
@@ -15580,6 +15587,7 @@ function lhMorningAsk(force){
     <input type="time" id="ms-wake" class="ms-time" value="${esc(typ||nowT)}" hidden aria-label="起きた時刻">
     <div class="ms-q">寝たのは</div>
     <div class="ms-bed"><input type="time" id="ms-bed" class="ms-time" value="${esc(bed.t)}" aria-label="寝た時刻">${bed.src?`<small>${esc(bed.src)}${bed.fixed?'':'から推測。違えば直してください'}</small>`:''}</div>
+    ${!bed.fixed&&typeof lhHealthAvailable==='function'&&lhHealthAvailable()&&!_hsState().on?'<button type="button" class="ms-later" id="ms-health">ヘルスケアとつなぐと、寝た時刻が自動で入ります ›</button>':''}
     <div class="ms-dur" id="ms-dur"></div>
     ${typeof lhFeelHtml==='function'?lhFeelHtml():''}
     <button type="button" class="vl-import-btn primary" id="ms-ok">記録する</button>
@@ -15593,6 +15601,7 @@ function lhMorningAsk(force){
   const later=()=>{try{localStorage.setItem(LH_MS_ASKED,todayStr());}catch(e){}el.remove();next();};
   el.querySelector('[data-x]').onclick=later;el.querySelector('#ms-later').onclick=later;
   el.addEventListener('click',e=>{if(e.target===el)try{localStorage.setItem(LH_MS_ASKED,todayStr());}catch(x){}});
+  el.querySelector('#ms-health')?.addEventListener('click',()=>{if(typeof openHealthSync==='function')openHealthSync();});
   el.querySelector('#ms-ok').onclick=()=>{
     const w=wakeVal(),b=el.querySelector('#ms-bed').value;if(!w)return;
     if(!db.sleep)db.sleep={};
@@ -15837,8 +15846,8 @@ function _ocTry(n){if(lhFeelAsk())return;if(n>0&&lhFeelPending())setTimeout(()=>
 setTimeout(()=>_ocTry(15),4000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>_ocTry(3),2500);});
 // ── 朝の通知（v2.141.0・やることリスト B4/B5） ─────────────────────────────
-// いつも起きる時刻に「おはようございます」を通知する。通知のボタン［今起きた］で、そのまま起きた時刻を記録する
-// （寝た時刻は morning.js の推測を入れる）。［ほかの時刻］は朝の小窓を開く。本文には今日の予定と寝る時刻をのせる。
+// いつも起きる時刻に「おはようございます」を通知する。通知のボタン［今起きた］で、起きた時刻＝今を選んだ朝の小窓を開き、
+// 寝た時刻も一緒に聞く（v2.141.2）。本文には今日の予定と寝る時刻をのせる。
 // 通知の中身は前もって決めておく必要があるので、アプリを開いた時・閉じた時に、これから3日分を作り直す。
 // 実際の「今日の判断」（睡眠や疲れを見た判断）はアプリを開くと出る。
 // ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない
@@ -15860,7 +15869,7 @@ function lhMorningNotifyBody(ds){
   const p=typeof lhSleepPromise==='function'?lhSleepPromise():null;
   if(p&&p.bed)L.push(`寝る: ${p.bed}`);
   const head=L.length?'今日 '+L.join('・')+'。':'';
-  return head+'起きた時刻はボタンで記録できます';
+  return head+'起きた時刻と寝た時刻を記録しましょう';
 }
 // これから3日分の朝の通知 [{id:'m0',at,title,body,actionTypeId,extra}]
 function lhMorningNotifyList(){
@@ -15876,32 +15885,14 @@ function lhMorningNotifyList(){
   }
   return L;
 }
-// ［今起きた］: 起きた時刻＝今。寝た時刻は推測（すでに記録があればそのまま）
-function lhMorningRecordNow(){
-  const now=_msNow(),h=now.getHours();
-  if(h<4||h>=15){if(typeof lhMorningAsk==='function')lhMorningAsk(true);return false;}
-  const night=_egDs(-1);
-  if(!db.sleep)db.sleep={};
-  const s=db.sleep[night]=Object.assign({},db.sleep[night]||{});
-  s.wakeTime=_msHM(now);
-  let guessed='';
-  if(!s.bedtime){const g=lhGuessBed(night);if(g&&g.src){s.bedtime=g.t;s.bedGuess=true;guessed=g.t;}}
-  if(!s.src)s.src='notify';
-  save(db);try{localStorage.setItem(LH_MS_ASKED,todayStr());}catch(e){}
-  document.getElementById('ms-sheet')?.remove();
-  const mm=typeof _lhSleepMin==='function'?_lhSleepMin(s):null;
-  showToast(`${s.wakeTime} に起きたと記録しました`+(mm!=null?`（睡眠 ${Math.floor(mm/60)}時間${mm%60?mm%60+'分':''}${guessed?'・寝た時刻は推測':''}）`:''));
-  try{if(typeof renderHomeHero==='function')renderHomeHero();}catch(e){}
-  try{if(typeof _muTry==='function')setTimeout(()=>_muTry(4),1500);}catch(e){}
-  if(typeof lhApplyNotify==='function')lhApplyNotify(false);
-  return true;
-}
 // 通知のボタンが押された（native.js から呼ぶ）
 function lhMorningAction(actionId,extra){
   if(!extra||extra.kind!=='morning')return false;
   if(extra.ds&&extra.ds!==todayStr()){if(typeof lhMorningAsk==='function')lhMorningAsk(true);return false;} // 前の日の通知を後から押した
-  if(actionId==='woke_now')return lhMorningRecordNow();
-  setTimeout(()=>{if(typeof lhMorningAsk==='function'&&lhMorningShouldAsk())lhMorningAsk(true);},600);
+  // v2.141.2: ［今起きた］も朝の小窓を開く（起きた時刻は「今」が選ばれた状態。寝た時刻も一緒に聞く。オーナー:「起きた時間と一緒に寝た時間も聞けば良くない？」）
+  const night=_egDs(-1);if(((db.sleep||{})[night]||{}).wakeTime)return false;
+  document.getElementById('ms-sheet')?.remove();
+  setTimeout(()=>{if(typeof lhMorningAsk==='function')lhMorningAsk(true);},400);
   return true;
 }
 </script>
