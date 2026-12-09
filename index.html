@@ -2345,6 +2345,10 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
 .mu-chip small{font-size:11px;font-weight:400;color:var(--fg3);}
 .mu-sub{display:flex;gap:16px;}
 .mu-link{background:none;border:none;color:var(--fg3);font:inherit;font-size:13px;padding:4px 0;cursor:pointer;text-decoration:underline;}
+/* v2.138.0 量だけ記録 */
+.mu-rough{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--fg3);}
+.meal-sec .mu-rough{margin-top:8px;}
+.mu-size{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--fg);font:inherit;font-size:13px;cursor:pointer;}
 </style>
 </head>
 <body>
@@ -3904,7 +3908,7 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='9dd911cfe0'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='5a1c8274af'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -6832,6 +6836,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.138.0',d:'食事を「量だけ」でも記録できるように。何を食べたか入れなくても、少なめ・ふつう・多めを押すだけで、ふだんの量（なければ目標）から目安のカロリーとたんぱく質を入れます。食事の時間の「いつもの？」と、食事の画面の各食事から使えます'},
   {v:'v2.137.0',d:'食事の時間にアプリを開くと「昼ごはんはいつもの？」と、よく食べる組み合わせを出すように。押すだけで、カロリーとたんぱく質ごと記録されます。朝ごはんをあまり食べない人には、朝は聞きません'},
   {v:'v2.136.0',d:'朝はじめてアプリを開くと「起きたのは？」と聞くように。「今」が選ばれているので、そのまま［記録する］を押すだけで昨夜の睡眠が入ります。寝た時刻は、前の晩にアプリを最後に使った時刻やいつもの時刻から入れておきます。夜中の0時を過ぎてから「今寝る」を押した時に、次の夜の記録になっていたのを直しました'},
   {v:'v2.135.1',d:'AIトレーナー: 痛みの相談では、痛む種目を抜いたメニューにその場で入れ替えるように。「軽めにして」などの作り直しも確実に今日のメニューへ入れます。食事や睡眠の質問には、その話題の中で次にやることを答えます'},
@@ -8430,7 +8435,7 @@ function renderMeals(){
       <div class="meal-items">${ihtml}</div>
       <div class="ml-add-simple">
         <button class="ml-open-add" data-k="${mt.k}">＋ 追加</button>${(((db.meals||{})[(()=>{const d=new Date(ds+'T00:00:00');d.setDate(d.getDate()-1);return fmt(d);})()]||{})[mt.k]||[]).length?`<button class="ml-same" data-k="${mt.k}">昨日と同じ</button>`:''}
-      </div>`;
+      </div>${!items.length&&typeof lhRoughHtml==='function'?lhRoughHtml(mt.k):''}`;
     if(!dp[mt.k])dp[mt.k]=[];
     const strip=makePhotoStrip(
       dp[mt.k],
@@ -15434,13 +15439,17 @@ setInterval(()=>{if(document.visibilityState==='visible')_msTouch();},60000);
 //    画面の下に「昼ごはんは？」と、よく食べる組み合わせ（直近30日・同じ食事・2回以上）を最大3つ出す
 //  ・押すだけで今日のその食事に入る（カロリー・たんぱく質も前と同じ）。［ほかのもの］は食事の画面へ、［食べてない］はその日は聞かない
 //  ・朝ごはんを食べない人（記録した日の3割未満）には朝は聞かない。朝の「起きましたか？」が出る時はそちらが先
+// v2.138.0（A6）: 品名を入れずに「少なめ／ふつう／多め」だけでも記録できる（この小窓と、食事の画面の各食事）
+//  ・目安の量は、本人のその食事のふだんの量（直近30日・3回以上あれば真ん中）→ 1日の目標の配分 → 一般的な目安 の順。少なめ×0.6・多め×1.4
+//  ・よく食べる組み合わせがなくても、量だけの行があるので小窓は出す。✕ を3日続けて押した食事は7日聞かない
 // ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない（TDZ回避）
-var LH_MU_ASKED='lh_usual_asked',LH_MU_WIN={breakfast:[360,660,'朝ごはん'],lunch:[690,990,'昼ごはん'],dinner:[1110,1440,'夜ごはん']};
+var LH_MU_ASKED='lh_usual_asked',LH_MU_SKIP='lh_usual_skip',LH_MU_SIZE=[['small','少なめ',0.6],['normal','ふつう',1],['large','多め',1.4]],LH_MU_SHARE={breakfast:[0.25,450,15],lunch:[0.35,700,25],dinner:[0.4,750,30]},LH_MU_WIN={breakfast:[360,660,'朝ごはん'],lunch:[690,990,'昼ごはん'],dinner:[1110,1440,'夜ごはん']};
 function _muNow(){return window._devNow?new Date(window._devNow):new Date();}
 function lhUsualMealType(d){const m=(d||_muNow()).getHours()*60+(d||_muNow()).getMinutes();return Object.keys(LH_MU_WIN).find(k=>m>=LH_MU_WIN[k][0]&&m<LH_MU_WIN[k][1])||null;}
 function _muAsked(){try{const o=JSON.parse(localStorage.getItem(LH_MU_ASKED)||'null');return o&&o.d===todayStr()?o.k:[];}catch(e){return [];}}
 function _muMark(k){const L=_muAsked();if(!L.includes(k))L.push(k);try{localStorage.setItem(LH_MU_ASKED,JSON.stringify({d:todayStr(),k:L}));}catch(e){}}
 // よく食べる組み合わせ [{key,label,items,kcal,n}]（多い順・同じ数なら最近の順）
+function _muBreakfastRare(){let rec=0,any=0;for(let i=1;i<=30;i++){const dm=(db.meals||{})[_egDs(-i)];if(!dm)continue;if(['breakfast','lunch','dinner'].some(x=>(dm[x]||[]).length))any++;if((dm.breakfast||[]).length)rec++;}return any>=5&&rec/any<0.3;}
 function lhUsualMeals(k){
   const M=db.meals||{},by=new Map();let rec=0,any=0;
   for(let i=1;i<=30;i++){
@@ -15454,19 +15463,49 @@ function lhUsualMeals(k){
   if(k==='breakfast'&&any>=5&&rec/any<0.3)return []; // 朝は食べないことが多い人には聞かない
   return [...by.values()].filter(c=>c.n>=2).sort((a,b)=>b.n-a.n||a.last-b.last).slice(0,3).map(c=>({key:c.key,label:c.items.map(it=>it.name).join('・'),items:c.items,n:c.n,kcal:c.items.reduce((a,it)=>a+(+it.kcal||0),0)}));
 }
+function _muSkip(){try{return JSON.parse(localStorage.getItem(LH_MU_SKIP)||'{}')||{};}catch(e){return {};}}
+function _muSkipSet(k,dismissed){const o=_muSkip(),x=o[k]||{n:0,until:''};if(dismissed){x.n++;if(x.n>=3){x.n=0;x.until=_egDs(7);}}else x.n=0;o[k]=x;try{localStorage.setItem(LH_MU_SKIP,JSON.stringify(o));}catch(e){}}
+// 量だけの目安 {kcal,p,src}
+function lhRoughEstimate(k,size){
+  const f=(LH_MU_SIZE.find(x=>x[0]===size)||LH_MU_SIZE[1])[2],sh=LH_MU_SHARE[k]||LH_MU_SHARE.lunch;
+  const pid=typeof _pmProtId==='function'?_pmProtId():null,K=[],P=[];
+  for(let i=1;i<=30;i++){const its=(((db.meals||{})[_egDs(-i)]||{})[k]||[]).filter(it=>!it.rough);const kc=its.reduce((a,it)=>a+(+it.kcal||0),0);if(!its.length||!kc)continue;K.push(kc);P.push(its.reduce((a,it)=>a+(+(it.protein!=null?it.protein:pid&&it.nutrients?it.nutrients[pid]:0)||0),0));}
+  let kcal,p,src;
+  const med=a=>{const b=[...a].sort((x,y)=>x-y);return b[Math.floor(b.length/2)];};
+  if(K.length>=3){kcal=med(K);p=med(P);src='ふだんの量';}
+  else{const tg=typeof _pmTarget==='function'?_pmTarget():null;if(tg&&tg.kcal){kcal=tg.kcal*sh[0];p=(tg.protein||0)*sh[0];src='1日の目標から';}else{kcal=sh[1];p=sh[2];src='一般的な目安';}}
+  return {kcal:Math.round(kcal*f/10)*10,p:Math.round(p*f),src};
+}
+function lhRoughRecord(ds,k,size){
+  const e=lhRoughEstimate(k,size),lbl=(LH_MU_SIZE.find(x=>x[0]===size)||LH_MU_SIZE[1])[1];
+  const pid=typeof _pmProtId==='function'?_pmProtId():null;
+  if(!db.meals)db.meals={};
+  if(!db.meals[ds])db.meals[ds]={breakfast:[],lunch:[],dinner:[],snack:[]};
+  if(!db.meals[ds][k])db.meals[ds][k]=[];
+  const it={id:uid(),name:`${LH_MU_WIN[k]?LH_MU_WIN[k][2]:'食事'}（${lbl}・目安）`,kcal:e.kcal,protein:e.p,rough:size,nutrients:pid?{[pid]:e.p}:{}};
+  db.meals[ds][k].push(it);save(db);
+  if(ds===todayStr()){_muMark(k);_muSkipSet(k,false);}
+  try{if(typeof renderMeals==='function')renderMeals();if(typeof renderHomeHero==='function')renderHomeHero();}catch(x){}
+  if(typeof lhMealFeedback==='function')lhMealFeedback(ds);else showToast('記録しました');
+  return it;
+}
+function lhRoughHtml(k){return LH_MU_WIN[k]?`<div class="mu-rough"><span>量だけ</span>${LH_MU_SIZE.map(([v,l])=>`<button type="button" class="mu-size" data-k="${k}" data-s="${v}">${l}</button>`).join('')}</div>`:'';}
 function lhUsualShouldAsk(){
   const k=lhUsualMealType();if(!k)return null;
   if(!db||!db.userProfile||!db.userProfile.setupAt)return null;
   if(_muAsked().includes(k))return null;
+  const sk=_muSkip()[k];if(sk&&sk.until&&sk.until>todayStr())return null;
   if((((db.meals||{})[todayStr()]||{})[k]||[]).length)return null;
   if(typeof lhMorningShouldAsk==='function'&&lhMorningShouldAsk())return null;
-  const L=lhUsualMeals(k);return L.length?{k,L}:null;
+  if(k==='breakfast'&&!lhUsualMeals('breakfast').length&&_muBreakfastRare())return null;
+  return {k,L:lhUsualMeals(k)};
 }
 function lhUsualRecord(k,c){
   const ds=todayStr();
   if(!db.meals)db.meals={};
   if(!db.meals[ds])db.meals[ds]={breakfast:[],lunch:[],dinner:[],snack:[]};
   if(!db.meals[ds][k])db.meals[ds][k]=[];
+  _muSkipSet(k,false);
   c.items.forEach(it=>{const x=Object.assign({},it,{id:uid()});Object.keys(x).forEach(f=>{if(/photo|img|image/i.test(f))delete x[f];});if(it.nutrients)x.nutrients=Object.assign({},it.nutrients);db.meals[ds][k].push(x);});
   save(db);_muMark(k);
   try{if(typeof renderMeals==='function')renderMeals();if(typeof renderHomeHero==='function')renderHomeHero();}catch(e){}
@@ -15477,13 +15516,15 @@ function lhUsualAsk(force){
   if(!force&&(document.getElementById('mu-pop')||(typeof _msBusy==='function'&&_msBusy())))return false;
   const {k,L}=q,lbl=LH_MU_WIN[k][2];
   const el=document.createElement('div');el.id='mu-pop';el.className='mu-pop';el.setAttribute('role','dialog');el.setAttribute('aria-label',lbl+'の記録');
-  el.innerHTML=`<div class="mu-head"><span>🍱 ${lbl}は${L[0].n>=3?'いつもの？':'？'}</span><button type="button" class="mu-x" aria-label="閉じる">✕</button></div>
-    <div class="mu-chips">${L.map((c,i)=>`<button type="button" class="mu-chip" data-i="${i}">${esc(c.label)}${c.kcal?`<small>${c.kcal.toLocaleString()}kcal</small>`:''}</button>`).join('')}</div>
+  el.innerHTML=`<div class="mu-head"><span>🍱 ${lbl}は${L.length&&L[0].n>=3?'いつもの？':'？'}</span><button type="button" class="mu-x" aria-label="閉じる">✕</button></div>
+    ${L.length?`<div class="mu-chips">${L.map((c,i)=>`<button type="button" class="mu-chip" data-i="${i}">${esc(c.label)}${c.kcal?`<small>${c.kcal.toLocaleString()}kcal</small>`:''}</button>`).join('')}</div>`:''}
+    ${lhRoughHtml(k)}
     <div class="mu-sub"><button type="button" class="mu-link" data-a="other">ほかのもの</button><button type="button" class="mu-link" data-a="none">食べてない</button></div>`;
   document.body.appendChild(el);
   const close=()=>el.remove();
   el.querySelectorAll('.mu-chip').forEach(b=>b.onclick=()=>{close();lhUsualRecord(k,L[+b.dataset.i]);});
-  el.querySelector('.mu-x').onclick=()=>{_muMark(k);close();};
+  el.querySelectorAll('.mu-size').forEach(b=>b.onclick=()=>{close();lhRoughRecord(todayStr(),k,b.dataset.s);});
+  el.querySelector('.mu-x').onclick=()=>{_muMark(k);_muSkipSet(k,true);close();};
   el.querySelector('[data-a="none"]').onclick=()=>{_muMark(k);close();};
   el.querySelector('[data-a="other"]').onclick=()=>{_muMark(k);close();try{if(typeof _hhGo==='function')_hhGo('meals');}catch(e){}};
   return true;
@@ -15491,6 +15532,8 @@ function lhUsualAsk(force){
 function _muTry(n){if(lhUsualAsk())return;if(n>0&&(lhUsualShouldAsk()||(typeof lhMorningShouldAsk==='function'&&lhMorningShouldAsk()&&lhUsualMealType())))setTimeout(()=>_muTry(n-1),2500);}
 setTimeout(()=>_muTry(24),3000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>_muTry(4),1500);});
+// 食事の画面: まだ何もない食事に「量だけ 少なめ・ふつう・多め」（v2.138.0）
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#ml-list .mu-size');if(!b)return;lhRoughRecord(st.mlDate||todayStr(),b.dataset.k,b.dataset.s);});
 </script>
 <div id="lu-overlay" hidden style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;"></div>
 <div id="share-pv-modal" class="share-pv-modal" hidden>
