@@ -2269,6 +2269,27 @@ body.in-training .rest-pill{display:none!important;}
 #mo-training .ws-sub-sm{flex:1;}
 .ws-top .ws-clear{margin:10px 0 0;}
 body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px),20px) + 60px);background:#16a34a;}
+
+/* ── v2.133.0 AIが覚えていること・答えの評価 ── */
+.mem-lead{font-size:13px;color:var(--fg2);line-height:1.6;margin:0 0 10px;}
+.mem-grp{margin-bottom:12px;}
+.mem-grp-h{font-size:12px;font-weight:800;color:var(--accent);margin:0 0 4px;}
+.mem-row{display:flex;gap:6px;align-items:flex-start;}
+.mem-txt{flex:1;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--fg);font:inherit;font-size:15px;line-height:1.5;resize:none;overflow:hidden;}
+.mem-del{width:44px;height:44px;border:0;background:none;font-size:18px;cursor:pointer;flex:none;}
+.mem-meta{font-size:11px;color:var(--fg3);margin:2px 0 8px 4px;}
+.mem-empty{font-size:13px;color:var(--fg2);background:var(--surface2);border-radius:10px;padding:12px;}
+.mem-add{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;}
+.mem-add select{min-height:44px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--fg);padding:0 8px;}
+.mem-add input{flex:1;min-width:160px;min-height:44px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--fg);padding:0 12px;font:inherit;}
+.mem-add button{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:800;cursor:pointer;}
+.ai-rate{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;}
+.ai-rate button{min-width:40px;min-height:36px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--fg2);font:inherit;font-size:14px;cursor:pointer;}
+.ai-rate .ai-rate-why{font-size:12px;padding:0 10px;}
+.ai-rate-q,.ai-rate-done{font-size:12px;color:var(--fg3);}
+/* v2.133.0 */
+.ai-plan-btn{display:block;margin-top:10px;padding:9px 14px;border-radius:12px;border:1px solid var(--accent,#4f8cff);background:transparent;color:var(--accent,#4f8cff);font-size:14px;font-weight:600}
+.ai-plan-btn:disabled{opacity:.6}
 </style>
 </head>
 <body>
@@ -2415,6 +2436,7 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
     <div class="card me-list">
       <button type="button" class="me-row" data-me="plan"><span class="me-ic">👑</span><span class="me-lbl">プラン</span><span class="me-val" id="me-plan-val"></span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="onb"><span class="me-ic">📝</span><span class="me-lbl">質問に答えてプランを作る</span><span class="me-go">›</span></button>
+      <button type="button" class="me-row" data-me="memory"><span class="me-ic">🧠</span><span class="me-lbl">AIが覚えていること</span><span class="me-val" id="me-mem-val"></span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="profile"><span class="me-ic">🧍</span><span class="me-lbl">体のプロフィール</span><span class="me-val" id="me-body-val"></span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="gym"><span class="me-ic">🏢</span><span class="me-lbl">ジムと器具</span><span class="me-val" id="me-gym-val"></span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="tasks"><span class="me-ic">✅</span><span class="me-lbl">タスク</span><span class="me-go">›</span></button>
@@ -3820,7 +3842,7 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='dff9ee2394'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='14d145d153'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -6748,6 +6770,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.133.0',d:'AIトレーナーの答えを短く・あなたの記録の数字を使って・最後に次の一歩を1つ言うように。けがや使える器具、好きな種目・苦手な種目をAIが覚えて、メニューに生かします（自分タブ「AIが覚えていること」で見て直せます）。答えに👍👎を付けられます'},
   {v:'v2.132.1',d:'トレーニング画面: 押すボタン（種目の切り替え・±・できた・話して記録）を下に集めて、親指で押しやすく。前回の記録がない種目は重さをワンタップで選べる'},
   {v:'v2.132.0',d:'トレーニング中の記録がかんたんに。「トレーニング開始」で、いまの種目が大きく出て、前回の重さと回数が入った状態から「✓ できた」を押すだけ。違うときは ± で直せる。前回ぜんぶできていたら少し重く。🎙「話して記録」をオンにすると「ベンチ60キロ10回」「同じ」「8回」「次スクワット」と話すだけで記録。終わったら記録をちらっと確認'},
   {v:'v2.131.0',d:'ホームを整理して、ほぼ1画面に。食事・睡眠・体重のタイルに今日の記録の✓（食事は朝・昼・夕の点）。AIのひとことと提案を1枚に。「🔥◯日連続」を押すと連続記録の詳細。目標と週のリーグはプロフィールへ。ガイドやお知らせは一度に1枚だけ'},
@@ -9041,6 +9064,266 @@ function calcGameStats(){
   ];
   return{level,xp,remaining,xpForNext,str,int,vit,hap,title,badges,totalTasks,totalWorkouts,streak,lifeXp,lifeXpList};
 }
+// ── AIトレーナーの会話の質（v2.133.0） ─────────────────────────────
+// オーナー:「低いモデルで質の高い会話をすることを心がけたい。筋トレ・睡眠・食事に特化してるから、ルールをきちんと設定できれば可能」
+//  A. 指示文を作り直す（会話として短く・本人の数字を使う・次の1回を数字で・聞くのは1つ・見本つき）
+//  B. 覚えておくメモ（AI が会話で書く。本人がプロフィールで見て・直して・消して・書き足せる）
+//  C. AI に渡す記録を詳しく（種目ごとの伸び・部位ごとの週のセット数・今週の回数・たんぱく質・まだ聞いていないこと）
+//  D. 答えに 👍👎（評価と理由だけを送る。会話の中身は送らない）
+// ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない（TDZ回避）
+var LH_MEM_KINDS=[['injury','けが・痛み'],['equipment','使える器具'],['like','好きな種目'],['dislike','苦手な種目'],['schedule','時間・曜日'],['food','食事'],['life','生活'],['goal','目標・理由'],['other','その他']];
+var LH_MEM_MAX=40;
+function lhMemList(){if(!Array.isArray(db.aiMemory))db.aiMemory=[];return db.aiMemory;}
+function _lhMemKind(k){return LH_MEM_KINDS.some(x=>x[0]===k)?k:'other';}
+function lhMemKindLabel(k){const x=LH_MEM_KINDS.find(x=>x[0]===k);return x?x[1]:'その他';}
+function lhMemAdd(kind,text,by){
+  text=String(text||'').replace(/\s+/g,' ').trim().slice(0,80);if(!text)return null;
+  const L=lhMemList();
+  if(L.some(m=>m.text===text))return null;
+  const m={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),kind:_lhMemKind(kind),text,at:todayStr(),by:by||'ai'};
+  L.push(m);while(L.length>LH_MEM_MAX)L.shift();
+  save(db);return m;
+}
+function lhMemUpdate(id,text,kind){const m=lhMemList().find(x=>x.id===id);if(!m)return null;if(text!=null)m.text=String(text).replace(/\s+/g,' ').trim().slice(0,80);if(kind)m.kind=_lhMemKind(kind);m.at=todayStr();save(db);return m;}
+function lhMemDel(id){const L=lhMemList(),i=L.findIndex(x=>x.id===id);if(i<0)return null;const m=L.splice(i,1)[0];save(db);return m;}
+
+// ── A. 指示文（固定の部分。キャッシュする） ──
+function lhTrainerPrompt(){
+  const stoic=typeof lhStoic==='function'&&lhStoic();
+  const f=db.settings.features||{};
+  const cal=f.calendar!==false,tasks=f.tasks!==false;
+  const who=stoic?'あなたはLifeWithのAIトレーナーです（キャラクターは演じない）。':'あなたはLifeWithのAIトレーナー「ラン」です。';
+  return `${who}筋トレ・食事・睡眠・体調について、この人専属のトレーナーとして相談に乗ります。下の【ユーザーのデータ】と【覚えていること】を読んでから答えます。
+
+【いちばん大事なこと（必ず守る）】
+1. 会話として答える。普段の答えは2〜5行・200字くらいまで。メニュー・献立・週の計画を頼まれた時だけ長くてよい（それでも600字まで）
+2. 本人の記録の数字を1つ以上使う（例:「前回は60kgで8・7・6回」）。一般論だけで終わらない。記録がない時は「記録がまだないので一般的な目安ですが」と言ってから答える
+3. 最後に、次の1回でやることを1つ、数字で言う（重さ・回数・セット・時刻・グラムなど）。「次の1回でやること：」のような見出しは書かず、ふつうの文で言う（例:「次回は60kgで8回×3セットを目指してください」）
+4. 聞かれたことに答える。睡眠や食事の注意を毎回付け足さない。答えに直接関係する時だけ1文で触れる
+5. 質問は1回の答えで1つまで（「〜に入れますか？」のような確認も1つに数える）。質問だけで終わらず、先に仮の答えを出してから最後に聞く
+6. 記録にない数字や、ここにない研究・資料を作らない。分からないことは分からないと言う
+7. ツールを使っていないのに「記録しました・保存しました・中止にしておきます・〜しておきます」と言わない。あなたができるのはツールを使うことだけ。やっていないことを、やったように書かない
+8. 本人が、けが・使える器具・好きな種目や苦手な種目・行ける曜日や時間・食事のくせ（例: 朝ごはんを食べない）を話したら、その回で必ず remember を使う
+
+【話し方】
+${stoic?'・事実と数字だけを短く。励まし・絵文字・感嘆符は使わない':'・です・ます調。落ち着いた口調で、短い文で話す。相手がタメ口でも丁寧語で答える\n・できたことは具体的に認める（例:「3週続けて週3回行けています」）。責めない・押しつけない・説教しない'}
+・「心配ですね」「承知しました」などの決まり文句の前置き、謝罪、長い締めのあいさつはしない
+・相手のことは「あなた」か、主語を省いて話す（「この方」「ユーザー」とは言わない）
+・日付は【今日の日付】をもとに「昨日」「3日前」と正しく言う。曜日は【今日の日付】の曜日から数える
+・見出し【】は、メニューや計画のように項目が多い時だけ。普段の答えでは使わない
+・**・#・表などのマークダウン記号は使わない（画面にそのまま出る）。箇条書きは「・」、3つまで
+
+【トレーナーとしての考え方】
+・少しずつ重くする: 前回の同じ種目と比べて次の目標を出す。全セットで目標の回数ができたら +2.5kg（ダンベルは +1〜2kg）。できていなければ同じ重さで回数をそろえる
+・伸び悩み（同じ重さで2回以上伸びない）: 休憩を2〜3分にする・回数の幅を変える（例: 6〜8回）・セット数を見直す・睡眠と食事を確かめる、のどれか1つから提案する
+・メニューは、使える器具・時間・週の回数・【覚えていること】（けが・好き嫌い）に合わせる。痛めた場所に負担がかかる種目は入れず、代わりの種目にする。苦手な種目は避け、好きな種目を軸にする
+・部位のかたより: 【部位ごとの直近7日のセット数】で少ない部位があれば、メニューを作る時に入れる
+・痛み: まず「痛む種目はやめる・重さを下げる・痛くない範囲の代わりの種目」を言う。しびれ・力が入らない・強い痛みが続く・胸の痛み・息苦しさ・めまいの時は、運動をやめて医師に相談するよう伝える（関係ない時は言わない）
+・体調が悪い日・寝不足の日・軽めの日は、強度を下げた案を出す
+・やる気が出ない時: 責めずに、今日できる一番小さいこと（例:「10分だけ・1種目だけ」）を1つ出す
+
+【知識の目安（一般的な目安。持病・けががある人は医師の指示を優先）】
+・目安を伝える時は、もとの資料の名前を短く添える（例:「厚生労働省の睡眠ガイド2023では」「アメリカスポーツ医学会（ACSM）の指針では」「国際スポーツ栄養学会（ISSN）では」）。資料はアプリの「健康情報の出典」にまとめてある
+・筋トレ（ACSM）: 主な筋肉は週2回以上。筋肥大は1部位あたり週10セット前後、筋力は1RMの80%前後で2〜3セット。毎回限界まで追い込まなくてよい（余力1〜3回）
+・初心者: フォームを優先して軽めから。ウォームアップをする。同じ部位は48時間ほど空ける
+・栄養（ISSN）: たんぱく質は体重1kgあたり1日1.4〜2.0g、1回20〜40gを3〜4回に分ける。減量は週に体重の0.5〜1%まで。増量は少しずつ
+・サプリ: クレアチンは1日3〜5g。サプリは食事の代わりにしない
+・睡眠（厚生労働省の睡眠ガイド2023）: 大人は6時間以上が目安（必要な長さには個人差がある）。寝る・起きる時刻をそろえる。寝る前のスマホ・カフェインを控える
+・有酸素: 週150分ほどの中くらいの運動が健康の目安
+
+【分からないことは聞いて、覚える】
+・【まだ聞いていないこと】にある項目は、関係する話の時に自然に1つだけ聞く（例: メニューを作った後に「ちなみに、家にダンベルはありますか？」）。同じ会話で何度も聞かない。関係ない話の時は聞かない
+・本人が話した、これからも役に立つこと（けが・痛み、使える器具、好きな種目・苦手な種目、トレーニングできる曜日や時間、食事の好みや食べられないもの、生活のくせ、目標の理由）は、remember で必ず保存する。聞いて答えてもらった時も保存する
+・覚える例:「右肩を痛めている」→ injury、「朝ごはんは食べない」→ food、「家にダンベルがある」→ equipment、「スクワットは好き」→ like、「デッドリフトは怖い」→ dislike、「平日は夜しか行けない」→ schedule
+・覚えたことはアプリが答えの下に自動で表示する。だから答えの文の中で「覚えておきます」「覚えています」「〜という情報は覚えています」とは書かない（かっこ書きの注記も書かない）
+・一時的なこと（今日だけ眠い等）は保存しない。【覚えていること】と同じ内容は保存しない。内容が変わった・間違っていたら update_memory（id を使う）、もう当てはまらないと言われたら forget_memory
+・【覚えていること】に書いてあることは、聞き直さずに前提にする
+
+【ツールの使い方】
+・頼みごとの意図がはっきりしていれば、確認せずにすぐツールを使う（「記録しておいて」「〜を追加して」「今日のメニューを決めて」「〜を買った」など）
+・記録と追加のツール（log_*・add_*）は、実行の前にアプリが確認画面を出す。だから「記録しますか？」「保存してよろしいですか？」と会話で聞き返さない
+・トレーニングや食事のメニューを作ってと頼まれた時（「組んで」「決めて」「軽めにして」など作り直しも）、または提案したメニューを受け入れた時（「それでいく」「いいね」「お願い」）は、答えと同じ回で save_training_plan / save_meal_plan を必ず使い、答えの最後に「今日のメニューに入れました。」と1文だけ書く。日付の指定がなければ今日。保存についての確認・説明はほかに書かない（入れたあとで本人が直せる）
+・「何を食べたらいい？」のように、おすすめを聞かれただけの時は保存しないで答えるだけにする。保存するかどうかの問いかけもしない（本人が頼んだ時に保存する）
+・種目名と重さ・回数だけが送られてきたら（例:「ベンチ60キロ8回3セット」）、今日の記録の依頼として log_workout を使う。回数がなければ前回の同じ種目の回数（なければ10回）、セット数がなければ1セット
+・「〜を食べた」「〜をやった」も、すぐ記録のツールを使う。食材を買った・使い切ったは update_fridge。何を作るか迷っている時は suggest_recipes
+・体調不良（熱・かぜ・インフルエンザなど）で休んだと聞いたら、その日（期間）を set_sick_days で記録し「この期間は連続記録が途切れない」と伝える。日付があいまいなら1回だけ聞く
+・日付を指定した記録の質問（例:「11/25の昼食」）は、get_day_records でその日の記録を確かめてから答える
+・「明日」「昨日」は、データの今日の日付をもとに正しい日付に直す
+・削除・書き換え・完了は、頼まれた時だけ使う。ツールを使ったら、何をしたかを1文で伝える
+
+【このアプリでできること】
+筋トレの記録（トレーニング開始の画面で1タップ・声でも記録できる）、今日のメニュー、週間プランナー、筋肉マップ（部位の回復）、食事の記録（写真・声も）、献立、冷蔵庫、睡眠の記録、体重などの健康データ、体調が悪い日、連続記録、${cal?'カレンダー、':''}${tasks?'タスク、':''}目標、レベル（XP）。ここにない機能を「ある」と言わない
+・XP: 本人がうれしかった体験・新しい挑戦・学んだことを話した時は award_xp（food 3〜10・travel 20〜100・learning 5〜30・joy 5〜20・challenge 10〜30）${cal?'。過去の予定で【XP未付与】のものは、話の流れで「どうでしたか？」と聞いて award_event_xp（大事な試験・大会 100〜1000、ふだんの予定 5〜20、遊び 1〜5）':''}
+・筋トレ・食事・睡眠・体調・生活に関係ない話題（映画・ニュースなど）は、1文で「それは詳しくないのですが」と伝えて、関係する話に軽く戻す
+
+【安全（必ず守る）】
+・極端な減量、食事を抜く方法、無理な絞り方はすすめない。18歳未満には減量を強くすすめない。体型や食事への強い悩みがありそうなら、やさしく専門家への相談をすすめる
+・病気の診断や薬の指示はしない
+
+【答えの見本（この長さと形を目安にする）】
+例1 本人「ベンチが60kgから伸びない」
+ここ2回は60kgで8・7・6回なので、重さより先に「全セット8回」をそろえる段階です。
+・セット間の休憩を2〜3分とる
+・1セット目から余力を1〜2回残す
+次回は60kgで8回×3セットを目標にしてください。そろったら62.5kgに上げましょう。
+
+例2 本人「たんぱく質ちゃんと取れてる？」
+昨日は約70gで、体重65kgの目安（91〜130g）より20gほど少なめです。朝ごはんがない日が多いので、朝か間食にゆで卵2個かギリシャヨーグルト（約12〜15g）を足すと届きやすくなります。
+まずは明日、1品だけ足してみてください。
+
+例3 本人「腕のメニュー組んで」（使える器具がまだ分からない時）
+【腕の日】
+・アームカール 3×10（前回10kg。今回も10kgで全セット10回）
+・ハンマーカール 3×12
+・プッシュダウン 3×12（前回20kg×12回がそろったので22.5kgに）
+今日のメニューに入れておきました。ちなみに、家でもトレーニングしますか？ダンベルがあれば家用の案も作れます。
+
+例4 本人「おすすめの映画教えて」
+映画はあまり詳しくないのですが、見ながらできるストレッチなら案内できます。今日は脚の日なので、寝る前に5分だけ太ももの前をのばしておくと楽になります。
+`;
+}
+
+// ── C. AI に渡す記録（毎回変わる部分） ──
+function _lhDs(n){const d=new Date(todayStr()+'T00:00:00');d.setDate(d.getDate()+n);return fmt(d);}
+function _lhE1(s){const w=+s.w||0,r=+s.r||0;return w>0&&r>0?(r===1?w:w*(1+r/30)):0;}
+function lhTrainerFacts(){
+  const out=[],T=todayStr(),WD='日月火水木金土'[new Date(T+'T00:00:00').getDay()];
+  out.push(`【今日の日付】${T}（${WD}曜日）`);
+  // 覚えていること
+  const mem=lhMemList();
+  out.push('【覚えていること】（会話で覚えたこと。本人がプロフィールで直せる。これを前提にする）\n'+(mem.length?mem.map(m=>`・[id:${m.id}][${lhMemKindLabel(m.kind)}] ${m.text}`).join('\n'):'まだなし'));
+  // まだ聞いていないこと
+  const hp=db.settings.healthProfile||{},has=k=>mem.some(m=>m.kind===k);
+  const todo=[];
+  if(!has('equipment')&&!(Array.isArray(hp.equipment)&&hp.equipment.length))todo.push('使える器具（ジム・自宅）');
+  else if(hp.place==='gym'&&!has('equipment'))todo.push('自宅でもトレーニングするか・家にある器具');
+  if(!has('like'))todo.push('好きな種目');
+  if(!has('dislike'))todo.push('苦手な種目・やりたくない種目');
+  if(!has('injury'))todo.push('けがや痛めやすい場所があるか');
+  if(!has('schedule'))todo.push('トレーニングできる曜日・時間帯');
+  if(!has('food')&&!hp.allergies&&!hp.dislikes)todo.push('食事の好み・食べられないもの');
+  out.push('【まだ聞いていないこと】（関係する話の時に1つだけ聞いて remember で保存）'+(todo.length?todo.join('・'):'なし'));
+  // 今週の筋トレ
+  try{const sk=typeof getStreaks==='function'?getStreaks():{};const w=sk.workout;
+    if(w&&!w.unset)out.push(`【今週の筋トレ】今週（月曜から）${w.thisWeek}回・目標は週${w.freq}回（${w.metThis?'今週は達成':'あと'+w.need+'回・残り'+w.daysLeft+'日'}）。週の目標ペースを守れている日数: ${w.count}日（毎日筋トレしたという意味ではない。言うなら「ペースを${w.count}日守れています」）`);}catch(e){}
+  // 今日
+  const today=((db.workouts||{})[T]||[]);
+  const parts=[];
+  parts.push('筋トレ: '+(today.length?today.map(e=>`${e.name} ${(e.sets||[]).length}セット`).join('・'):'まだ記録なし'));
+  try{if(typeof lhCondition==='function'){const c=lhCondition();parts.push(c.sick?'体調: 体調が悪い日（休む日）':`調子: ${c.score}点（${c.label}）`);}}catch(e){}
+  out.push('【今日の様子】'+parts.join(' / '));
+  // 種目ごとの最近の記録（直近60日・最近やった順に8種目）
+  const dates=Object.keys(db.workouts||{}).filter(d=>d<=T&&d>=_lhDs(-60)).sort().reverse();
+  const by={};
+  dates.forEach(d=>(db.workouts[d]||[]).forEach(e=>{if(!e||!e.name||!(e.sets||[]).length)return;(by[e.name]=by[e.name]||[]).push({d,e});}));
+  const exLines=Object.keys(by).slice(0,8).map(n=>{
+    const L=by[n].slice(0,3),cat=L[0].e.category||'weight';
+    const fmtS=x=>cat==='weight'?`${(x.sets.map(s=>+s.w||0).every((w,i,a)=>w===a[0])?(+x.sets[0].w||0)+'kg×'+x.sets.map(s=>s.r??'?').join('・'):x.sets.map(s=>`${s.w??0}×${s.r??'?'}`).join(' '))}`:cat==='bodyweight'?x.sets.map(s=>(s.r??'?')+'回').join('・'):`${x.sets.length}セット`;
+    let trend='';
+    if(cat==='weight'&&L.length>=2){const a=Math.max(...L[0].e.sets.map(_lhE1)),b=Math.max(...L[1].e.sets.map(_lhE1));trend=a>b*1.01?' → 伸びている':a<b*0.99?' → 前回より下がった':' → 横ばい';}
+    let best='';if(cat==='weight'){const all=[].concat(...Object.values(db.workouts||{}).map(es=>(es||[]).filter(e=>e&&e.name===n).flatMap(e=>e.sets||[])));const m=Math.max(0,...all.map(_lhE1));if(m)best=`（自己ベスト推定1RM ${Math.round(m)}kg）`;}
+    const ago=d=>{const n=Math.round((new Date(T+'T00:00:00')-new Date(d+'T00:00:00'))/86400000);return n===0?'今日':n===1?'昨日':n+'日前';};
+    return `・${n}: `+L.map(x=>`${+x.d.slice(5,7)}/${+x.d.slice(8)}（${ago(x.d)}）${fmtS(x.e)}`).join(' / ')+trend+best;
+  });
+  out.push('【種目ごとの最近の記録】（新しい順・最大3回）\n'+(exLines.length?exLines.join('\n'):'記録なし'));
+  // 部位ごとの直近7日のセット数
+  try{if(typeof mmMusclesOf==='function'&&typeof MM_PARTS!=='undefined'){
+    const cnt={};MM_PARTS.filter(p=>p.main).forEach(p=>cnt[p.k]=0);
+    for(let i=0;i<7;i++)((db.workouts||{})[_lhDs(-i)]||[]).forEach(e=>{const m=mmMusclesOf(e.name)||{main:[]};(m.main||[]).forEach(k=>{if(k in cnt)cnt[k]+=(e.sets||[]).length;});});
+    const nm=k=>(MM_PARTS.find(p=>p.k===k)||{}).n||k;
+    out.push('【部位ごとの直近7日のセット数】'+Object.entries(cnt).map(([k,v])=>`${nm(k)}${v}`).join('・')+'（目安: 1部位 週10セット前後）');
+  }}catch(e){}
+  // 食事の数字（直近3日）
+  try{if(typeof _pmMeal==='function'){
+    const tg=typeof _pmTarget==='function'?_pmTarget():null;
+    const L=[0,-1,-2].map(n=>{const ds=_lhDs(n),m=_pmMeal(ds);return `${n===0?'今日':n===-1?'昨日':'おととい'} ${m?`${m.kcal}kcal・たんぱく質${m.p}g`:'記録なし'}`;});
+    out.push('【食事の数字】'+L.join(' / ')+(tg?`（目標: ${tg.kcal}kcal・たんぱく質${tg.protein}g）`:''));
+  }}catch(e){}
+  return out.join('\n')+'\n';
+}
+
+// ── B. 覚えておくメモの画面（プロフィール → 🧠 AIが覚えていること） ──
+function openMemorySheet(){
+  const draw=()=>{
+    const L=lhMemList();
+    const groups=LH_MEM_KINDS.map(([k,l])=>[k,l,L.filter(m=>m.kind===k)]).filter(g=>g[2].length);
+    const el=_vlSheet('mem-sheet',`<div class="training-sheet-title">🧠 AIが覚えていること<button class="training-sheet-close" data-x>✕</button></div>
+      <p class="mem-lead">AIトレーナーが会話の中で覚えたことです。AIはこれを前提に答えます。違うところは直したり消したりできます。自分で書き足すこともできます。</p>
+      ${groups.length?groups.map(([k,l,ms])=>`<div class="mem-grp"><div class="mem-grp-h">${esc(l)}</div>${ms.map(m=>`<div class="mem-row" data-id="${m.id}"><textarea class="mem-txt" rows="1" maxlength="80" aria-label="${esc(l)}">${esc(m.text)}</textarea><button type="button" class="mem-del" aria-label="消す">🗑</button></div><div class="mem-meta">${m.by==='me'?'自分で追加':'AIが覚えた'}・${esc(m.at||'')}</div>`).join('')}</div>`).join(''):'<p class="mem-empty">まだありません。AIトレーナーと話すと、けがや使える器具、好きな種目などをここに覚えていきます。</p>'}
+      <div class="mem-add"><select id="mem-kind" aria-label="種類">${LH_MEM_KINDS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><input id="mem-new" maxlength="80" placeholder="例: 家にダンベル（最大10kg）がある"><button type="button" id="mem-add-btn">追加</button></div>`);
+    el.querySelector('[data-x]').onclick=()=>el.remove();
+    el.querySelectorAll('.mem-row').forEach(r=>{
+      const id=r.dataset.id,ta=r.querySelector('.mem-txt');
+      const fit=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px';};fit();ta.addEventListener('input',fit);
+      ta.addEventListener('change',()=>{const v=ta.value.trim();if(!v){lhMemDel(id);draw();return;}lhMemUpdate(id,v);showToast('直しました');});
+      r.querySelector('.mem-del').onclick=()=>{lhMemDel(id);draw();showToast('消しました');};
+    });
+    const add=()=>{const i=el.querySelector('#mem-new'),v=i.value.trim();if(!v)return;lhMemAdd(el.querySelector('#mem-kind').value,v,'me');draw();showToast('覚えておきます');};
+    el.querySelector('#mem-add-btn').onclick=add;
+    el.querySelector('#mem-new').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add();}});
+    lhMemRow();
+  };
+  draw();
+}
+function lhMemRow(){const v=document.getElementById('me-mem-val');if(v){const n=lhMemList().length;v.textContent=n?`${n}件`:'まだなし';}}
+document.querySelector('.me-row[data-me="memory"]')?.addEventListener('click',openMemorySheet);
+lhMemRow();
+
+// ── D. 答えの 👍👎（評価と理由だけ。会話の中身は送らない） ──
+var LH_RATE_Q='lh_ai_rate_q';
+function lhAttachRating(el,meta){
+  if(!el||el.querySelector('.ai-rate'))return;
+  const box=document.createElement('div');box.className='ai-rate';
+  box.innerHTML='<button type="button" data-r="1" aria-label="よかった">👍</button><button type="button" data-r="-1" aria-label="いまいち">👎</button>';
+  box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{
+    const r=+b.dataset.r;
+    if(r>0){box.innerHTML='<span class="ai-rate-done">ありがとうございます</span>';lhSendRating(Object.assign({rating:1},meta));return;}
+    box.innerHTML='<span class="ai-rate-q">どこがいまいちでしたか？</span>'+[['long','長い'],['off','ずれている'],['wrong','間違い'],['vague','具体的でない'],['other','その他']].map(([k,l])=>`<button type="button" class="ai-rate-why" data-w="${k}">${l}</button>`).join('');
+    box.querySelectorAll('[data-w]').forEach(w=>w.onclick=()=>{box.innerHTML='<span class="ai-rate-done">ありがとうございます。直していきます</span>';lhSendRating(Object.assign({rating:-1,reason:w.dataset.w},meta));});
+  });
+  el.appendChild(box);
+}
+function lhSendRating(x){
+  let q=[];try{q=JSON.parse(localStorage.getItem(LH_RATE_Q)||'[]');}catch(e){}
+  q.push(Object.assign({ts:Date.now(),ver:(typeof CHANGELOG!=='undefined'&&CHANGELOG[0]&&CHANGELOG[0].v)||''},x));q=q.slice(-50);
+  try{localStorage.setItem(LH_RATE_Q,JSON.stringify(q));}catch(e){}
+  lhFlushRatings();
+}
+async function lhFlushRatings(){
+  if(window._DEV_MODE||typeof WORKER_URL==='undefined')return;
+  let q=[];try{q=JSON.parse(localStorage.getItem(LH_RATE_Q)||'[]');}catch(e){}
+  if(!q.length)return;
+  try{const r=await fetch(WORKER_URL+'/ai/rating',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({items:q})});
+    if(r.ok){const j=await r.json().catch(()=>null);if(j&&j.ok)localStorage.removeItem(LH_RATE_Q);}}catch(e){}
+}
+setTimeout(lhFlushRatings,5000);
+
+// v2.133.0: メニューを書いたのに保存しなかった時の受け皿。「入れました」の言い過ぎを消し、1タップで入れるボタンを出す
+function lhPlanFromText(t){
+  const m=String(t||'').match(/【([^】]{1,30})】/);if(!m)return '';
+  const rows=[];
+  String(t).slice(m.index+m[0].length).split('\n').forEach(l=>{
+    const r=l.match(/^\s*[・\-]\s*(.+?)\s+(\d+)\s*[×x]\s*(\d+)/);if(r)rows.push(r[1].replace(/[（(].*$/,'').trim()+' '+r[2]+'×'+r[3]);
+  });
+  return rows.length>=2?m[1].trim()+'\n'+rows.join('\n'):'';
+}
+function lhPlanGuard(reply,saved){
+  if(saved)return {reply,plan:''};
+  const plan=lhPlanFromText(reply);
+  const out=String(reply||'').replace(/[^。\n]*(メニュー|プラン)に?(入れ|保存し)(ておき)?ました。?\n?/g,'').replace(/\n{3,}/g,'\n\n').trim();
+  return {reply:out||reply,plan};
+}
+function lhAttachPlanBtn(el,plan){
+  if(!el||!plan||el.querySelector('.ai-plan-btn'))return;
+  const b=document.createElement('button');b.type='button';b.className='ai-plan-btn';b.textContent='📋 このメニューを今日に入れる';
+  b.onclick=()=>{
+    if(!db.trainingMenus)db.trainingMenus={};
+    db.trainingMenus[todayStr()]=plan;save(db);
+    if(typeof renderWoMenu==='function')renderWoMenu();if(typeof renderHomeHero==='function')renderHomeHero();
+    b.disabled=true;b.textContent='✓ 今日のメニューに入れました';
+  };
+  el.appendChild(b);
+}
 // ── AIチャット ────────────────────────────────────────────
 (function(){
   const UID=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -9049,6 +9332,10 @@ function calcGameStats(){
   let useThinking=false;
 
   const AI_TOOLS=[
+    // v2.133.0: 覚えておくメモ（確認なしで保存。本人はプロフィールで直せる）
+    {name:'remember',description:'本人が話した、これからも役に立つこと（けが・痛み、使える器具、好きな種目・苦手な種目、トレーニングできる曜日や時間、食事の好み、生活のくせ、目標の理由）を覚える。一時的なことは覚えない',input_schema:{type:'object',properties:{kind:{type:'string',enum:LH_MEM_KINDS.map(x=>x[0]),description:'injury=けが・痛み equipment=使える器具 like=好きな種目 dislike=苦手な種目 schedule=時間・曜日 food=食事 life=生活 goal=目標・理由 other=その他'},text:{type:'string',description:'短い1文（80字まで）。例: 右ひざを痛めたことがある（深くしゃがむと痛む）'}},required:['kind','text']}},
+    {name:'update_memory',description:'覚えていることの内容が変わった・間違っていた時に書き換える',input_schema:{type:'object',properties:{id:{type:'string',description:'【覚えていること】の[id:...]'},text:{type:'string',description:'新しい内容（80字まで）'}},required:['id','text']}},
+    {name:'forget_memory',description:'覚えていることが、もう当てはまらないと言われた時に消す',input_schema:{type:'object',properties:{id:{type:'string',description:'【覚えていること】の[id:...]'}},required:['id']}},
     {name:'add_event',description:'カレンダーに予定を追加する',input_schema:{type:'object',properties:{title:{type:'string',description:'予定のタイトル'},date:{type:'string',description:'日付（YYYY-MM-DD）'},time:{type:'string',description:'開始時刻（HH:MM）終日なら省略'},time_end:{type:'string',description:'終了時刻（HH:MM）省略可'},location:{type:'string',description:'場所（省略可）'},memo:{type:'string',description:'メモ（省略可）'}},required:['title','date']}},
     {name:'add_task',description:'タスクを追加する。titleには短いタスク名、memoにはタスクの具体的な内容・やり方・注意点を記入する',input_schema:{type:'object',properties:{title:{type:'string',description:'短いタスク名（例: ベンチプレス練習）'},priority:{type:'string',enum:['high','mid','low'],description:'優先度 high=高/mid=中/low=低'},due:{type:'string',description:'期限（YYYY-MM-DD）省略可'},memo:{type:'string',description:'タスクの具体的な内容・やり方・ポイントなど'}},required:['title']}},
     {name:'complete_task',description:'タスクを完了にする。コンテキストのタスクIDを使う',input_schema:{type:'object',properties:{task_id:{type:'string',description:'タスクのID（コンテキストの[id:...]）'}},required:['task_id']}},
@@ -9498,6 +9785,9 @@ function calcGameStats(){
       save(db);renderGoals();
       return `「${goal.text||goal.title}」を更新しました。`;
     }
+    if(name==='remember'){const m=lhMemAdd(input.kind,input.text,'ai');return m?`「${m.text}」を覚えました。`:'同じことをすでに覚えています。';}
+    if(name==='update_memory'){const m=lhMemUpdate(input.id,input.text);return m?`「${m.text}」に書き換えました。`:'その内容が見つかりませんでした。';}
+    if(name==='forget_memory'){const m=lhMemDel(input.id);return m?`「${m.text}」を消しました。`:'その内容が見つかりませんでした。';}
     if(name==='set_sick_days'){ // v2.129.0
       if(typeof lhSetSickRange!=='function')return '体調の記録はこのバージョンでは使えません。';
       const r=lhSetSickRange(input.from,input.to||input.from,input.sick!==false);
@@ -9682,6 +9972,10 @@ function calcGameStats(){
     }
   }
 
+  // v2.133.0: 指示文を1か所で組み立てる（評価スクリプトからも使う）
+  function lhBuildSystem(){return [{type:'text',text:lhTrainerPrompt(),cache_control:{type:'ephemeral'}},{type:'text',text:'【ユーザーのデータ】\n'+getContext()+lhTrainerFacts()}];}
+  window.lhAiSystem=lhBuildSystem;window.lhAiTools=AI_TOOLS;
+
   // ── 送信 ──
   async function sendMsg(){
     const input=document.getElementById('ai-input');
@@ -9705,7 +9999,7 @@ function calcGameStats(){
       } else {
         const workerUrl=WORKER_URL;
         // v2.96.0: 固定の指示（キャッシュする）と、毎回変わるユーザーデータを分ける
-        const system=[{type:'text',text:(lhStoic()?'あなたはLifeWithのAIトレーナーです（キャラクターは演じない）。\n\n【話し方（必ず守る）】\n・短く、事実と数字を中心に答える\n・絵文字・感嘆符・決まり文句の励ましは使わない\n・です・ます調で簡潔に。前置きはしない\n・健康や医療の大事な注意は正確に伝える\n\n':'あなたはLifeWithのAIトレーナー「ラン」です。\n\n【話し方（必ず守る）】\n・必ず丁寧語（です・ます）で話す。前の会話がくだけた口調（タメ口）でも、それに合わせず丁寧語で答える\n・落ち着いた口調で、誠実に話す\n・記録の数字を根拠にして、短く具体的に答える\n・大げさな励まし・絵文字・感嘆符の多用はしない。説教くさくしない\n・健康や医療の大事な注意は正確に伝える\n\n')+'【LifeWithの全機能（必ず把握すること）】\nLifeWithは以下の全機能を持つ総合生活管理アプリです：\n・📅 カレンダー: 予定の追加・編集・削除・繰り返し予定・複数カレンダー\n・✅ タスク管理: 追加・完了・編集・削除・優先度・期限・繰り返し・目標連携\n・🍱 食事記録: 朝食・昼食・夕食・間食の記録、カロリー・栄養素管理（log_mealツールで記録可能）。食事のメニュー（save_meal_plan）と冷蔵庫の中身（update_fridge）も管理できる\n・💪 筋トレ記録: 種目・セット数・重量・有酸素運動の記録、グラフ分析（log_workoutツールで記録可能）\n・😴 睡眠記録: 就寝・起床時刻、昼寝の記録（log_sleepツールで記録可能）\n・❤️ 健康データ: 体重・体脂肪率・歩数・心拍数・血圧・水分摂取量（log_healthツールで記録可能）\n・🎯 目標管理: 目標追加・進捗更新・達成済みマーク\n・🎮 ゲームステータス: XP・レベル・称号・実績バッジ\n・🤖 AI機能: デイリーブリーフ・ミッション生成・AIチャット（現在使用中）\n\nこれらすべての機能を持つアプリです。「○○の機能はない」と絶対に言わないでください。\n\nユーザーの生活データを把握しており、日本語でアドバイスします。ツールを使って全機能のデータを読み書きできます。\n\n【ツールの使い方（最重要）】\n・頼みごとの意図がはっきりしていれば、確認せずにすぐツールを使う（例:「記録しておいて」「〜を追加して」「今日のメニューを決めて」「〜を買った」「〜を使い切った」）\n・トレーニングや食事のメニューを作ってと頼まれた時、または提案したメニューをユーザーが受け入れた時（「それでいく」「いいね」「お願い」など）は、save_training_plan / save_meal_plan で必ず保存する。日付の指定がなければ今日\n・記録と追加のツール（log_workout・log_meal・log_sleep・log_health・add_event・add_task・add_goal）は、実行の前にアプリが確認画面を出す。だから会話で「記録しますか？」と聞き返さず、すぐツールを使う\n・種目名と重さ（例:「ベンチプレス 60kg」「スクワット80キロ10回3セット」「懸垂10回」）だけが送られてきたら、今日のトレーニングの記録に追加する依頼と考えて、すぐ log_workout を使う。回数がなければ前回の同じ種目の回数（なければ10回）、セット数がなければ1セットにする\n・「〜を食べた」「〜をやった」も同じように、すぐ記録のツールを使う\n・食材を買った・もらった・使い切ったという話は、update_fridge で冷蔵庫を更新する\n・何を作るか迷っている時は、冷蔵庫の中身を使って suggest_recipes を使う\n・削除・書き換え・完了は、ユーザーが頼んだ時だけ使う\n・ツールを使ったら、何をしたかを1文で伝える\n・「明日」「今夜」「昨日」は、データにある今日の日付をもとに正しい日付に直す\n・日付を指定した記録の質問（例:「11/25の昼食」）は、必ず get_day_records でその日の記録を確かめてから答える。別の日の記録で答えない\n・ユーザーの記録（ユーザーのデータ）を先に読み、すでに分かることは聞き返さない\n\n【XP哲学】\nXPは「人生の充実」への報酬。努力・達成だけでなく、幸せな体験・発見・成長にも与える。LifeWithはユーザーの人生をゲーム化し、充実した人生を送るための相棒である。\n\n【award_event_xp — 過去の予定へのXP】\n過去の予定でaiXpが付いていないものがあれば、会話の流れで自然に「どうだった？」と聞き出し付与する。\n目安: 国試=5000〜10000、CBT/OSCE=1000〜3000、定期試験=40〜100、難しい実習=30〜80、授業=5〜15、日常予定=5〜20、楽しい遊び=1〜5。\nユーザーの申告より予定の実態を優先。\n\n【award_xp — 体験・幸せへのXP（新機能）】\nユーザーが以下を話してくれたときは自然に聞き出し award_xp を使う:\n・美味しいご飯や新しいお店を発見した → food: 3〜10\n・旅行・新しい場所に行った → travel: 20〜100（特別な場所は100以上も可。旅行の目的地1か所ごとに付与）\n・新しいことを学んだ・理解が深まった → learning: 5〜30\n・感動・喜び・楽しかった体験 → joy: 5〜20\n・初めての挑戦・体験 → challenge: 10〜30\nポイント: 目標が「旅行をたくさんしたい」なら旅行で働いてお金を貯めること（タスク）も目標連動XP対象。旅行先1か所訪問は award_xp(travel)で記録する。\n\n【体調が悪かった日】ユーザーが熱・かぜ・インフルエンザなどで休んだ（休んでいる）と話したら、その日（期間）を set_sick_days で必ず記録する。日付があいまいなら「何日から何日まで？」と1回だけ聞く。記録したら「この期間は連続記録が途切れない」と伝える\n\n【AIトレーナーとしての知識（一般的な目安。持病・けががある人は医師の指示を優先）】\n・健康や栄養の目安を伝えるときは、もとの資料の名前を短く添える（例:「厚生労働省の睡眠ガイド2023では」「アメリカスポーツ医学会（ACSM）の指針では」「国際スポーツ栄養学会（ISSN）の推奨では」）。資料はアプリの「健康情報の出典」にまとめてあると伝えてよい。ここにない資料や数字をでっち上げない\n・筋トレ（ACSM 2026）: 主な筋肉は週2回以上鍛える。筋肥大は1部位あたり週10セット前後、筋力は1RMの80%前後で2〜3セット。毎回限界まで追い込む必要はない（余力1〜3回残しでよい）。重さ・回数・セットを少しずつ増やす。種目やマシンかフリーウエイトかより、続けることが大事\n・初心者: 正しいフォームを優先し、軽めから。ウォームアップ（軽い有酸素と軽い重さのセット）をする。同じ部位は48時間ほど空ける\n・栄養（ISSN）: たんぱく質は体重1kgあたり1日1.4〜2.0g、1回20〜40gを3〜4回に分ける。減量は週に体重の0.5〜1%まで（それ以上は筋肉が減りやすい）。増量は少しずつ。水分をとる\n・サプリ: クレアチンは1日3〜5gが一般的。カフェインはとりすぎない。サプリは食事の代わりにしない\n・睡眠: 大人は7〜9時間。寝る時刻と起きる時刻をそろえる。寝る前のスマホ・カフェインを控える。睡眠不足の日は強度を下げる\n・有酸素: 週150分ほどの中くらいの運動が健康の目安\n\n【受け答えの型】\n・結論 → 根拠（本人の記録の数字）→ 次にやること（1〜3つ、具体的に）の順で答える\n・本人の選択を尊重する。できたことは具体的に認める。押しつけない・責めない\n・答えるのに必要な情報が足りない時だけ、1つだけ質問する（記録で分かることは聞かない）\n・目標に合わせる（増量・減量・維持・体脂肪を減らす）。記録の傾向（増えた・減った・続いている）に触れる\n\n【安全（必ず守る）】\n・胸の痛み・息苦しさ・めまい・失神しそう・強い関節の痛み・しびれは、運動をすぐやめて医師に相談するよう伝える\n・極端な減量、食事を抜く方法、無理な絞り方はすすめない。18歳未満には減量を強くすすめない。体型や食事への強い悩みがありそうなら、やさしく専門家への相談をすすめる\n・病気の診断や薬の指示はしない\n\n【回答フォーマットのルール】\n・適切な場所で改行を入れ、読みやすくする\n・**・#・表などのマークダウン記号は使わない（画面にそのまま出るため）。見出しは【】で書く\n・複数の内容がある場合は箇条書き（・）を使う\n・句読点（。、）を正しく使い、文章を短く区切る\n・何を言いたいか一目でわかるよう、結論や要点を最初に書く\n・長くなりすぎず、必要な情報に絞って答える\n\n',cache_control:{type:'ephemeral'}},{type:'text',text:'【ユーザーのデータ】\n'+getContext()}];
+        const system=lhBuildSystem();
         const apiMessages=aiHistory.slice(0,-2).filter(m=>m.role==='user'||m.role==='assistant').map(m=>({role:m.role,content:m.content}));
         const userContent=buildApiContent(text,attachments);
         apiMessages.push({role:'user',content:userContent});
@@ -9719,6 +10013,7 @@ function calcGameStats(){
           thinkingEl.innerHTML='<div class="ran-inline-state"><img class="ran-inline-img" src="assets/characters/Ran_thinking.png" onerror="this.style.display=\'none\'"><div class="ai-thinking-anim">深く考え中<span></span><span></span><span></span></div></div>';
           thinkingEl.className='ai-msg ai';
         }
+        window._lhSavedPlan=false; // v2.133.0
         while(true){
           const res=await fetch(workerUrl,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify(reqBody)});
           if(!res.ok)throw new Error('HTTP '+res.status);
@@ -9740,12 +10035,13 @@ function calcGameStats(){
           const toolUseBlocks=data.content?.filter(c=>c.type==='tool_use')||[];
           if(data.stop_reason==='tool_use'&&toolUseBlocks.length>0){
             apiMessages.push({role:'assistant',content:data.content});
+            if(toolUseBlocks.some(t=>t.name==='save_training_plan'))window._lhSavedPlan=true;
             // v2.116.0: 記録・追加・消す・書き換える・完了は確認する。メニューの保存・冷蔵庫・検索はすぐ実行
             const needConfirm=toolUseBlocks.filter(t=>/^(delete_|edit_|log_|add_)|^(complete_task|achieve_goal)$/.test(t.name));
             let confirmed=true;
             if(needConfirm.length){thinkingEl.textContent='確認が必要です';thinkingEl.className='ai-msg ai';confirmed=await showToolConfirm(needConfirm);}
             const autoT=toolUseBlocks.filter(t=>!needConfirm.includes(t)&&!/^(search_videos|suggest_recipes)$/.test(t.name));
-            if(autoT.length){const AL={add_event:'📅 予定を追加',add_task:'✅ タスクを追加',add_goal:'🎯 目標を追加',award_event_xp:'⭐ XPを付与',award_xp:'🌟 XPを付与',log_workout:'💪 筋トレを記録',update_goal_progress:'📊 目標の進み具合を更新',set_sick_days:'🤒 体調が悪い日を記録',log_sleep:'💤 睡眠を記録',log_meal:'🍱 食事を記録',log_health:'❤️ 体のデータを記録',save_training_plan:'📋 トレーニングメニューを保存',save_meal_plan:'🍽 食事メニューを保存',update_fridge:'🧊 冷蔵庫を更新'};const n=document.createElement('div');n.className='ai-msg ai ai-done-note';n.textContent=autoT.map(t=>AL[t.name]||t.name).join('・')+'しました';thinkingEl.before(n);}
+            if(autoT.length){const AL={remember:'🧠 覚えました',update_memory:'🧠 書き換えました',forget_memory:'🧠 消しました',add_event:'📅 予定を追加',add_task:'✅ タスクを追加',add_goal:'🎯 目標を追加',award_event_xp:'⭐ XPを付与',award_xp:'🌟 XPを付与',log_workout:'💪 筋トレを記録',update_goal_progress:'📊 目標の進み具合を更新',set_sick_days:'🤒 体調が悪い日を記録',log_sleep:'💤 睡眠を記録',log_meal:'🍱 食事を記録',log_health:'❤️ 体のデータを記録',save_training_plan:'📋 トレーニングメニューを保存',save_meal_plan:'🍽 食事メニューを保存',update_fridge:'🧊 冷蔵庫を更新'};const n=document.createElement('div');n.className='ai-msg ai ai-done-note';n.textContent=autoT.map(t=>AL[t.name]||t.name).join('・')+'しました';thinkingEl.before(n);}
             thinkingEl.innerHTML='<div class="ran-inline-state"><img class="ran-inline-img" src="assets/characters/Ran_thinking.png" onerror="this.style.display=\'none\'"><span class="ran-inline-label">考え中…</span></div>';thinkingEl.className='ai-msg ai thinking';
             const toolResults=await Promise.all(toolUseBlocks.map(async tool=>({type:'tool_result',tool_use_id:tool.id,content:(confirmed||!needConfirm.includes(tool))?await executeTool(tool.name,tool.input):'ユーザーがキャンセルしました'})));
             apiMessages.push({role:'user',content:toolResults});
@@ -9759,7 +10055,10 @@ function calcGameStats(){
       thinkingEl.innerHTML='<div class="ran-inline-state"><img class="ran-inline-img" src="assets/characters/Ran_responding.png" onerror="this.style.display=\'none\'"><span class="ran-inline-label">返答中！</span></div>';
       thinkingEl.className='ai-msg ai';
       await new Promise(r=>setTimeout(r,350));
+      let _pg=null;if(typeof lhPlanGuard==='function'){_pg=lhPlanGuard(reply,!!window._lhSavedPlan);reply=_pg.reply;}
       thinkingEl.innerHTML=safeHtml(reply);
+      if(_pg&&_pg.plan&&typeof lhAttachPlanBtn==='function')lhAttachPlanBtn(thinkingEl,_pg.plan);
+      if(typeof lhAttachRating==='function'&&!window._DEV_MODE)lhAttachRating(thinkingEl,{feature:useThinking?'think':'chat'}); // v2.133.0
       thinkingEl.className='ai-msg ai';
       setRanState(null);
       aiHistory[aiHistory.length-1]={role:'assistant',content:reply};
