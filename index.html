@@ -3908,7 +3908,7 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='30029d8867'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='a185e7b2d9'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -6931,6 +6931,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.141.0',d:'朝のお知らせを追加しました（iPhoneアプリ版）。いつも起きる時刻に「おはようございます」と通知が届き、［今起きた］を押すだけで起きた時刻を記録できます（寝た時刻は推測して入れます）。通知には今日のトレーニングの予定と寝る時刻ものせます。設定の通知で時刻を変えたり、オフにしたりできます。ヘルスケアとつなげるようにもしました（iPhoneアプリ版・任意）。Apple Watch をつけている人は、睡眠の深さ・心拍の変動・安静時の心拍も「今日の調子」に入り、いつもより疲れている日は軽めを提案します。読み込んだ値は端末の中だけに保存します'},
   {v:'v2.140.0',d:'トレーニングした次の朝に「昨日のトレーニングはきつかった？ちょうどいい？楽だった？」を1タップで聞くように。感想に合わせて今日の判断の強さを調整します（きつかったが続けば軽めに、楽が続けば重さを上げる）。提案どおりにできたかもアプリの中に記録して、AIトレーナーが続けやすい提案に生かします。この記録はあなたの端末の中だけにあり、外には送りません'},
   {v:'v2.139.0',d:'キーボードと入力欄が重なるバグを、すべての画面で直しました（食事の追加・体のデータ・サプリなど）。どの画面でも入力欄がキーボードの上に来るように、実際の位置を測って合わせます。AIトレーナーが記録や保存をした時に「応答を取得できませんでした」と出ることがあったのも直しました'},
   {v:'v2.138.0',d:'食事を「量だけ」でも記録できるように。何を食べたか入れなくても、少なめ・ふつう・多めを押すだけで、ふだんの量（なければ目標）から目安のカロリーとたんぱく質を入れます。食事の時間の「いつもの？」と、食事の画面の各食事から使えます'},
@@ -9615,7 +9616,7 @@ function lhTrainerFacts(){
   const today=((db.workouts||{})[T]||[]);
   const parts=[];
   parts.push('筋トレ: '+(today.length?today.map(e=>`${e.name} ${(e.sets||[]).length}セット`).join('・'):'まだ記録なし'));
-  try{if(typeof lhCondition==='function'){const c=lhCondition();parts.push(c.sick?'体調: 体調が悪い日（休む日）':`調子: ${c.score}点（${c.label}）`);}}catch(e){}
+  try{if(typeof lhCondition==='function'){const c=lhCondition();parts.push(c.sick?'体調: 体調が悪い日（休む日）':`調子: ${c.score}点（${c.label}）`+((c.parts||[]).find(p=>p.k==='体のサイン')?`／体のサイン: ${c.parts.find(p=>p.k==='体のサイン').note}`:'')+((c.parts||[]).find(p=>p.k==='睡眠'&&/深い睡眠/.test(p.note))?`／睡眠: ${c.parts.find(p=>p.k==='睡眠').note}`:''));}}catch(e){}
   out.push('【今日の様子】'+parts.join(' / '));
   // 種目ごとの最近の記録（直近60日・最近やった順に8種目）
   const dates=Object.keys(db.workouts||{}).filter(d=>d<=T&&d>=_lhDs(-60)).sort().reverse();
@@ -13844,16 +13845,39 @@ function lhCondition(){
   const t=todayStr(),y=_egDs(-1),y2=_egDs(-2);
   const parts=[];
   const sh=typeof _pmSleepH==='function'?_pmSleepH(y):null;
-  if(sh!=null)parts.push({k:'睡眠',v:sh>=7?40:sh>=6?30:sh>=5?18:8,max:40,note:`昨夜 ${Math.floor(sh)}時間${Math.round((sh%1)*60)?Math.round((sh%1)*60)+'分':''}`});
-  const sets=[y,y2].reduce((a,d)=>a+((db.workouts||{})[d]||[]).reduce((b,e)=>b+(e.sets||[]).length,0),0);
+  if(sh!=null){
+    let v=sh>=7?40:sh>=6?30:sh>=5?18:8,note=`昨夜 ${Math.floor(sh)}時間${Math.round((sh%1)*60)?Math.round((sh%1)*60)+'分':''}`;
+    const stg=((db.sleep||{})[y]||{}).stages; // v2.141.0（B3）ヘルスケアの睡眠の段階: 深い睡眠が1割未満なら少し下げる
+    if(stg){const tot=stg.deep+stg.rem+stg.light;if(tot>0){const r=stg.deep/tot;note+=`・深い睡眠 ${stg.deep}分`;if(r<0.1){v=Math.max(4,v-6);note+='（少なめ）';}}}
+    parts.push({k:'睡眠',v,max:40,note});
+  }
+  // v2.141.0: Apple Watch などの筋トレのワークアウトも、記録がない日は「10分≒3セット」で数える
+  const _wkSets=d=>{const L=((db.workouts||{})[d]||[]);if(L.length)return L.reduce((b,e)=>b+(e.sets||[]).length,0);return (((db.health||{})[d]||{}).wk||[]).filter(w=>w.str).reduce((b,w)=>b+Math.round(w.min/10*3),0);};
+  const sets=[y,y2].reduce((a,d)=>a+_wkSets(d),0);
   parts.push({k:'回復',v:sets===0?30:sets<=15?25:sets<=30?18:12,max:30,note:sets?`この2日で${sets}セット`:'この2日はトレーニングなし'});
   const m=typeof _pmMeal==='function'?_pmMeal(y):null,tg=typeof _pmTarget==='function'?_pmTarget():null;
   if(m){let v=10;if(tg&&tg.kcal){const r=m.kcal/tg.kcal;v=r>=0.8&&r<=1.15?20:10;if(tg.protein&&m.p>=tg.protein*0.8)v+=10;}else v=m.p>=60?25:18;parts.push({k:'食事',v,max:30,note:`昨日 ${m.kcal.toLocaleString()}kcal・たんぱく質${m.p}g`});}
+  const sig=typeof lhBodySignal==='function'?lhBodySignal():null; // v2.141.0（B3）心拍の変動・安静時の心拍・手首の温度
+  if(sig)parts.push({k:'体のサイン',v:sig.v,max:20,note:sig.note});
   const sum=parts.reduce((a,p)=>a+p.v,0),max=parts.reduce((a,p)=>a+p.max,0);
   const score=Math.round(sum/max*100);
   const label=score>=80?'攻める日':score>=60?'いつもどおり':'軽めの日がおすすめ';
   if(typeof lhIsSick==='function'&&lhIsSick())return {score,label:'休む日',parts,partial:parts.length<3,sick:true}; // v2.125.0
   return {score,label,parts,partial:parts.length<3};
+}
+// v2.141.0（B3）ヘルスケアの体のサイン。自分のいつも（14日の真ん中）と比べる。データがなければ null
+function lhBodySignal(){
+  const H=db.health||{},t=todayStr();
+  const val=k=>{const a=(H[t]||{})[k],b=(H[_egDs(-1)]||{})[k];return a!=null?a:b!=null?b:null;};
+  const base=k=>{const L=[];for(let i=2;i<=15;i++){const v=(H[_egDs(-i)]||{})[k];if(v!=null&&isFinite(v))L.push(+v);}if(L.length<5)return null;L.sort((a,b)=>a-b);return L[Math.floor(L.length/2)];};
+  const hrv=val('hrv'),rhr=val('rhr'),wt=val('wristT'),bh=base('hrv'),br=base('rhr'),bt=base('wristT');
+  if(hrv==null&&rhr==null&&wt==null)return null;
+  let v=20;const notes=[];
+  if(hrv!=null&&bh){if(hrv<bh*0.85){v-=8;notes.push(`心拍の変動がいつもより低い（${Math.round(hrv)}ms／いつも${Math.round(bh)}ms）`);}else notes.push(`心拍の変動 ${Math.round(hrv)}ms（いつもどおり）`);}
+  if(rhr!=null&&br){if(rhr>br+5){v-=8;notes.push(`安静時の心拍がいつもより高い（${Math.round(rhr)}／いつも${Math.round(br)}）`);}else notes.push(`安静時の心拍 ${Math.round(rhr)}（いつもどおり）`);}
+  if(wt!=null&&bt&&wt-bt>=0.5){v-=4;notes.push('睡眠中の手首の温度がいつもより高い');}
+  if(!notes.length)return {v:15,note:'いつもの値がわかるまで（5日ほど）は目安です'};
+  return {v:Math.max(0,v),note:notes.join('・')};
 }
 function openConditionSheet(){
   const c=lhCondition();
@@ -13861,7 +13885,7 @@ function openConditionSheet(){
     <div class="training-sheet-title">今日の調子<button class="training-sheet-close" data-x>✕</button></div>
     <div class="cond-big"><b>${c.sick?'🤒':c.score}</b><span>${esc(c.label)}</span></div>
     <ul class="cond-list">${c.parts.map(p=>`<li><span class="cond-k">${p.k}</span><span class="cond-bar"><i style="width:${Math.round(p.v/p.max*100)}%"></i></span><span class="cond-v">${p.v}/${p.max}</span><small>${esc(p.note)}</small></li>`).join('')}</ul>
-    <p class="fr-lead">${c.partial?'睡眠や食事を記録すると、もっと正確になります。':''}睡眠・この2日のトレーニング量・昨日の食事から計算した目安です。体調が悪いときは無理をしないでください${lhCite('recovery')}</p>
+    <p class="fr-lead">${c.partial?'睡眠や食事を記録すると、もっと正確になります。':''}睡眠・この2日のトレーニング量・昨日の食事（ヘルスケアとつないでいれば心拍の変動なども）から計算した目安です。体調が悪いときは無理をしないでください${lhCite('recovery')}</p>
     ${c.score<60&&!c.sick?'<button type="button" class="vl-import-btn primary" id="cond-light">今日は軽めにする</button>':''}
     ${typeof lhSickCondHtml==='function'?lhSickCondHtml():''}`);
   el.querySelector('[data-x]').onclick=()=>el.remove();
@@ -13942,13 +13966,14 @@ function lhSameAsYesterday(k){
 }
 
 // ── 通知の設定（届くのはiPhoneアプリ版） ──
-function lhNotifySettings(){return Object.assign({bed:true,gym:false,gymTime:'18:00',meal:true,mealTime:'20:30'},db.settings.notify||{});}
+function lhNotifySettings(){return Object.assign({morning:true,morningTime:'',bed:true,gym:false,gymTime:'18:00',meal:true,mealTime:'20:30'},db.settings.notify||{});}
 function lhNotifyList(){
   const n=lhNotifySettings(),L=[];
   const p=lhSleepPromise();
   if(n.bed&&p&&p.bed){const m=(_egMin(p.bed)-30+1440)%1440;L.push({id:'bed',time:`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`,title:'そろそろ寝る準備を',body:`ねむりの約束は ${p.bed} です`});}
   if(n.gym&&n.gymTime)L.push({id:'gym',time:n.gymTime,title:'今日のトレーニング',body:'今日のメニューを確認しましょう'});
   if(n.meal&&n.mealTime)L.push({id:'meal',time:n.mealTime,title:'食事の記録',body:'今日の食事を記録しておきましょう'});
+  if(typeof lhMorningNotifyList==='function')try{L.push(...lhMorningNotifyList());}catch(e){} // v2.141.0 朝の通知（1回ずつ・3日分）
   return L;
 }
 function lhApplyNotify(ask){
@@ -13958,8 +13983,10 @@ function renderNotifySettings(){
   const el=document.getElementById('st-notify');if(!el)return;
   const n=lhNotifySettings(),p=lhSleepPromise(),native=!!(window.LH_NATIVE&&window.LH_NATIVE.scheduleNotifications);
   const row=(k,ic,lbl,sub,time)=>`<div class="st-row st-row-toggle"><span class="st-ic" style="background:#6366f1;">${ic}</span><div style="flex:1;min-width:0;"><div class="st-label">${lbl}</div><div style="font-size:11px;color:var(--fg3);">${sub}</div></div>${time?`<input type="time" class="nt-time" data-t="${time}" value="${esc(n[time])}">`:''}<label class="toggle"><input type="checkbox" data-nt="${k}" ${n[k]?'checked':''}><span class="toggle-slider"></span></label></div>`;
-  el.innerHTML=row('bed','🌙','寝る前',p?`約束（${esc(p.bed)}）の30分前`:'睡眠の画面で「ねむりの約束」を決めると届きます')+row('gym','🏋️','ジムの時間','今日のメニューのお知らせ','gymTime')+row('meal','🍽','食事の記録忘れ','記録がない日の夜に','mealTime')+`<div class="st-about-note">${native?'通知は端末に設定しました。':'通知はiPhoneアプリ版で届きます（Web版では設定だけ保存します）。'}</div>`;
-  const saveN=()=>{const v=lhNotifySettings();el.querySelectorAll('[data-nt]').forEach(c=>{v[c.dataset.nt]=c.checked;});el.querySelectorAll('.nt-time').forEach(i=>{if(i.value)v[i.dataset.t]=i.value;});db.settings.notify=v;save(db);lhApplyNotify(true);};
+  const mAuto=typeof lhMorningNotifyAuto==='function'?lhMorningNotifyAuto():'07:30';
+  const mRow=`<div class="st-row st-row-toggle"><span class="st-ic" style="background:#6366f1;">☀️</span><div style="flex:1;min-width:0;"><div class="st-label">朝のお知らせ</div><div style="font-size:11px;color:var(--fg3);">［今起きた］のボタンで起きた時刻を記録・今日の予定${n.morningTime?'':'（時刻はいつもの起きる時刻）'}</div></div><input type="time" class="nt-time" data-t="morningTime" data-auto="${esc(mAuto)}" value="${esc(n.morningTime||mAuto)}"><label class="toggle"><input type="checkbox" data-nt="morning" ${n.morning?'checked':''}><span class="toggle-slider"></span></label></div>`;
+  el.innerHTML=mRow+row('bed','🌙','寝る前',p?`約束（${esc(p.bed)}）の30分前`:'睡眠の画面で「ねむりの約束」を決めると届きます')+row('gym','🏋️','ジムの時間','今日のメニューのお知らせ','gymTime')+row('meal','🍽','食事の記録忘れ','記録がない日の夜に','mealTime')+`<div class="st-about-note">${native?'通知は端末に設定しました。':'通知はiPhoneアプリ版で届きます（Web版では設定だけ保存します）。'}</div>`;
+  const saveN=()=>{const v=lhNotifySettings();el.querySelectorAll('[data-nt]').forEach(c=>{v[c.dataset.nt]=c.checked;});el.querySelectorAll('.nt-time').forEach(i=>{if(i.value&&!(i.dataset.auto&&i.value===i.dataset.auto&&!v[i.dataset.t]))v[i.dataset.t]=i.value;});db.settings.notify=v;save(db);lhApplyNotify(true);};
   el.querySelectorAll('[data-nt],.nt-time').forEach(i=>i.onchange=saveN);
 }
 
@@ -14156,6 +14183,9 @@ function lhDayRecordsText(ds){
 [体] ${[hl.weight?`体重${hl.weight}kg`:'',hl.bodyFat?`体脂肪${hl.bodyFat}%`:'',hl.steps?`歩数${hl.steps}`:''].filter(Boolean).join(' ')||'記録なし'}
 [予定していたメニュー] トレーニング: ${tm?tm.replace(/\n/g,' / '):'なし'}｜食事: ${Object.keys(ML).filter(k=>mp[k]).map(k=>ML[k]+':'+mp[k]).join(' / ')||'なし'}`;
 }
+
+// v2.141.0: 朝の通知は中身が日ごとに変わるので、アプリを閉じた時に作り直す
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')try{lhApplyNotify(false);}catch(e){}});
 // ── 聞かれる前に提案する（v2.130.0） ─────────────────────────────
 // オーナー: 「ユーザーが何か気になって開いたら、聞く前にこちらからそれについて提案する状態が理想」
 // 1) 食事・睡眠・トレーニング・体重の画面を開いたら、いちばん上に「その画面のひとこと」を出す（記録から計算。AI は使わない＝無料ですぐ出る）
@@ -14654,7 +14684,7 @@ var LH_RC_ENTITLEMENT='premium';
 
   // ── ローカル通知（寝る前・ジム・食事。毎日決まった時刻） ──
   const LN=P.LocalNotifications;
-  const NT_IDS={bed:101,gym:102,meal:103};
+  const NT_IDS={bed:101,gym:102,meal:103,m0:111,m1:112,m2:113};
   if(LN){
     // ask=true のときだけ許可を聞く（起動時は聞かない。設定を変えた・約束を決めた ときに聞く）
     N.scheduleNotifications=async function(list,ask){
@@ -14665,7 +14695,9 @@ var LH_RC_ENTITLEMENT='premium';
         if(!list||!list.length)return;
         const perm=ask?await LN.requestPermissions():await LN.checkPermissions();
         if(perm&&perm.display&&perm.display!=='granted')return;
-        await LN.schedule({notifications:list.filter(n=>NT_IDS[n.id]&&/^\d{1,2}:\d{2}$/.test(n.time)).map(n=>{const[h,m]=n.time.split(':').map(Number);return{id:NT_IDS[n.id],title:n.title,body:n.body,schedule:{on:{hour:h,minute:m},allowWhileIdle:true}};})});
+        await LN.schedule({notifications:list.filter(n=>NT_IDS[n.id]&&(n.at instanceof Date||/^\d{1,2}:\d{2}$/.test(n.time))).map(n=>{
+          if(n.at instanceof Date)return{id:NT_IDS[n.id],title:n.title,body:n.body,actionTypeId:n.actionTypeId,extra:n.extra,schedule:{at:n.at,allowWhileIdle:true}}; // v2.141.0 朝の通知（1回ずつ）
+          const[h,m]=n.time.split(':').map(Number);return{id:NT_IDS[n.id],title:n.title,body:n.body,schedule:{on:{hour:h,minute:m},allowWhileIdle:true}};})});
       }catch(e){}
     };
     // v2.122.0: 1回だけの通知（お試しが終わる前のお知らせ）。許可を聞かない（許可済みのときだけ）
@@ -14677,6 +14709,9 @@ var LH_RC_ENTITLEMENT='premium';
         await LN.schedule({notifications:[{id,title,body,schedule:{at,allowWhileIdle:true}}]});return true;
       }catch(e){return false;}
     };
+    // v2.141.0: 朝の通知のボタン（［今起きた］［ほかの時刻］）。押すとアプリが開いて記録する
+    try{LN.registerActionTypes({types:[{id:'lw_morning',actions:[{id:'woke_now',title:'今起きた',foreground:true},{id:'woke_other',title:'ほかの時刻',foreground:true}]}]});}catch(e){}
+    try{LN.addListener('localNotificationActionPerformed',a=>{try{const x=a&&a.notification&&a.notification.extra;if(x&&x.kind==='morning'&&typeof lhMorningAction==='function')setTimeout(()=>lhMorningAction(a.actionId,x),300);}catch(e){}});}catch(e){}
     try{if(typeof lhApplyNotify==='function')lhApplyNotify();if(typeof renderNotifySettings==='function')renderNotifySettings();}catch(e){}
   }
 
@@ -15053,8 +15088,11 @@ async function lgShare(code){
 //   - 歩数: その日の合計で上書き（ヘルスケアが正しい）
 //   - 体重・体脂肪: その日に手で入れた値がなければ入れる
 //   - 睡眠: その夜の記録がなければ、寝た時刻と起きた時刻を入れる（db.sleep の日付＝寝始めた夜の日付）
-var LH_HEALTH_NATIVE=false;
+var LH_HEALTH_NATIVE=true; // v2.141.0 1.0.2 からオン（審査中の 1.0.1 には部品が入っていないので、何も起きない）
 const HS_KEY='lh_health_sync';
+// v2.141.0（B2）: 睡眠の段階・心拍の変動（HRV）・安静時の心拍・呼吸数・手首の温度・ワークアウトも読む
+var LH_HS_READ=['steps','sleep','weight','bodyFat','heartRateVariability','restingHeartRate','respiratoryRate','appleSleepingWristTemperature','workouts'];
+var LH_HS_WK_STRENGTH=/strength|weightlifting|coreTraining|crossTraining|functional|calisthenics|benchPress|deadlift|latPullDown|barbell|dumbbell|bootCamp|highIntensity/i;
 function lhHealthPlugin(){try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Health||null;}catch(e){return null;}}
 function lhHealthAvailable(){return LH_HEALTH_NATIVE&&!!lhHealthPlugin();}
 function _hsState(){try{return JSON.parse(localStorage.getItem(HS_KEY)||'null')||{};}catch(e){return {};}}
@@ -15065,7 +15103,7 @@ async function lhHealthConnect(){
   const H=lhHealthPlugin();if(!H)return false;
   try{
     const av=await H.isAvailable();if(av&&av.available===false){showToast('この iPhone ではヘルスケアを使えません');return false;}
-    await H.requestAuthorization({read:['steps','sleep','weight','bodyFat'],write:[]});
+    await H.requestAuthorization({read:LH_HS_READ,write:[]});
     const s=_hsState();s.on=true;s.since=s.since||new Date().toISOString();_hsSave(s);
     const n=await lhHealthSync(true);
     showToast(n?`ヘルスケアから ${n}件 読み込みました`:'ヘルスケアとつなぎました');
@@ -15112,6 +15150,41 @@ async function lhHealthSync(force,days){
       db.sleep[key]=Object.assign({},cur,{bedtime:cur.bedtime||_hsHM(x.s),wakeTime:cur.wakeTime||_hsHM(x.e),src:'health'});n++;
     });
   }catch(e){}
+  // v2.141.0: 睡眠の段階（深い・浅い・レム・途中で起きた）を夜ごとに分で足す
+  try{
+    const {samples}=await H.readSamples(Object.assign({dataType:'sleep',limit:2000},range));
+    const st={};
+    (samples||[]).forEach(x=>{
+      const add=(stage,a,b)=>{const k=/deep/i.test(stage)?'deep':/rem/i.test(stage)?'rem':/light|core/i.test(stage)?'light':/awake/i.test(stage)?'awake':null;if(!k)return;const mins=(b-a)/60000;if(!(mins>0))return;const key=fmt(new Date(a-12*3600000));(st[key]||(st[key]={deep:0,rem:0,light:0,awake:0}))[k]+=mins;};
+      const a=new Date(x.startDate).getTime(),b=new Date(x.endDate).getTime();
+      if(x.sleepState)add(String(x.sleepState),a,b);
+      else if(Array.isArray(x.stages)){let t=a;x.stages.forEach(g=>{const e=t+(+g.durationMinutes||0)*60000;add(String(g.stage),t,e);t=e;});}
+    });
+    Object.entries(st).forEach(([key,v])=>{
+      if(v.deep+v.rem+v.light<60)return; // 段階のデータがない夜（Apple Watch なし）
+      const r={deep:Math.round(v.deep),rem:Math.round(v.rem),light:Math.round(v.light),awake:Math.round(v.awake)};
+      if(!db.sleep)db.sleep={};const cur=db.sleep[key]||{};
+      if(JSON.stringify(cur.stages)!==JSON.stringify(r)){db.sleep[key]=Object.assign({},cur,{stages:r});n++;}
+    });
+  }catch(e){}
+  // v2.141.0: 心拍の変動（HRV・その日の平均 ms）・安静時の心拍・呼吸数・手首の温度（その日の値）
+  for(const [type,key,how] of [['heartRateVariability','hrv','avg'],['restingHeartRate','rhr','last'],['respiratoryRate','resp','avg'],['appleSleepingWristTemperature','wristT','last']]){
+    try{
+      const {samples}=await H.readSamples(Object.assign({dataType:type,limit:1000},range));
+      const by={};(samples||[]).forEach(x=>{const v=+x.value;if(!isFinite(v)||!v)return;const ds=fmt(new Date(x.endDate||x.startDate));(by[ds]||(by[ds]=[])).push({v,t:x.endDate||x.startDate});});
+      Object.entries(by).forEach(([ds,L])=>{
+        const v=how==='avg'?L.reduce((a,b)=>a+b.v,0)/L.length:L.sort((a,b)=>a.t<b.t?-1:1)[L.length-1].v;
+        const r=key==='wristT'?Math.round(v*100)/100:Math.round(v*10)/10;
+        const h=hd(ds);if(h[key]!==r){h[key]=r;n++;}
+      });
+    }catch(e){}
+  }
+  // v2.141.0: ワークアウト（Apple Watch など）。筋トレの種類なら、その日に記録がなくても「トレーニングした日」として回復の計算に使う
+  try{
+    const {workouts}=await H.queryWorkouts(Object.assign({limit:200},range));
+    const by={};(workouts||[]).forEach(w=>{const ds=fmt(new Date(w.startDate));(by[ds]||(by[ds]=[])).push({type:String(w.workoutType||'other'),min:Math.round((+w.duration||0)/60),kcal:Math.round(+w.totalEnergyBurned||0),str:LH_HS_WK_STRENGTH.test(String(w.workoutType||''))});});
+    Object.entries(by).forEach(([ds,L])=>{const h=hd(ds);const j=JSON.stringify(L);if(JSON.stringify(h.wk)!==j){h.wk=L;n++;}});
+  }catch(e){}
   s.at=Date.now();s.last=n;_hsSave(s);
   if(n){save(db);try{if(typeof renderHomeHero==='function')renderHomeHero();if(typeof renderCal==='function')renderCal();}catch(e){}}
   return n;
@@ -15131,8 +15204,8 @@ function openHealthSync(){
   const when=s.at?new Date(s.at):null;
   ov.innerHTML=`<div class="aic-sheet" role="dialog" aria-modal="true" aria-labelledby="hs-title">
     <div class="training-sheet-title" id="hs-title">❤️ ヘルスケアとつなぐ<button class="training-sheet-close" data-x aria-label="閉じる">✕</button></div>
-    <p class="lg-lead">iPhone の「ヘルスケア」から、<b>歩数・睡眠・体重・体脂肪</b>を自動で読み込みます。手で入れる手間がへります。</p>
-    <div class="lg-box"><div class="lg-box-h">読み込むもの</div><p>歩数（1日の合計）・睡眠（寝た時刻と起きた時刻）・体重・体脂肪率</p>
+    <p class="lg-lead">iPhone の「ヘルスケア」から、<b>歩数・睡眠・体重・体脂肪</b>などを自動で読み込みます。手で入れる手間がへり、Apple Watch をつけている人は<b>睡眠の深さ・心拍の変動</b>も「今日の判断」に使います。</p>
+    <div class="lg-box"><div class="lg-box-h">読み込むもの</div><p>歩数（1日の合計）・睡眠（寝た時刻と起きた時刻・深い/浅い/レムの長さ）・体重・体脂肪率・心拍の変動（HRV）・安静時の心拍・呼吸数・睡眠中の手首の温度・ワークアウト（種類・時間・消費カロリー）</p>
       <div class="lg-box-h">しないこと</div><p>ヘルスケアへの書き込み・広告への利用。読み込んだ値は端末の中の記録に入れるだけで、運営者のサーバーには送りません（AI に相談したときに、その内容と一緒に送ることはあります）</p></div>
     ${s.on?`<p class="lg-note">つながっています${when?`（最後に読み込んだ時刻 ${when.getMonth()+1}/${when.getDate()} ${_hsHM(when)}）`:''}</p>
       <button type="button" class="aic-ok hs-now">今すぐ読み込む</button>
@@ -15652,7 +15725,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 //  db.outcome[日付] = {
 //    p: その日の「今日の判断」（トレーニングする前の最後の提案）{mode,intens,head,score,title,areas}
 //    d: 結果（次の日に確定）{did:やったか, sets:セット数, areas:鍛えた部位, follow:提案どおりか(true/false/null)}
-//    s: その日の数字 {sleepH:その夜の睡眠, prot:たんぱく質の目標比, kcal:カロリーの目標比}
+//    s: その日の数字 {sleepH:その夜の睡眠, prot:たんぱく質の目標比, kcal:カロリーの目標比, hrv/rhr:翌朝の心拍の変動・安静時の心拍, deep:深い睡眠の分（ヘルスケアがあるときだけ）}
 //    f: 翌朝の感想 'hard'|'ok'|'easy'（朝の「起きましたか？」の小窓で聞く）
 //  }
 //  ・使い道: 感想を「今日の判断」の強さに反映（きつかったが続けば上げない・楽が続けば上げる）、AIトレーナーに最近の流れを渡す
@@ -15690,6 +15763,8 @@ function lhOutcomeFinalize(){
     const nd={did:sets>0,sets,areas,follow};
     const sh=typeof _pmSleepH==='function'?_pmSleepH(ds):null,m=typeof _pmMeal==='function'?_pmMeal(ds):null,tg=typeof _pmTarget==='function'?_pmTarget():null;
     const ns={sleepH:sh!=null?Math.round(sh*10)/10:null,prot:m&&tg&&tg.protein?Math.round(m.p/tg.protein*100)/100:null,kcal:m&&tg&&tg.kcal?Math.round(m.kcal/tg.kcal*100)/100:null};
+    {const nx=(db.health||{})[(()=>{const d=new Date(ds+'T00:00:00');d.setDate(d.getDate()+1);return fmt(d);})()]||{},stg=((db.sleep||{})[ds]||{}).stages; // v2.141.0 ヘルスケアがあれば翌朝の体のサインも
+      if(nx.hrv!=null)ns.hrv=nx.hrv;if(nx.rhr!=null)ns.rhr=nx.rhr;if(stg)ns.deep=stg.deep;}
     if(JSON.stringify(o.d)!==JSON.stringify(nd)||JSON.stringify(o.s)!==JSON.stringify(ns)){o.d=nd;o.s=ns;ch=true;}
   });
   // 古いものを消す
@@ -15757,6 +15832,74 @@ function lhFeelAsk(){
 function _ocTry(n){if(lhFeelAsk())return;if(n>0&&lhFeelPending())setTimeout(()=>_ocTry(n-1),3000);}
 setTimeout(()=>_ocTry(15),4000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>_ocTry(3),2500);});
+// ── 朝の通知（v2.141.0・やることリスト B4/B5） ─────────────────────────────
+// いつも起きる時刻に「おはようございます」を通知する。通知のボタン［今起きた］で、そのまま起きた時刻を記録する
+// （寝た時刻は morning.js の推測を入れる）。［ほかの時刻］は朝の小窓を開く。本文には今日の予定と寝る時刻をのせる。
+// 通知の中身は前もって決めておく必要があるので、アプリを開いた時・閉じた時に、これから3日分を作り直す。
+// 実際の「今日の判断」（睡眠や疲れを見た判断）はアプリを開くと出る。
+// ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない
+
+function _mnDs(base,n){const d=new Date(base+'T00:00:00');d.setDate(d.getDate()+n);return fmt(d);}
+// 通知する時刻: 自分で決めた時刻 → いつもの起きる時刻 → ねむりの約束の起きる時刻 → 7:30
+function lhMorningNotifyAuto(){
+  const ty=typeof lhTypicalSleep==='function'?lhTypicalSleep('wakeTime'):null;
+  const p=typeof lhSleepPromise==='function'?lhSleepPromise():null;
+  const t=ty||(p&&p.wake)||'07:30';
+  return /^\d{1,2}:\d{2}$/.test(t)?t.padStart(5,'0'):'07:30';
+}
+function lhMorningNotifyTime(){const n=typeof lhNotifySettings==='function'?lhNotifySettings():{};return n.morningTime||lhMorningNotifyAuto();}
+// その日の朝の本文（今日の予定・寝る時刻）
+function lhMorningNotifyBody(ds){
+  const L=[];
+  const menu=(db.trainingMenus||{})[ds];
+  if(menu&&typeof lhMenuTitle==='function')L.push(`トレーニング: ${lhMenuTitle(menu)}`);
+  const p=typeof lhSleepPromise==='function'?lhSleepPromise():null;
+  if(p&&p.bed)L.push(`寝る: ${p.bed}`);
+  const head=L.length?'今日 '+L.join('・')+'。':'';
+  return head+'起きた時刻はボタンで記録できます';
+}
+// これから3日分の朝の通知 [{id:'m0',at,title,body,actionTypeId,extra}]
+function lhMorningNotifyList(){
+  const n=typeof lhNotifySettings==='function'?lhNotifySettings():{};
+  if(n.morning===false)return [];
+  const now=_msNow(),t=lhMorningNotifyTime(),[h,m]=t.split(':').map(Number),L=[];
+  for(let i=0;i<3;i++){
+    const ds=_mnDs(todayStr(),i),night=_mnDs(ds,-1);
+    if(((db.sleep||{})[night]||{}).wakeTime)continue; // もう記録した朝は出さない
+    const at=new Date(ds+'T00:00:00');at.setHours(h,m,0,0);
+    if(at<=now)continue;
+    L.push({id:'m'+i,at,title:'おはようございます',body:lhMorningNotifyBody(ds),actionTypeId:'lw_morning',extra:{kind:'morning',ds}});
+  }
+  return L;
+}
+// ［今起きた］: 起きた時刻＝今。寝た時刻は推測（すでに記録があればそのまま）
+function lhMorningRecordNow(){
+  const now=_msNow(),h=now.getHours();
+  if(h<4||h>=15){if(typeof lhMorningAsk==='function')lhMorningAsk(true);return false;}
+  const night=_egDs(-1);
+  if(!db.sleep)db.sleep={};
+  const s=db.sleep[night]=Object.assign({},db.sleep[night]||{});
+  s.wakeTime=_msHM(now);
+  let guessed='';
+  if(!s.bedtime){const g=lhGuessBed(night);if(g&&g.src){s.bedtime=g.t;guessed=g.t;}}
+  if(!s.src)s.src='notify';
+  save(db);try{localStorage.setItem(LH_MS_ASKED,todayStr());}catch(e){}
+  document.getElementById('ms-sheet')?.remove();
+  const mm=typeof _lhSleepMin==='function'?_lhSleepMin(s):null;
+  showToast(`${s.wakeTime} に起きたと記録しました`+(mm!=null?`（睡眠 ${Math.floor(mm/60)}時間${mm%60?mm%60+'分':''}${guessed?'・寝た時刻は推測':''}）`:''));
+  try{if(typeof renderHomeHero==='function')renderHomeHero();}catch(e){}
+  try{if(typeof _muTry==='function')setTimeout(()=>_muTry(4),1500);}catch(e){}
+  if(typeof lhApplyNotify==='function')lhApplyNotify(false);
+  return true;
+}
+// 通知のボタンが押された（native.js から呼ぶ）
+function lhMorningAction(actionId,extra){
+  if(!extra||extra.kind!=='morning')return false;
+  if(extra.ds&&extra.ds!==todayStr()){if(typeof lhMorningAsk==='function')lhMorningAsk(true);return false;} // 前の日の通知を後から押した
+  if(actionId==='woke_now')return lhMorningRecordNow();
+  setTimeout(()=>{if(typeof lhMorningAsk==='function'&&lhMorningShouldAsk())lhMorningAsk(true);},600);
+  return true;
+}
 </script>
 <div id="lu-overlay" hidden style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;"></div>
 <div id="share-pv-modal" class="share-pv-modal" hidden>
