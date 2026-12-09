@@ -2311,7 +2311,19 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
 .tp-gap{font-size:13px;background:rgba(245,158,11,.1);border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.6;}
 .tp-gap .vl-import-btn{margin-top:8px;width:100%;}
 .tp-btns{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
-.hh-ready .hh-t-title{font-size:clamp(17px,5vw,24px);}
+/* v2.134.0 今日の判断とトレーニング開始を1枚に */
+.hh-today{position:relative;overflow:hidden;border-radius:22px;background:var(--hh-ready);padding:14px 14px 12px;}
+.hh-today .hh-td-main{position:relative;display:flex;flex-direction:column;min-height:112px;cursor:pointer;padding-right:56px;}
+.hh-today .hh-t-lbl{color:var(--accent);}
+.hh-today .hh-t-title{font-size:clamp(20px,6vw,26px);}
+.hh-today .hh-t-sub{max-width:100%;font-size:12px;}
+.hh-td-menu{position:relative;z-index:1;margin-top:6px;font-size:12px;font-weight:700;color:var(--fg);}
+.hh-today .hh-blob{background:var(--hh-ready-b);right:-40px;bottom:-30px;}
+.hh-today .hh-body{right:0;bottom:0;}
+.hh-td-btns{position:relative;z-index:1;display:flex;gap:8px;margin-top:10px;}
+.hh-td-go{flex:1;padding:12px 10px;border-radius:14px;border:none;background:var(--accent);color:#fff;font-size:15px;font-weight:800;}
+.hh-today.rest .hh-td-go{background:transparent;color:var(--accent);border:1.5px solid var(--accent);font-size:13px;}
+.hh-td-more{flex:none;padding:12px 14px;border-radius:14px;border:1px solid rgba(79,70,229,.25);background:rgba(255,255,255,.6);color:var(--accent);font-size:13px;font-weight:700;}
 </style>
 </head>
 <body>
@@ -3865,7 +3877,7 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='12862088cd'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='63299045c2'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -12975,8 +12987,8 @@ function renderHomeHero(){
     if(MM_PARTS.some(p=>s[p.k].last)){readyHead=ready.length?ready.slice(0,2).join('・'):'今日は休みでOK';readySub=ready.length?'がやりごろ':'回復中の部位が多い日';}
   }
   // v2.134.0: 体調・調子・回復・今週の残り・今日の予定をまとめた「今日の判断」を出す（メニューと食い違わないように）
-  let readyLbl='今日のやりごろ';
-  if(typeof lhTodayPlan==='function'){try{const tp=lhTodayPlan();readyLbl='今日の判断';readyHead=tp.head;readySub=tp.mode==='rest'||tp.mode==='done'?(tp.sick?'体調を優先':'食事と睡眠で回復'):tp.mode==='swap'?'予定の部位は回復中':tp.intens==='light'?`調子${tp.score}・重さを1割下げる`:tp.intens==='push'?`調子${tp.score}・重さを上げられる`:`調子${tp.score}・前回と同じ重さで`;}catch(e){}}
+  let readyLbl='今日のやりごろ',tpMode='',tdMenu=trainSub;
+  if(typeof lhTodayPlan==='function'){try{const tp=lhTodayPlan();tpMode=tp.mode;readyLbl='今日の判断';readyHead=tp.head;if(!done&&tp.menu){const ex=tp.menu.split('\n').slice(1).map(l=>l.replace(/^[・\-\s]+/,'').replace(/[\s　]+\d+\s*[×x].*$/,'').trim()).filter(Boolean);tdMenu=tp.mode==='swap'?`予定：${tp.title}`:ex.length?ex.slice(0,3).join('・')+(ex.length>3?` ほか${ex.length-3}種目`:''):trainSub;}readySub=tp.mode==='rest'||tp.mode==='done'?(tp.sick?'体調を優先':'食事と睡眠で回復'):tp.mode==='swap'?'予定の部位は回復中':tp.intens==='light'?`調子${tp.score}・重さを1割下げる`:tp.intens==='push'?`調子${tp.score}・重さを上げられる`:`調子${tp.score}・前回と同じ重さで`;}catch(e){}}
   const ran={img:'assets/characters/01_Ran_pointing.png'}; // ランがAIトレーナーの顔
   // 食事・睡眠・体重
   const m=typeof _pmMeal==='function'?_pmMeal(t):null,tg=typeof _pmTarget==='function'?_pmTarget():null;
@@ -12991,9 +13003,9 @@ function renderHomeHero(){
   small.push(['health','hh-weight','体重',wt?`<b>${wt.w.toFixed(1)}</b><small>kg${wToday?'':'（今日まだ）'}</small>`:'<small>記録する</small>','⚖️',wToday,'']);
   const sc=[['voice','🎤','話して<br>記録'],['find','🔍','種目を<br>探す'],['plan','📅','週間<br>プランナー'],['album','📷','食事の<br>アルバム']]; // v2.131.0: AIは下のボタン、レポートは分析タブにあるので外した
   el.innerHTML=`${typeof lhBuddyStripHtml==='function'?lhBuddyStripHtml():''}<div class="hh-status">${pills.join('')}</div>
-    <div class="hh-grid2">
-      <button type="button" class="hh-tile hh-train" id="hh-train"><span class="hh-t-lbl">LET'S GO</span><span class="hh-t-title">トレーニング<br>開始</span><span class="hh-t-sub">${esc(trainSub)}</span><span class="hh-blob"></span><img class="hh-ran" src="${esc(ran.img)}" alt="" onerror="this.style.display='none'"></button>
-      <button type="button" class="hh-tile hh-ready" id="hh-ready"><span class="hh-t-lbl">${readyLbl}</span><span class="hh-t-title">${esc(readyHead)}</span><span class="hh-t-sub">${esc(readySub)}</span><span class="hh-blob"></span><span class="hh-body">${typeof mmSvg==='function'?mmSvg('f',fill,44,92,'筋肉マップ'):''}</span></button>
+    <div class="hh-today${tpMode==='rest'?' rest':''}" id="hh-today"><!-- v2.134.0: 今日の判断とトレーニング開始を1枚に -->
+      <div class="hh-td-main" id="hh-ready" role="button" tabindex="0" aria-label="今日の判断の詳しい内容"><span class="hh-t-lbl">${readyLbl}</span><span class="hh-t-title">${esc(readyHead)}</span><span class="hh-t-sub">${esc(readySub)}</span><span class="hh-td-menu">${esc(tdMenu)}</span><span class="hh-blob"></span><span class="hh-body">${typeof mmSvg==='function'?mmSvg('f',fill,44,92,'筋肉マップ'):''}</span></div>
+      <div class="hh-td-btns"><button type="button" class="hh-td-go" id="hh-train">${tpMode==='done'?'＋ 続けて記録する':tpMode==='rest'?'それでもトレーニングする':'▶ トレーニング開始'}</button><button type="button" class="hh-td-more" id="hh-more">詳しく ›</button></div>
     </div>
     <div class="hh-grid3">${small.map(([k,c,l,v,ic,ok,dots])=>`<button type="button" class="hh-tile hh-small ${c}${ok?' ok':''}" data-go="${k}"><span class="hh-s-lbl">${l}${ok?' <span class="hh-ok" aria-label="今日の記録OK">✓</span>':''}</span>${dots||''}<span class="hh-s-val">${v}</span><span class="hh-s-ic" aria-hidden="true">${ic}</span></button>`).join('')}</div>
     <div class="hh-row">${sc.map(([k,ic,l])=>`<button type="button" class="hh-sc" data-sc="${k}"><span class="hh-sc-ic" aria-hidden="true">${ic}</span><span class="hh-sc-l">${l}</span></button>`).join('')}</div>`;
@@ -13001,7 +13013,8 @@ function renderHomeHero(){
   el.querySelector('#hh-buddy')?.addEventListener('click',()=>{if(typeof lhOpenBuddy==='function')lhOpenBuddy();});
   el.querySelector('#hh-cond')?.addEventListener('click',()=>{if(typeof openConditionSheet==='function')openConditionSheet();});
   el.querySelectorAll('[data-stk]').forEach(b=>b.onclick=()=>lhOpenStreakSheet());
-  el.querySelector('#hh-ready').onclick=()=>{if(typeof lhOpenTodaySheet==='function'){lhOpenTodaySheet();return;}window._anaView='muscle';switchToTab('ana');};
+  const _openTp=()=>{if(typeof lhOpenTodaySheet==='function'){lhOpenTodaySheet();return;}window._anaView='muscle';switchToTab('ana');};
+  el.querySelector('#hh-ready').onclick=_openTp;el.querySelector('#hh-ready').onkeydown=e=>{if(e.key==='Enter')_openTp();};el.querySelector('#hh-more').onclick=_openTp;
   if(typeof renderTodayTips==='function')renderTodayTips();
   el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>_hhGo(b.dataset.go));
   el.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{
