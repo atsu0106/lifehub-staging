@@ -2349,6 +2349,18 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
 .mu-rough{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--fg3);}
 .meal-sec .mu-rough{margin-top:8px;}
 .mu-size{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--fg);font:inherit;font-size:13px;cursor:pointer;}
+
+/* v2.142.0 設定を iPhone の設定のように（settings-nav.js） */
+#stn-menu .stn-card{margin-bottom:18px;}
+.stn-row .stn-lbl{flex:1;min-width:0;display:flex;flex-direction:column;}
+.stn-row .stn-lbl small{font-size:11px;color:var(--fg3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stn-row .stn-val{font-size:13px;color:var(--fg3);margin-left:auto;white-space:nowrap;}
+.stn-search{margin:2px 0 14px;}
+.stn-search input{width:100%;box-sizing:border-box;border:none;border-radius:10px;padding:9px 12px;font-size:16px;background:var(--surface2);color:var(--fg);outline:none;}
+.stn-back{border:none;background:none;color:var(--accent);font-size:16px;font-weight:600;padding:0 8px 0 0;cursor:pointer;}
+.stn-hide{display:none!important;}
+/* v2.142.0: 食事の「いつもの？」・昨日の感想の小窓は、ほかの画面（設定など）が開いている間はかくす（meal-usual.js が付ける） */
+.mu-pop.mu-wait{display:none!important;}
 </style>
 </head>
 <body>
@@ -3315,7 +3327,7 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
         <div class="st-about-note">動画の検索・表示に YouTube API Services を使っています。<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube利用規約</a>・<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Googleプライバシーポリシー</a>が適用されます。AIの答えは医療アドバイスではありません。<button type="button" class="lh-cite" data-cite="">健康情報の出典 ›</button></div>
       </div>
 
-      <p style="text-align:center;font-size:11px;color:var(--fg3);margin:16px 0 4px;">LifeWith v2.119.1 <span style="opacity:.6;">build <span id="lh-build"></span></span></p>
+      <p style="text-align:center;font-size:11px;color:var(--fg3);margin:16px 0 4px;">LifeWith <span id="lh-ver"></span> <span style="opacity:.6;">build <span id="lh-build"></span></span></p>
       <div style="height:8px;"></div>
     </div><!-- /.settings-body -->
 
@@ -3908,7 +3920,7 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='ee3eda946b'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='238ff914ee'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -6931,6 +6943,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.142.0',d:'設定を iPhone の設定のように整理しました。最初は項目の一覧だけで、押すとその画面に進みます。上の検索で、設定の項目を名前で探せます。ほかに、食事の「いつもの？」の小窓が設定などの画面に重なって出ていたのを直しました。Apple Watch がない iPhone でも、ヘルスケアの「ベッドにいた時間」から睡眠が入るようにしました'},
   {v:'v2.141.0',d:'朝のお知らせを追加しました（iPhoneアプリ版）。いつも起きる時刻に「おはようございます」と通知が届き、［今起きた］を押すと、起きた時刻と寝た時刻をその場で記録できます。朝の「起きましたか？」は、起きる時刻の目安の1時間前から聞くようにしました（夜中にアプリを開いたときは聞きません）。通知には今日のトレーニングの予定と寝る時刻ものせます。設定の通知で時刻を変えたり、オフにしたりできます。ヘルスケアとつなげるようにもしました（iPhoneアプリ版・任意）。Apple Watch をつけている人は、睡眠の深さ・心拍の変動・安静時の心拍も「今日の調子」に入り、いつもより疲れている日は軽めを提案します。読み込んだ値は端末の中だけに保存します'},
   {v:'v2.140.0',d:'トレーニングした次の朝に「昨日のトレーニングはきつかった？ちょうどいい？楽だった？」を1タップで聞くように。感想に合わせて今日の判断の強さを調整します（きつかったが続けば軽めに、楽が続けば重さを上げる）。提案どおりにできたかもアプリの中に記録して、AIトレーナーが続けやすい提案に生かします。この記録はあなたの端末の中だけにあり、外には送りません'},
   {v:'v2.139.0',d:'キーボードと入力欄が重なるバグを、すべての画面で直しました（食事の追加・体のデータ・サプリなど）。どの画面でも入力欄がキーボードの上に来るように、実際の位置を測って合わせます。AIトレーナーが記録や保存をした時に「応答を取得できませんでした」と出ることがあったのも直しました'},
@@ -7019,6 +7032,7 @@ const CHANGELOG=[
   {v:'v1.0.1',d:'AIチャットをボトムシート表示に変更'},
   {v:'v1.0',d:'初期リリース'},
 ];
+try{const v=document.getElementById('lh-ver');if(v)v.textContent=CHANGELOG[0].v;}catch(e){} // v2.141.3 設定のいちばん下の版（手で書いていたので古いままだった）
 (()=>{
   const hist=document.getElementById('hist-list');
   CHANGELOG.forEach(item=>{
@@ -15141,9 +15155,12 @@ async function lhHealthSync(force,days){
   try{
     const {samples}=await H.readSamples(Object.assign({dataType:'sleep',limit:1000},range));
     const asleep=(samples||[]).filter(x=>!x.sleepState||!/awake|inBed|in_bed/i.test(String(x.sleepState))).map(x=>({s:new Date(x.startDate),e:new Date(x.endDate)})).filter(x=>x.e>x.s).sort((a,b)=>a.s-b.s);
-    const nights=[];
-    asleep.forEach(x=>{const l=nights[nights.length-1];if(l&&x.s-l.e<3*3600000){if(x.e>l.e)l.e=x.e;}else nights.push({s:x.s,e:x.e});});
-    nights.filter(x=>x.e-x.s>=2*3600000).forEach(x=>{
+    const merge=L=>{const N=[];L.forEach(x=>{const l=N[N.length-1];if(l&&x.s-l.e<3*3600000){if(x.e>l.e)l.e=x.e;}else N.push({s:x.s,e:x.e});});return N.filter(x=>x.e-x.s>=2*3600000);};
+    const nights=merge(asleep);
+    // v2.141.3: Apple Watch がない iPhone だけの人は「ベッドにいた時間」（睡眠スケジュール）しかない → 眠っていた記録がない夜はそれを使う
+    const keyOf=x=>fmt(new Date(x.s.getTime()-12*3600000)),have=new Set(nights.map(keyOf));
+    merge((samples||[]).filter(x=>/inBed|in_bed/i.test(String(x.sleepState||''))).map(x=>({s:new Date(x.startDate),e:new Date(x.endDate)})).filter(x=>x.e>x.s).sort((a,b)=>a.s-b.s)).forEach(x=>{if(!have.has(keyOf(x)))nights.push(x);});
+    nights.forEach(x=>{
       const key=fmt(new Date(x.s.getTime()-12*3600000)); // 寝始めた夜の日付（夜中の1時に寝ても前の日）
       if(!db.sleep)db.sleep={};
       const cur=db.sleep[key]||{};
@@ -15568,7 +15585,7 @@ function lhMorningShouldAsk(){
   const night=_egDs(-1);const s=(db.sleep||{})[night]||{};
   return !s.wakeTime;
 }
-function _msBusy(){return [...document.querySelectorAll('.training-sheet,.aic-ov,#mo-ann,#mo-char-intro,.onb-ov,#lu-overlay')].some(e=>!e.hidden&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden');}
+function _msBusy(){return [...document.querySelectorAll('.training-sheet,.aic-ov,.overlay,.onb-ov,#lu-overlay')].some(e=>!e.hidden&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden');}
 function lhMorningAsk(force){
   if(!force&&(!lhMorningShouldAsk()||_msBusy()))return false;
   const now=_msNow(),night=_egDs(-1),nowT=_msHM(now);
@@ -15731,6 +15748,9 @@ setTimeout(()=>_muTry(24),3000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>_muTry(4),1500);});
 // 食事の画面: まだ何もない食事に「量だけ 少なめ・ふつう・多め」（v2.138.0）
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#ml-list .mu-size');if(!b)return;lhRoughRecord(st.mlDate||todayStr(),b.dataset.k,b.dataset.s);});
+
+// v2.142.0: ほかの画面（設定・記録の画面など）が開いている間は、小窓（いつもの？・昨日の感想）をかくす。閉じたらまた出す
+setInterval(()=>{const L=document.querySelectorAll('.mu-pop');if(!L.length)return;const b=typeof _msBusy==='function'&&_msBusy();L.forEach(e=>e.classList.toggle('mu-wait',b));},400);
 // ── 提案と結果の記録（v2.140.0） ─────────────────────────────
 // オーナー:「どうやってユーザーの情報を集めようかな。その情報が一番の武器になると思ってる」→「作って計画にも入れといて」
 // 武器になるのは「提案した → やった／やらなかった → どう感じた・何が良くなった」の流れ。まずは端末の中だけに記録する（サーバーには送らない）
@@ -15879,6 +15899,7 @@ function lhMorningNotifyList(){
   for(let i=0;i<3;i++){
     const ds=_mnDs(todayStr(),i),night=_mnDs(ds,-1);
     if(((db.sleep||{})[night]||{}).wakeTime)continue; // もう記録した朝は出さない
+    if(i===0&&localStorage.getItem(LH_MS_ASKED)===todayStr())continue; // 今朝はもう小窓で聞いた（「あとで」を含む）
     const at=new Date(ds+'T00:00:00');at.setHours(h,m,0,0);
     if(at<=now)continue;
     L.push({id:'m'+i,at,title:'おはようございます',body:lhMorningNotifyBody(ds),actionTypeId:'lw_morning',extra:{kind:'morning',ds}});
@@ -15895,6 +15916,114 @@ function lhMorningAction(actionId,extra){
   setTimeout(()=>{if(typeof lhMorningAsk==='function')lhMorningAsk(true);},400);
   return true;
 }
+// ── 設定を iPhone の「設定」のように整理（v2.142.0） ─────────────────────────────
+// オーナー:「アプリの設定画面の項目が多くなってきたから（iPhone の設定画面の）こんな感じで整理したい」
+// 最初は項目の一覧（グループごとの角丸のカード）だけ。押すとその項目の画面に進み、左上の「‹ 設定」で戻る。上に検索。
+// 中身（各行の HTML・ID・動き）は今までのまま。.settings-body の見出し（.st-sec）ごとにページへ移すだけなので、ほかのJSは変えなくてよい。
+// ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない
+var LH_STN_PAGES=[
+  // [ページのキー, 一覧での名前, アイコン, 色, 入れる見出し（.st-sec の文字）]
+  ['notify','通知','🔔','#ef4444',['通知']],
+  ['chars','AIキャラクター','🤖','#8b5cf6',['AIキャラクター']],
+  ['look','画面と操作','🎨','#3b82f6',['外観','ナビゲーション']],
+  ['features','表示する機能','🧩','#10b981',['表示する機能']],
+  ['link','連携・取り込み','🔗','#0ea5e9',['AI・連携']],
+  ['security','パスコード','🔒','#64748b',['セキュリティ']],
+  ['data','データとバックアップ','💾','#f59e0b',['データ']],
+  ['other','ゲームとアップデート履歴','🎮','#ec4899',['その他']],
+  ['about','このアプリについて','ℹ️','#6b7280',['このアプリについて']],
+];
+// 一覧のグループ（iPhone の設定のカードの分け方）。'body' 'plan' 'ai' は直接開く行
+var LH_STN_GROUPS=[['body','plan'],['notify','ai','chars'],['look','features'],['link','security','data'],['other','about']];
+var _stn={built:false,page:null};
+function _stnBody(){return document.querySelector('#mo-settings .settings-body');}
+function lhSettingsBuild(){
+  if(_stn.built)return;const body=_stnBody();if(!body)return;
+  _stn.built=true;
+  // 見出しごとに分ける
+  const secs={};let cur=null;const tail=[];
+  [...body.children].forEach(el=>{
+    if(el.classList.contains('st-sec')){cur=el.textContent.trim();(secs[cur]=secs[cur]||[]).push(el);return;}
+    if(cur&&(el.classList.contains('st-card')||el.classList.contains('st-about-note')))secs[cur].push(el);
+    else tail.push(el);
+  });
+  const menu=document.createElement('div');menu.id='stn-menu';
+  const pages=document.createElement('div');pages.id='stn-pages';
+  LH_STN_PAGES.forEach(([k,,, ,titles])=>{
+    const pg=document.createElement('div');pg.className='stn-page';pg.dataset.p=k;pg.hidden=true;
+    titles.forEach(t=>(secs[t]||[]).forEach(n=>pg.appendChild(n)));
+    pages.appendChild(pg);
+  });
+  // 「体のプロフィール」の見出しとカードは一覧の行に置きかえる（中の行 #st-open-body はそのまま押す）
+  const bodyNodes=secs['体のプロフィール']||[];const keep=document.createElement('div');keep.hidden=true;keep.id='stn-keep';bodyNodes.forEach(n=>keep.appendChild(n));
+  body.innerHTML='';
+  body.appendChild(menu);body.appendChild(pages);body.appendChild(keep);tail.forEach(n=>body.appendChild(n));
+  // ヘッダーに戻るボタン
+  const hdr=document.querySelector('#mo-settings .settings-hdr');
+  if(hdr&&!document.getElementById('stn-back')){const b=document.createElement('button');b.type='button';b.id='stn-back';b.className='stn-back';b.hidden=true;b.textContent='‹ 設定';b.onclick=()=>lhSettingsGo(null);hdr.insertBefore(b,hdr.firstChild);}
+  lhSettingsMenu();
+}
+function _stnRow(k){
+  if(k==='body')return {ic:'🧍',c:'#ef4444',t:'体のプロフィール',sub:'身長・体重・目標・アレルギー・サプリ',click:()=>document.getElementById('st-open-body')?.click()};
+  if(k==='plan')return {ic:'⭐',c:'#f59e0b',t:'プラン',v:document.getElementById('st-plan-state')?.textContent||'',click:()=>document.getElementById('st-plan-row')?.click()};
+  if(k==='ai')return {ic:'✨',c:'#6366f1',t:'AIの利用',v:document.getElementById('st-ai-consent-state')?.textContent||'',click:()=>document.getElementById('st-ai-consent-row')?.click()};
+  const p=LH_STN_PAGES.find(x=>x[0]===k);if(!p)return null;
+  return {ic:p[2],c:p[3],t:p[1],page:k};
+}
+// 中身が全部かくれているページ（パスコードを使わない設定など）は一覧に出さない
+function _stnEmpty(k){const pg=document.querySelector(`.stn-page[data-p="${k}"]`);if(!pg)return true;const was=pg.hidden;pg.hidden=false;const vis=[...pg.querySelectorAll('.st-card')].some(c=>getComputedStyle(c).display!=='none');pg.hidden=was;return !vis;}
+function lhSettingsMenu(){
+  const m=document.getElementById('stn-menu');if(!m)return;
+  m.innerHTML=`<div class="stn-search"><input type="search" id="stn-q" placeholder="🔍 検索" autocomplete="off" aria-label="設定を検索"></div>`+
+    LH_STN_GROUPS.map(g=>{
+      const rows=g.map(k=>{if(k!=='body'&&k!=='plan'&&k!=='ai'&&_stnEmpty(k))return null;const r=_stnRow(k);if(r)r.k=k;return r;}).filter(Boolean);
+      if(!rows.length)return '';
+      return `<div class="st-card stn-card">${rows.map(r=>`<div class="st-row stn-row" data-k="${r.k}" role="button" tabindex="0"><span class="st-ic" style="background:${r.c};">${r.ic}</span><span class="stn-lbl"><span class="st-label">${esc(r.t)}</span>${r.sub?`<small>${esc(r.sub)}</small>`:''}</span>${r.v?`<span class="st-val stn-val">${esc(r.v)}</span>`:''}<span class="st-arrow">›</span></div>`).join('')}</div>`;
+    }).join('')+`<div id="stn-results" hidden></div>`;
+  m.querySelectorAll('.stn-row').forEach(el=>el.onclick=()=>{const k=el.dataset.k,r=_stnRow(k);if(!r)return;if(r.page)lhSettingsGo(r.page);else r.click();});
+  const q=document.getElementById('stn-q');q.oninput=()=>lhSettingsSearch(q.value);
+}
+function lhSettingsGo(k){
+  _stn.page=k;
+  const menu=document.getElementById('stn-menu'),back=document.getElementById('stn-back'),ttl=document.querySelector('#mo-settings .settings-hdr-title');
+  document.querySelectorAll('.stn-page').forEach(p=>{p.hidden=p.dataset.p!==k;p.querySelectorAll('.stn-hide').forEach(e=>e.classList.remove('stn-hide'));p.querySelectorAll('.st-sec').forEach(s=>s.hidden=false);});
+  if(menu)menu.hidden=!!k;if(back)back.hidden=!k;
+  const ver=document.getElementById('lh-ver')?.closest('p');if(ver)ver.hidden=!!k;
+  if(ttl)ttl.textContent=k?(LH_STN_PAGES.find(x=>x[0]===k)||[])[1]||'設定':'設定';
+  // ページの見出しが1つだけなら、見出しは上のタイトルと同じなので隠す
+  if(k){const pg=document.querySelector(`.stn-page[data-p="${k}"]`);const ss=pg?[...pg.querySelectorAll('.st-sec')]:[];if(ss.length===1)ss[0].hidden=true;}
+  else{const q=document.getElementById('stn-q');if(q&&q.value){q.value='';lhSettingsSearch('');}lhSettingsMenu();}
+  const b=_stnBody();if(b)b.scrollTop=0;
+}
+// 検索: 行の名前で全部のページから探して、当たった行だけを出す
+function lhSettingsSearch(q){
+  q=String(q||'').trim();
+  const cards=document.querySelectorAll('#stn-menu .stn-card');
+  cards.forEach(c=>c.hidden=!!q);
+  const pages=document.querySelectorAll('.stn-page');
+  if(!q){pages.forEach(p=>{p.hidden=true;p.querySelectorAll('.stn-hide').forEach(e=>e.classList.remove('stn-hide'));});return;}
+  const norm=s=>String(s||'').toLowerCase();
+  pages.forEach(p=>{
+    let any=false;
+    // ページの名前・見出しに当たったら、そのページを全部出す（例:「通知」）
+    const pn=(LH_STN_PAGES.find(x=>x[0]===p.dataset.p)||[])[1]||'';
+    const whole=norm(pn).includes(norm(q))||[...p.querySelectorAll('.st-sec')].some(s=>norm(s.textContent).includes(norm(q)));
+    if(whole){p.querySelectorAll('.stn-hide').forEach(e=>e.classList.remove('stn-hide'));p.querySelectorAll('.st-sec').forEach(s=>s.hidden=false);p.hidden=false;return;}
+    p.querySelectorAll('.st-card').forEach(card=>{
+      let hit=false;
+      [...card.children].forEach(row=>{const ok=norm(row.textContent).includes(norm(q));row.classList.toggle('stn-hide',!ok);if(ok)hit=true;});
+      card.classList.toggle('stn-hide',!hit);if(hit)any=true;
+    });
+    p.querySelectorAll('.st-sec').forEach(s=>{s.hidden=false;let n=s.nextElementSibling,vis=false;while(n&&!n.classList.contains('st-sec')){if(n.classList.contains('st-card')&&!n.classList.contains('stn-hide'))vis=true;n=n.nextElementSibling;}s.classList.toggle('stn-hide',!vis);});
+    p.hidden=!any;
+  });
+}
+// 設定を開いた時は、いつも一覧から
+(function(){
+  const mo=document.getElementById('mo-settings');if(!mo)return;
+  lhSettingsBuild();
+  new MutationObserver(()=>{if(!mo.hidden)lhSettingsGo(null);}).observe(mo,{attributes:true,attributeFilter:['hidden']});
+})();
 </script>
 <div id="lu-overlay" hidden style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;"></div>
 <div id="share-pv-modal" class="share-pv-modal" hidden>
