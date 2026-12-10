@@ -2361,6 +2361,7 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
 .stn-hide{display:none!important;}
 /* v2.142.0: 食事の「いつもの？」・昨日の感想の小窓は、ほかの画面（設定など）が開いている間はかくす（meal-usual.js が付ける） */
 .mu-pop.mu-wait{display:none!important;}
+.au-note{font-size:12px;color:var(--fg2);line-height:1.5;}
 </style>
 </head>
 <body>
@@ -3920,7 +3921,7 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='238ff914ee'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='cc6d216fc4'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -6943,6 +6944,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.143.0',d:'App Store に新しいバージョンが出たら、アプリを開いたときにお知らせするようにしました（iPhoneアプリ版）。［App Store で更新］から、すぐに更新できます'},
   {v:'v2.142.0',d:'設定を iPhone の設定のように整理しました。最初は項目の一覧だけで、押すとその画面に進みます。上の検索で、設定の項目を名前で探せます。ほかに、食事の「いつもの？」の小窓が設定などの画面に重なって出ていたのを直しました。Apple Watch がない iPhone でも、ヘルスケアの「ベッドにいた時間」から睡眠が入るようにしました'},
   {v:'v2.141.0',d:'朝のお知らせを追加しました（iPhoneアプリ版）。いつも起きる時刻に「おはようございます」と通知が届き、［今起きた］を押すと、起きた時刻と寝た時刻をその場で記録できます。朝の「起きましたか？」は、起きる時刻の目安の1時間前から聞くようにしました（夜中にアプリを開いたときは聞きません）。通知には今日のトレーニングの予定と寝る時刻ものせます。設定の通知で時刻を変えたり、オフにしたりできます。ヘルスケアとつなげるようにもしました（iPhoneアプリ版・任意）。Apple Watch をつけている人は、睡眠の深さ・心拍の変動・安静時の心拍も「今日の調子」に入り、いつもより疲れている日は軽めを提案します。読み込んだ値は端末の中だけに保存します'},
   {v:'v2.140.0',d:'トレーニングした次の朝に「昨日のトレーニングはきつかった？ちょうどいい？楽だった？」を1タップで聞くように。感想に合わせて今日の判断の強さを調整します（きつかったが続けば軽めに、楽が続けば重さを上げる）。提案どおりにできたかもアプリの中に記録して、AIトレーナーが続けやすい提案に生かします。この記録はあなたの端末の中だけにあり、外には送りません'},
@@ -15727,7 +15729,7 @@ function lhUsualRecord(k,c){
 }
 function lhUsualAsk(force){
   const q=lhUsualShouldAsk();if(!q)return false;
-  if(!force&&(document.getElementById('mu-pop')||document.getElementById('oc-pop')||(typeof _msBusy==='function'&&_msBusy())))return false;
+  if(!force&&(document.getElementById('mu-pop')||document.getElementById('oc-pop')||document.getElementById('au-pop')||(typeof _msBusy==='function'&&_msBusy())))return false;
   const {k,L}=q,lbl=LH_MU_WIN[k][2];
   const el=document.createElement('div');el.id='mu-pop';el.className='mu-pop';el.setAttribute('role','dialog');el.setAttribute('aria-label',lbl+'の記録');
   el.innerHTML=`<div class="mu-head"><span>🍱 ${lbl}は${L.length&&L[0].n>=3?'いつもの？':'？'}</span><button type="button" class="mu-x" aria-label="閉じる">✕</button></div>
@@ -15853,7 +15855,7 @@ function lhFeelAsk(){
   if(h<4||h>=15)return false;
   const y=lhFeelPending();if(!y||localStorage.getItem(LH_FEEL_ASKED)===todayStr())return false;
   if(typeof lhMorningShouldAsk==='function'&&lhMorningShouldAsk())return false;
-  if(document.getElementById('oc-pop')||document.getElementById('mu-pop')||(typeof _msBusy==='function'&&_msBusy()))return false;
+  if(document.getElementById('oc-pop')||document.getElementById('mu-pop')||document.getElementById('au-pop')||(typeof _msBusy==='function'&&_msBusy()))return false;
   const el=document.createElement('div');el.id='oc-pop';el.className='mu-pop';el.setAttribute('role','dialog');
   el.innerHTML=`<div class="mu-head"><span>💪 昨日のトレーニングはどうでしたか？</span><button type="button" class="mu-x" aria-label="閉じる">✕</button></div>${lhFeelHtml().replace(/<div class="ms-q">[^<]*<\/div>/,'')}`;
   document.body.appendChild(el);
@@ -16024,6 +16026,56 @@ function lhSettingsSearch(q){
   lhSettingsBuild();
   new MutationObserver(()=>{if(!mo.hidden)lhSettingsGo(null);}).observe(mo,{attributes:true,attributeFilter:['hidden']});
 })();
+// ── 新しいバージョンのお知らせ（v2.143.0） ─────────────────────────────
+// オーナー:「アップデートとか更新が公開されたら全員に通知できるようにできないかな」→ 案A（アプリを開いたら知らせる）
+// iPhoneアプリ版だけ。App Store に出ている版（iTunes の公開API・匿名で取れる）と、このアプリの版をくらべて、
+// 新しい版があれば下に小窓「新しいバージョン（1.1）があります［App Store で更新］［あとで］」を出す。
+// 調べるのは12時間に1回まで。「あとで」を押した版は3日出さない。何も送らない（版の番号を聞くだけ）
+// 版は native/prepare-www.mjs が __APP_VER__ を Xcode の MARKETING_VERSION に置きかえる
+// ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない
+var LH_APP_VER='__APP_VER__',LH_APP_STORE_ID='6840505955',LH_AU_KEY='lh_app_update';
+function _auNative(){try{const C=window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform());}catch(e){return false;}}
+function _auState(){try{return JSON.parse(localStorage.getItem(LH_AU_KEY)||'{}')||{};}catch(e){return {};}}
+function _auSave(s){try{localStorage.setItem(LH_AU_KEY,JSON.stringify(s));}catch(e){}}
+// '1.0.10' > '1.0.9' のように数字でくらべる。a が新しければ 1
+function lhVerCmp(a,b){const A=String(a||'').split('.').map(n=>parseInt(n,10)||0),B=String(b||'').split('.').map(n=>parseInt(n,10)||0);for(let i=0;i<Math.max(A.length,B.length);i++){const d=(A[i]||0)-(B[i]||0);if(d)return d>0?1:-1;}return 0;}
+function lhAppVersion(){return LH_APP_VER.startsWith('__')?null:LH_APP_VER;}
+// info = {version, notes, url}
+function lhAppUpdateShow(info,force){
+  const cur=lhAppVersion();if(!info||!info.version||!cur)return false;
+  if(lhVerCmp(info.version,cur)<=0)return false;
+  const s=_auState();
+  if(!force&&s.later&&s.later.v===info.version&&Date.now()-s.later.at<3*86400000)return false;
+  if(document.getElementById('au-pop'))return true;
+  // ほかの画面・小窓（いつもの？など）が終わってから
+  if(!force&&((typeof _msBusy==='function'&&_msBusy())||document.querySelector('.mu-pop'))){setTimeout(()=>lhAppUpdateShow(info),3000);return false;}
+  const note=String(info.notes||'').split('\n').map(x=>x.trim()).filter(Boolean)[0]||'';
+  const el=document.createElement('div');el.id='au-pop';el.className='mu-pop';el.setAttribute('role','dialog');
+  el.innerHTML=`<div class="mu-head"><span>🆕 新しいバージョン（${esc(info.version)}）があります</span><button type="button" class="mu-x" aria-label="あとで">✕</button></div>
+    ${note?`<div class="au-note">${esc(note.slice(0,80))}${note.length>80?'…':''}</div>`:''}
+    <div class="mu-chips"><button type="button" class="mu-chip au-go">App Store で更新</button></div>
+    <div class="mu-sub"><button type="button" class="mu-link au-later">あとで</button></div>`;
+  document.body.appendChild(el);
+  const later=()=>{const t=_auState();t.later={v:info.version,at:Date.now()};_auSave(t);el.remove();};
+  el.querySelector('.mu-x').onclick=later;el.querySelector('.au-later').onclick=later;
+  el.querySelector('.au-go').onclick=()=>{el.remove();window.open(info.url||`https://apps.apple.com/jp/app/id${LH_APP_STORE_ID}`,'_blank');};
+  return true;
+}
+async function lhAppUpdateCheck(force){
+  if(!_auNative()||!lhAppVersion())return null;
+  const s=_auState();
+  if(!force&&s.at&&Date.now()-s.at<12*3600000){if(s.info)lhAppUpdateShow(s.info);return s.info||null;}
+  try{
+    const r=await fetch(`https://itunes.apple.com/lookup?id=${LH_APP_STORE_ID}&country=jp&t=${Date.now()}`,{cache:'no-store'});
+    const j=await r.json();const x=j&&j.results&&j.results[0];
+    const info=x&&x.version?{version:x.version,notes:x.releaseNotes||'',url:x.trackViewUrl||''}:null;
+    s.at=Date.now();s.info=info;_auSave(s);
+    if(info)lhAppUpdateShow(info);
+    return info;
+  }catch(e){return null;}
+}
+setTimeout(()=>lhAppUpdateCheck(false),6000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>lhAppUpdateCheck(false),2500);});
 </script>
 <div id="lu-overlay" hidden style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;"></div>
 <div id="share-pv-modal" class="share-pv-modal" hidden>
