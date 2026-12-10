@@ -2362,6 +2362,15 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
 /* v2.142.0: 食事の「いつもの？」・昨日の感想の小窓は、ほかの画面（設定など）が開いている間はかくす（meal-usual.js が付ける） */
 .mu-pop.mu-wait{display:none!important;}
 .au-note{font-size:12px;color:var(--fg2);line-height:1.5;}
+/* v2.144.0 キャラ絵（絵文字の代わり） */
+img.lh-art{display:inline-block;height:1.7em;width:auto;max-width:none;margin:-0.2em 0.08em -0.2em 0;vertical-align:-0.42em;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.st-ic:has(>img.lh-art),.me-ic:has(>img.lh-art){background:transparent!important}
+.st-ic>img.lh-art{height:34px;vertical-align:middle}
+.oc-f{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+.oc-f img.oc-art{height:56px;vertical-align:middle}
+img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
+.hh-sc-ic:has(>img.lh-art){line-height:0}
+.hh-sc-ic>img.lh-art{height:34px;margin:0;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -2512,7 +2521,7 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
       <button type="button" class="me-row" data-me="memory"><span class="me-ic">🧠</span><span class="me-lbl">AIが覚えていること</span><span class="me-val" id="me-mem-val"></span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="profile"><span class="me-ic">🧍</span><span class="me-lbl">体のプロフィール</span><span class="me-val" id="me-body-val"></span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="gym"><span class="me-ic">🏢</span><span class="me-lbl">ジムと器具</span><span class="me-val" id="me-gym-val"></span><span class="me-go">›</span></button>
-      <button type="button" class="me-row" data-me="tasks"><span class="me-ic">✅</span><span class="me-lbl">タスク</span><span class="me-go">›</span></button>
+      <button type="button" class="me-row" data-me="tasks"><span class="me-ic">📝</span><span class="me-lbl">タスク</span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="league" hidden><span class="me-ic">🏆</span><span class="me-lbl">週のリーグ</span><span class="me-val" id="me-league-val"></span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="health" hidden><span class="me-ic">❤️</span><span class="me-lbl">ヘルスケア</span><span class="me-val" id="me-health-val"></span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="migrate"><span class="me-ic">🔄</span><span class="me-lbl">他のアプリから</span><span class="me-val">移る・いっしょに使う</span><span class="me-go">›</span></button>
@@ -3023,6 +3032,18 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
             <input type="checkbox" id="lefty-toggle-ck" style="opacity:0;width:0;height:0;">
             <span id="lefty-toggle-track" class="st-toggle-track" style="background:var(--border);"></span>
             <span id="lefty-toggle-thumb" class="st-toggle-thumb"></span>
+          </label>
+        </div>
+        <div class="st-row st-row-toggle">
+          <span class="st-ic" style="background:#f59e0b;" data-noart>🦊</span>
+          <div style="flex:1;">
+            <div class="st-label">キャラの絵で表示</div>
+            <div style="font-size:11px;color:var(--fg3);margin-top:1px;">画面の絵文字を LifeWith のキャラの絵にする（オフで絵文字に戻す。ストイックモードの間は絵文字）</div>
+          </div>
+          <label class="st-toggle">
+            <input type="checkbox" id="lh-art-ck" style="opacity:0;width:0;height:0;">
+            <span id="lh-art-track" class="st-toggle-track" style="background:var(--border);"></span>
+            <span id="lh-art-thumb" class="st-toggle-thumb" style="left:3px;"></span>
           </label>
         </div>
       </div>
@@ -3921,7 +3942,7 @@ body.in-training .lh-toast{bottom:auto;top:calc(max(env(safe-area-inset-top,0px)
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='cc6d216fc4'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='c6d079c649'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -6944,6 +6965,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.144.0',d:'画面の絵文字が、ケイ・カイ・ピコ・コタ・ランの絵になりました。朝の感想（きつかった・ちょうどいい・楽だった）もカイの表情で選べます。絵文字のままがいいときは、設定の「画面と操作」→「キャラの絵で表示」でオフにできます'},
   {v:'v2.143.0',d:'App Store に新しいバージョンが出たら、アプリを開いたときにお知らせするようにしました（iPhoneアプリ版）。［App Store で更新］から、すぐに更新できます'},
   {v:'v2.142.0',d:'設定を iPhone の設定のように整理しました。最初は項目の一覧だけで、押すとその画面に進みます。上の検索で、設定の項目を名前で探せます。ほかに、食事の「いつもの？」の小窓が設定などの画面に重なって出ていたのを直しました。Apple Watch がない iPhone でも、ヘルスケアの「ベッドにいた時間」から睡眠が入るようにしました'},
   {v:'v2.141.0',d:'朝のお知らせを追加しました（iPhoneアプリ版）。いつも起きる時刻に「おはようございます」と通知が届き、［今起きた］を押すと、起きた時刻と寝た時刻をその場で記録できます。朝の「起きましたか？」は、起きる時刻の目安の1時間前から聞くようにしました（夜中にアプリを開いたときは聞きません）。通知には今日のトレーニングの予定と寝る時刻ものせます。設定の通知で時刻を変えたり、オフにしたりできます。ヘルスケアとつなげるようにもしました（iPhoneアプリ版・任意）。Apple Watch をつけている人は、睡眠の深さ・心拍の変動・安静時の心拍も「今日の調子」に入り、いつもより疲れている日は軽めを提案します。読み込んだ値は端末の中だけに保存します'},
@@ -12467,7 +12489,7 @@ function renderWoLight(){
   if(st.woDate&&st.woDate!==todayStr()){el.hidden=true;return;}
   el.hidden=false;
   if(i.sick){el.innerHTML=lhSickWoHtml();el.querySelector('.wl-well').onclick=()=>{lhSetSick(false);showToast('よくなってよかった！しばらくは軽めからいきましょう');};return;} // v2.125.0
-  if(i.on)el.innerHTML=`<div class="wl-on"><b>今日は軽めの日</b><span>重さは前回の${i.recovery&&i.recovery.day<=2?7:8}割から・定番メニューはセット数を1つ少なく${i.reason?'（'+esc(i.reason)+'）':''}</span><button type="button" class="wl-btn wl-off">いつもどおりに戻す</button></div>`;
+  if(i.on)el.innerHTML=`<div class="wl-on"><b>${typeof lhArtTag==="function"?lhArtTag("scene_light","wl-art"):""}今日は軽めの日</b><span>重さは前回の${i.recovery&&i.recovery.day<=2?7:8}割から・定番メニューはセット数を1つ少なく${i.reason?'（'+esc(i.reason)+'）':''}</span><button type="button" class="wl-btn wl-off">いつもどおりに戻す</button></div>`;
   else if(i.reason&&!i.dismissed)el.innerHTML=`<div class="wl-sug"><b>今日は軽めがおすすめ</b><span>${esc(i.reason)}${lhCite('recovery')}</span><div class="wl-btns"><button type="button" class="wl-btn wl-yes">軽めにする</button><button type="button" class="wl-btn wl-no">いつもどおり</button></div></div>`;
   else el.innerHTML=`<div class="wl-minis"><button type="button" class="wl-mini wl-yes">今日は軽めで</button><button type="button" class="wl-mini wl-sickbtn">🤒 体調が悪い</button></div>`;
   el.querySelector('.wl-sickbtn')?.addEventListener('click',()=>{lhSetSick(true);showToast('今日は休む日にしました。連続記録は途切れません');});
@@ -15812,7 +15834,7 @@ function lhFeelPending(){const y=_ocDs(-1),es=((db.workouts||{})[y]||[]).filter(
 function lhFeelHtml(){
   const y=lhFeelPending();if(!y)return '';
   const title=(((lhOutcomes()[y]||{}).p||{}).title)||_ocAreasOf((db.workouts||{})[y]).slice(0,2).join('・')||'トレーニング';
-  return `<div class="ms-q">昨日の${esc(title)}は</div><div class="ms-chips oc-feel" data-d="${y}">${LH_FEEL.map(([k,l])=>`<button type="button" class="ms-chip oc-f" data-f="${k}">${l}</button>`).join('')}</div>`;
+  return `<div class="ms-q">昨日の${esc(title)}は</div><div class="ms-chips oc-feel" data-d="${y}">${LH_FEEL.map(([k,l])=>`<button type="button" class="ms-chip oc-f" data-f="${k}">${typeof lhArtTag==="function"?lhArtTag("feel_"+k,"oc-art"):""}${l}</button>`).join('')}</div>`;
 }
 function lhFeelBind(el){
   el.querySelectorAll('.oc-feel .oc-f').forEach(b=>b.onclick=()=>{const box=b.closest('.oc-feel');lhFeelSet(box.dataset.d,b.dataset.f);box.querySelectorAll('.oc-f').forEach(x=>x.classList.toggle('on',x===b));});
@@ -15926,7 +15948,7 @@ function lhMorningAction(actionId,extra){
 var LH_STN_PAGES=[
   // [ページのキー, 一覧での名前, アイコン, 色, 入れる見出し（.st-sec の文字）]
   ['notify','通知','🔔','#ef4444',['通知']],
-  ['chars','AIキャラクター','🤖','#8b5cf6',['AIキャラクター']],
+  ['chars','AIキャラクター','👥','#8b5cf6',['AIキャラクター']],
   ['look','画面と操作','🎨','#3b82f6',['外観','ナビゲーション']],
   ['features','表示する機能','🧩','#10b981',['表示する機能']],
   ['link','連携・取り込み','🔗','#0ea5e9',['AI・連携']],
@@ -16076,6 +16098,116 @@ async function lhAppUpdateCheck(force){
 }
 setTimeout(()=>lhAppUpdateCheck(false),6000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>lhAppUpdateCheck(false),2500);});
+// ── キャラ絵（v2.144.0・2026-12-10）──
+// 画面に出る絵文字を LifeWith のキャラの絵に置きかえる。
+//  ・絵は assets/characters/art/ （場面の絵 scene_*・feel_*、小さいアイコン ic_*）
+//  ・画面に入った文字を見張って、表にある絵文字だけを <img> にする（alt に元の絵文字。読めなければ絵文字に戻す）
+//  ・入力欄・AIの返事・週のリーグ（参加者のアバター）・通知の文などは置きかえない
+//  ・設定の「画面と操作」でオフにできる（lh_art_off=1）
+var LH_ART_DIR='assets/characters/art/';
+// 絵文字（FE0F は付けない形で書く）→ ファイル名
+var LH_ART_MAP={
+  '☀':'scene_morning','🌅':'scene_morning',
+  '😴':'scene_sleep','💤':'scene_sleep','🌙':'ic_sleep',
+  '🤒':'scene_sick','🛌':'scene_rest',
+  '⚡':'scene_push','🔥':'scene_streak',
+  '🎉':'scene_celebrate','🌟':'scene_celebrate','🏅':'scene_celebrate',
+  '🍱':'ic_meal','🍽':'ic_meal',
+  '📭':'scene_empty','💭':'scene_thinking','🧠':'scene_thinking',
+  '👑':'scene_premium','⭐':'ic_plan','🆕':'scene_update',
+  '❤':'ic_health','🔔':'ic_notify','📷':'scene_camera','🎤':'scene_voice',
+  '🏆':'scene_league',
+  '🏋':'ic_workout','💪':'ic_workout','⚖':'ic_weight','🚶':'ic_steps','🏃':'ic_steps','💧':'ic_water',
+  '📅':'ic_calendar','📝':'ic_task','🎯':'ic_goal','🤖':'ic_ai','💬':'ic_ai',
+  '📊':'ic_analysis','📈':'ic_analysis','📺':'ic_video','⏱':'ic_timer',
+  '🍳':'ic_recipe','🧊':'ic_fridge','🛒':'ic_shopping','💊':'ic_supplement','🍪':'ic_snack','☕':'ic_snack',
+  '🧍':'ic_body','✨':'ic_ai_consent','👥':'scene_league','🎨':'ic_look','🧩':'ic_features','🔗':'ic_link',
+  '🔒':'ic_lock','💾':'ic_data','☁':'ic_data','🎮':'ic_game','ℹ':'ic_about'
+};
+// 置きかえない場所
+var LH_ART_SKIP='textarea,input,select,option,script,style,noscript,svg,title,[contenteditable],[data-noart],.ai-msg,#league-card,.lg-card,.lg-ov,.lh-art';
+var _lhArtRe=null,_lhArtObs=null,_lhArtBad={}; // _lhArtBad: 読めなかった絵（絵文字のままにする）
+function lhArtPref(){try{return localStorage.getItem('lh_art_off')!=='1';}catch(e){return true;}}
+// ストイックモードの間は絵文字のまま
+function lhArtOn(){return lhArtPref()&&!document.documentElement.hasAttribute('data-stoic');}
+function _lhArtRegex(){
+  if(_lhArtRe)return _lhArtRe;
+  var ks=Object.keys(LH_ART_MAP).sort(function(a,b){return b.length-a.length;});
+  var src=ks.join('|'); // 表は絵文字だけなので、正規表現の記号はふくまない
+  _lhArtRe=new RegExp('(?:'+src+')️?','gu');
+  return _lhArtRe;
+}
+// 絵の <img> の文字列（HTML を組み立てるところで使う）。オフなら空
+function lhArtTag(f,cls){
+  if(!lhArtOn())return '';
+  return '<img class="lh-art'+(cls?' '+cls:'')+'" src="'+LH_ART_DIR+f+'.png" alt="" draggable="false" onerror="this.remove()">';
+}
+// 場面の絵は、文字の横では顔まわりの切り抜き（_s）、大きな文字のところでは全身を出す
+function _lhArtFile(f,p){
+  if(!/^scene_/.test(f)||f==='scene_empty')return f;
+  var fs=0;try{fs=parseFloat(getComputedStyle(p).fontSize)||0;}catch(e){}
+  return fs>=26?f:f+'_s';
+}
+function _lhArtNode(emo,p){
+  var f=LH_ART_MAP[emo.replace(/️/g,'')];if(!f||_lhArtBad[f])return null;
+  var im=document.createElement('img');im.className='lh-art';im.alt=emo;im.draggable=false;im.decoding='async';
+  im.onerror=function(){_lhArtBad[f]=1;this.replaceWith(document.createTextNode(this.alt));};
+  im.src=LH_ART_DIR+_lhArtFile(f,p)+'.png';
+  return im;
+}
+function _lhArtText(t){
+  var s=t.nodeValue;if(!s)return;
+  var re=_lhArtRegex();re.lastIndex=0;if(!re.test(s))return;
+  var p=t.parentElement;if(!p||p.closest(LH_ART_SKIP))return;
+  re.lastIndex=0;
+  var frag=document.createDocumentFragment(),last=0,m;
+  while((m=re.exec(s))){
+    var im=_lhArtNode(m[0],p);if(!im)continue;
+    if(m.index>last)frag.appendChild(document.createTextNode(s.slice(last,m.index)));
+    frag.appendChild(im);last=m.index+m[0].length;
+  }
+  if(!last)return;
+  if(last<s.length)frag.appendChild(document.createTextNode(s.slice(last)));
+  t.replaceWith(frag);
+}
+function lhArtScan(root){
+  if(!lhArtOn()||!root)return;
+  if(root.nodeType===3){_lhArtText(root);return;}
+  if(root.nodeType!==1&&root.nodeType!==11)return;
+  if(root.nodeType===1&&root.closest(LH_ART_SKIP))return;
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[],n;
+  while((n=w.nextNode()))L.push(n);
+  L.forEach(_lhArtText);
+}
+function lhArtStart(){
+  if(_lhArtObs||!lhArtOn()||!document.body)return;
+  document.documentElement.classList.add('lh-art-on');
+  lhArtScan(document.body);
+  _lhArtObs=new MutationObserver(function(ms){
+    ms.forEach(function(m){
+      if(m.type==='characterData')_lhArtText(m.target);
+      else m.addedNodes.forEach(function(n){lhArtScan(n);});
+    });
+  });
+  _lhArtObs.observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+function lhArtStop(){
+  if(_lhArtObs){_lhArtObs.disconnect();_lhArtObs=null;}
+  document.documentElement.classList.remove('lh-art-on');
+  document.querySelectorAll('img.lh-art').forEach(function(im){if(im.alt)im.replaceWith(document.createTextNode(im.alt));else im.remove();});
+}
+function lhArtSet(on){
+  try{if(on)localStorage.removeItem('lh_art_off');else localStorage.setItem('lh_art_off','1');}catch(e){}
+  lhArtApply();
+}
+function lhArtApply(){
+  if(lhArtOn())lhArtStart();else lhArtStop();
+  var on=lhArtPref(),cb=document.getElementById('lh-art-ck'),tr=document.getElementById('lh-art-track'),th=document.getElementById('lh-art-thumb');
+  if(cb)cb.checked=on;if(tr)tr.style.background=on?'var(--accent)':'var(--border)';if(th)th.style.left=on?'23px':'3px';
+}
+document.addEventListener('lh-stoic',lhArtApply);
+(function(){var cb=document.getElementById('lh-art-ck');if(cb)cb.addEventListener('change',function(){lhArtSet(this.checked);});})();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',lhArtApply);else lhArtApply();
 </script>
 <div id="lu-overlay" hidden style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;"></div>
 <div id="share-pv-modal" class="share-pv-modal" hidden>
