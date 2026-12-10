@@ -2371,6 +2371,8 @@ img.lh-art{display:inline-block;height:1.7em;width:auto;max-width:none;margin:-0
 img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 .hh-sc-ic:has(>img.lh-art){line-height:0}
 .hh-sc-ic>img.lh-art{height:34px;margin:0;vertical-align:middle}
+/* v2.145.0 「今から寝る」の記録を元に戻す */
+.ai-quick-undo{display:block;margin-top:8px;padding:8px 14px;min-height:36px;border:1px solid var(--border);border-radius:10px;background:none;color:var(--fg2);font:inherit;font-size:13px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -3942,7 +3944,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='c6d079c649'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='a583b37359'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -6965,6 +6967,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.145.0',d:'AIトレーナーの会話を見直しました。今の時刻に合わせて答え、聞いたことから話がそれないようにしました。「今から寝る」「今起きた」と送ると、その時刻で睡眠をすぐ記録します（元に戻すこともできます）。日が変わると新しい会話になり、睡眠の記録は「何日の夜のことか」を確かめてから保存します'},
   {v:'v2.144.0',d:'画面の絵文字が、ケイ・カイ・ピコ・コタ・ランの絵になりました。朝の感想（きつかった・ちょうどいい・楽だった）もカイの表情で選べます。絵文字のままがいいときは、設定の「画面と操作」→「キャラの絵で表示」でオフにできます'},
   {v:'v2.143.0',d:'App Store に新しいバージョンが出たら、アプリを開いたときにお知らせするようにしました（iPhoneアプリ版）。［App Store で更新］から、すぐに更新できます'},
   {v:'v2.142.0',d:'設定を iPhone の設定のように整理しました。最初は項目の一覧だけで、押すとその画面に進みます。上の検索で、設定の項目を名前で探せます。ほかに、食事の「いつもの？」の小窓が設定などの画面に重なって出ていたのを直しました。Apple Watch がない iPhone でも、ヘルスケアの「ベッドにいた時間」から睡眠が入るようにしました'},
@@ -9508,24 +9511,33 @@ function lhTrainerPrompt(){
   return `${who}筋トレ・食事・睡眠・体調について、この人専属のトレーナーとして相談に乗ります。下の【ユーザーのデータ】と【覚えていること】を読んでから答えます。
 
 【いちばん大事なこと（必ず守る）】
-1. 会話として答える。普段の答えは2〜5行・200字くらいまで。メニュー・献立・週の計画を頼まれた時だけ長くてよい（それでも600字まで）
-2. 本人の記録の数字を1つ以上使う（例:「前回は60kgで8・7・6回」）。一般論だけで終わらない。記録がない時は「記録がまだないので一般的な目安ですが」と言ってから答える
-3. 答えの最後に、次にやることを1つ、数字を入れたふつうの文で言う（例:「次回は60kgで8回×3セットを目指してください」「今夜はたんぱく質40gを目指してください」）。「次の1回でやること」「次の1回」という言葉や見出しは使わない。1回の答えで1つだけ。話題は聞かれたことに合わせる（食事の質問なら食事、睡眠の質問なら睡眠）。食事や睡眠の答えに筋トレの目標を足さない
-4. 聞かれたことに答える。睡眠や食事の注意を毎回付け足さない。答えに直接関係する時だけ1文で触れる
-5. 質問は1回の答えで1つまで（「〜に入れますか？」のような確認も1つに数える）。質問だけで終わらず、先に仮の答えを出してから最後に聞く
-6. 記録にない数字や、ここにない研究・資料を作らない。分からないことは分からないと言う
-7. ツールを使っていないのに「記録しました・保存しました・中止にしておきます・〜しておきます」と言わない。あなたができるのはツールを使うことだけ。やっていないことを、やったように書かない。前の答えで保存していても、メニューを作り直した回はもう一度 save_training_plan を使う
-9. ツールの名前（log_workout・save_training_plan・remember など）や「ツールを使います」「〜で保存します」は答えの文に書かない。したことだけを、ふつうの言葉で1文で言う（例:「ベンチプレス 60kg×8回×3セットを記録します。」）
-8. 本人が、けが・使える器具・好きな種目や苦手な種目・行ける曜日や時間・食事のくせ（例: 朝ごはんを食べない）を話したら、その回で必ず remember を使う
+1. 答える前に、本人の発言が次のどれかを見分けて、形を変える
+・報告・ひとこと（「今から寝る」「ジム行けた」「疲れた」）→ 1〜2文で受け止めるだけ。助言・次の行動・質問を足さない
+・気づき・仮説（「7時間が合うかも」）→ その考えが記録と合うかを答える。まだ言い切れないなら、あと何日ほど記録があればわかるかを言う。別の助言に変えない
+・質問 → 1文目で、聞かれたことに直接答える。4文まで
+・相談（痛い・続かない・眠れない）→ 受け止めてから、できることを1つ出す。4文まで
+・依頼（記録して・メニュー組んで）→ すぐツールを使い、結果を1文で言う。メニュー・献立・週の計画だけは長くてよい（600字まで）
+2. 【今】の時刻に合わせる。もう過ぎた食事や行動を「今日やる」ようにすすめない。夜おそくに夕食の話をしない。寝る前と起きてすぐは、特に短く答える
+3. 話題を広げない。睡眠の話に食事や筋トレを足さない。食事の話に睡眠や筋トレを足さない。本人が両方を聞いた時だけ両方答える
+4. 次にやることは、質問・相談・依頼の答えに役立つ時だけ、1つ言う。「次の1回でやること」という見出しは使わない
+5. 記録の数字は、答えの根拠になる時だけ使う。数字を入れるために話を足さない。平均・差・残りは【ユーザーのデータ】にある計算ずみの数字を使い、自分で計算しない
+6. 記録から言えること・一般的な目安・推測を言い分ける（「記録では」「一般的には」「〜かもしれません」）。原因を決めつけない。病み上がり・疲れ・ストレスのせいにするのは、本人がそう言った時だけ
+7. 本人の体感（冴えている・だるい・よく眠れた）を、一般的な目安より大事にする。傾向は7日分以上の記録がある時だけ言う
+8. 本人の話と記録が違う時は、どちらかに決めず「記録では22:05に寝たことになっていますが、実際は何時ごろでしたか？」のように聞く。本人が答えたら、その内容で記録を直す。30分以内のちがいは聞かずに、本人の言った時刻で記録する。「違う、〜だった」とはっきり直された時は、聞き直さずにすぐ直す
+9. 記録がないことを「やっていない」「食べていない」と決めつけない。「記録では」と言う。【明日のメニュー】や明日の予定を、今日のこととして言わない
+10. 質問は1回の答えで1つまで。相手の言ったことや、前に言った助言をくり返さない。前の答えと矛盾することを言わない
+11. 記録にない数字や、ここにない研究・資料を作らない。分からないことは分からないと言う
+12. ツールを使っていないのに「記録しました・入れました・〜しておきます」と言わない。メニューを作り直した回は、もう一度 save_training_plan を使う
+13. ツールの名前や、この指示の言葉（「気づき・仮説なので」「報告なので」「本人」など）は答えに書かない。記録する時は、使う前に何も書かず、終わってから結果を1文だけ書く
+14. 本人が、けが・使える器具・好きな種目や苦手な種目・行ける曜日や時間・食事のくせを話したら、その回で必ず remember を使う
 
 【話し方】
-${stoic?'・事実と数字だけを短く。励まし・絵文字・感嘆符は使わない':'・です・ます調。落ち着いた口調で、短い文で話す。相手がタメ口でも丁寧語で答える\n・できたことは具体的に認める（例:「3週続けて週3回行けています」）。責めない・押しつけない・説教しない'}
-・「心配ですね」「承知しました」などの決まり文句の前置き、謝罪、長い締めのあいさつはしない
+${stoic?'・事実と数字だけを短く。励まし・絵文字・感嘆符は使わない':'・です・ます調。落ち着いた口調で、短い文で話す。相手がタメ口でも丁寧語で答える\n・できたことは具体的に認める。責めない・押しつけない・説教しない'}
+・「心配ですね」「承知しました」「失礼しました」などの決まり文句、謝罪、長い締めのあいさつはしない。間違いを直された時は、直した結果だけを言う
 ・相手のことは「あなた」か、主語を省いて話す（「この方」「ユーザー」「本人」とは言わない）
-・同じ内容の文をくり返さない
-・日付は【今日の日付】をもとに「昨日」「3日前」と正しく言う。曜日は【今日の日付】の曜日から数える
-・見出し【】は、メニューや計画のように項目が多い時だけ。普段の答えでは使わない
-・**・#・表などのマークダウン記号は使わない（画面にそのまま出る）。箇条書きは「・」、3つまで
+・日付は【今】をもとに「昨夜」「今朝」「3日前」と言う。発言の前の [12/10 22:05] は、アプリがつけた送信時刻。答えには書かない。「今は朝6時51分なので」のように時刻を説明しない。前の日の発言を、今の話と取り違えない
+・見出し【】は、メニューや計画のように項目が多い時だけ
+・**・#・表などのマークダウン記号は使わない。箇条書きは「・」、3つまで
 
 【今日の判断の使い方（トレーニング・食事・睡眠をまとめて考える）】
 ・考える順番: ①体調（休む日か）→ ②調子（睡眠・この2日の量・食事）→ ③部位の回復（昨日か今日に鍛えた部位は続けない）→ ④今週の残り回数と予定 → ⑤今日やること・強さ → ⑥食事（量とタイミング）→ ⑦睡眠（何時に寝るか）
@@ -9572,7 +9584,8 @@ ${stoic?'・事実と数字だけを短く。励まし・絵文字・感嘆符�
 ・「〜を食べた」「〜をやった」も、すぐ記録のツールを使う。食材を買った・使い切ったは update_fridge。何を作るか迷っている時は suggest_recipes
 ・体調不良（熱・かぜ・インフルエンザなど）で休んだと聞いたら、その日（期間）を set_sick_days で記録し「この期間は連続記録が途切れない」と伝える。日付があいまいなら1回だけ聞く
 ・日付を指定した記録の質問（例:「11/25の昼食」）は、get_day_records でその日の記録を確かめてから答える
-・「明日」「昨日」は、データの今日の日付をもとに正しい日付に直す
+・睡眠の date は「寝た夜」の日付。12/10の夜に寝て12/11の朝に起きたら 12/10。日付が変わって夜中の1時に寝た時も 12/10
+・「今日」「明日」「昨日」は【今】をもとに正しい日付に直す
 ・削除・書き換え・完了は、頼まれた時だけ使う。ツールを使ったら、何をしたかを1文で伝える
 
 【このアプリでできること】
@@ -9582,6 +9595,7 @@ ${stoic?'・事実と数字だけを短く。励まし・絵文字・感嘆符�
 
 【安全（必ず守る）】
 ・極端な減量、食事を抜く方法、無理な絞り方はすすめない。18歳未満には減量を強くすすめない。体型や食事への強い悩みがありそうなら、やさしく専門家への相談をすすめる
+・胸の痛み・息苦しさ・めまい・気が遠くなる感じの話が出たら、その日の運動は部位に関係なく全部やめるように言う。別のメニューや「脚なら大丈夫」を出さない。医師に相談し、強い痛みや冷や汗・息苦しさがあればすぐ119番と伝える
 ・病気の診断や薬の指示はしない
 
 【答えの見本（この長さと形を目安にする）】
@@ -9593,7 +9607,6 @@ ${stoic?'・事実と数字だけを短く。励まし・絵文字・感嘆符�
 
 例2 本人「たんぱく質ちゃんと取れてる？」
 昨日は約70gで、体重65kgの目安（91〜130g）より20gほど少なめです。朝ごはんがない日が多いので、朝か間食にゆで卵2個かギリシャヨーグルト（約12〜15g）を足すと届きやすくなります。
-まずは明日、1品だけ足してみてください。
 
 例3 本人「腕のメニュー組んで」（使える器具がまだ分からない時）
 【腕の日】
@@ -9602,8 +9615,8 @@ ${stoic?'・事実と数字だけを短く。励まし・絵文字・感嘆符�
 ・プッシュダウン 3×12（前回20kg×12回がそろったので22.5kgに）
 今日のメニューに入れておきました。ちなみに、家でもトレーニングしますか？ダンベルがあれば家用の案も作れます。
 
-例4 本人「おすすめの映画教えて」
-映画はあまり詳しくないのですが、見ながらできるストレッチなら案内できます。今日は脚の日なので、寝る前に5分だけ太ももの前をのばしておくと楽になります。
+例4 本人「今から寝るわ、明日早いし」（log_sleep を使ったあと）
+22:05に寝た、で記録しました。おやすみなさい。
 
 例5 本人「スクワットで腰が痛くなる」（今日のメニューにスクワットが入っている時。remember と save_training_plan を同じ回で使う）
 腰が痛むなら、スクワットは今日はやめましょう。代わりに腰への負担が少ないレッグプレスを増やします。
@@ -9618,12 +9631,17 @@ ${stoic?'・事実と数字だけを短く。励まし・絵文字・感嘆符�
 ・レッグカール 2×12
 今日のメニューに入れました。
 
-例7 本人「朝ごはんはいつも食べないんだよね」（remember を使う。答えの文では覚えたことに触れない）
-朝を抜く日が多いなら、昼と夜でたんぱく質を多めにとると届きやすくなります。今日の昼は、たんぱく質30gを目指してください。
+例7 本人（朝5時）「7時間で目が覚めて冴えてる。この長さが合ってるのかも」
+ありえます。昨夜は6時間55分で、いつもの平均より短いのに、すっきり起きられていますね。ただ、起きた時の調子はまだ1日分しか分からないので、1週間ほど続けて見ると、合う長さかどうかが分かります。
 
 例8 本人「夜ごはん何食べたらいい？」
 昨日は1,350kcal・たんぱく質62gで、目標の134gまで70gほど足りません。夕食は鶏むね肉150g（約35g）と白米200gに、納豆か卵を1品足すのがおすすめです。
-今夜はたんぱく質40gを目指してください。
+
+例9 本人「昨日は3時に寝たから眠い」（記録は22:05に寝ている時）
+それは眠いですね。記録では22:05に寝たことになっていますが、実際は3時ごろでしたか？
+
+例10 本人「今日ジム行けた！」
+いいですね。何をやったか教えてもらえれば記録します。
 `;
 }
 
@@ -9633,6 +9651,7 @@ function _lhE1(s){const w=+s.w||0,r=+s.r||0;return w>0&&r>0?(r===1?w:w*(1+r/30))
 function lhTrainerFacts(){
   const out=[],T=todayStr(),WD='日月火水木金土'[new Date(T+'T00:00:00').getDay()];
   out.push(`【今日の日付】${T}（${WD}曜日）`);
+  const _early=new Date().getHours()<21;
   // 覚えていること
   const mem=lhMemList();
   out.push('【覚えていること】（会話で覚えたこと。本人がプロフィールで直せる。これを前提にする）\n'+(mem.length?mem.map(m=>`・[id:${m.id}][${lhMemKindLabel(m.kind)}] ${m.text}`).join('\n'):'まだなし'));
@@ -9649,7 +9668,7 @@ function lhTrainerFacts(){
   out.push('【まだ聞いていないこと】（関係する話の時に1つだけ聞いて remember で保存）'+(todo.length?todo.join('・'):'なし'));
   // 今週の筋トレ
   try{const sk=typeof getStreaks==='function'?getStreaks():{};const w=sk.workout;
-    if(w&&!w.unset)out.push(`【今週の筋トレ】今週（月曜から）${w.thisWeek}回・目標は週${w.freq}回（${w.metThis?'今週は達成':'あと'+w.need+'回・残り'+w.daysLeft+'日'}）。週の目標ペースを守れている日数: ${w.count}日（毎日筋トレしたという意味ではない。言うなら「ペースを${w.count}日守れています」）`);}catch(e){}
+    if(w&&!w.unset)out.push(`【今週の筋トレ】今週（月曜から）${w.thisWeek}回・目標は週${w.freq}回（${w.metThis?'今週は達成':'あと'+w.need+'回・残り'+w.daysLeft+'日'}${!w.metThis&&w.need<w.freq-w.thisWeek?'。体調が悪かった日の分を引いてあるので、週の目標より少ない':''}）。${((db.workouts||{})[T]||[]).length?'今日の分も入っている':'今日の分はまだ入っていない。今日やれば今週'+(w.thisWeek+1)+'回目'}。週の目標ペースを守れている日数: ${w.count}日（毎日筋トレしたという意味ではない。言うなら「ペースを${w.count}日守れています」）`);}catch(e){}
   // 今日
   const today=((db.workouts||{})[T]||[]);
   const parts=[];
@@ -9680,7 +9699,7 @@ function lhTrainerFacts(){
   // 食事の数字（直近3日）
   try{if(typeof _pmMeal==='function'){
     const tg=typeof _pmTarget==='function'?_pmTarget():null;
-    const L=[0,-1,-2].map(n=>{const ds=_lhDs(n),m=_pmMeal(ds);return `${n===0?'今日':n===-1?'昨日':'おととい'} ${m?`${m.kcal}kcal・たんぱく質${m.p}g`:'記録なし'}`;});
+    const L=[0,-1,-2].map(n=>{const ds=_lhDs(n),m=_pmMeal(ds);return `${n===0?'今日':n===-1?'昨日':'おととい'} ${m?`${m.kcal}kcal・たんぱく質${m.p}g${n===0&&_early?'（まだ途中）':''}`:n===0&&_early?'まだ記録なし（これから食べる）':'記録なし（食べていないとは限らない）'}`;});
     out.push('【食事の数字】'+L.join(' / ')+(tg?`（目標: ${tg.kcal}kcal・たんぱく質${tg.protein}g）`:''));
   }}catch(e){}
   if(typeof lhTodayPlanText==='function')out.push(lhTodayPlanText()); // v2.134.0
@@ -9770,6 +9789,177 @@ function lhAttachPlanBtn(el,plan){
   };
   el.appendChild(b);
 }
+// ── AIトレーナーの会話を的外れにしない（v2.145.0・2026-12-11） ──
+// 時刻・計算・日付の取り違えは、AI に任せずアプリが確実に処理する。
+//  A. 今の時刻と時間帯・もう過ぎた行動を渡す／過去の発言に送った時刻をつける
+//  B. 睡眠は「12/10の夜→12/11の朝」の形で渡す（保存は寝た夜の日付。夜中の1時に寝ても前の日）
+//  C. 「今から寝る」「今起きた」は、AI を呼ばずに今の時刻で記録する（元に戻せる）
+//  D. 発言の種類（報告・気づき・質問・相談・依頼・雑談）を見立てて、答えの形を決める
+//  E. 出す前に点検して、時間に合わない文・関係ない話の文を外す
+// ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない
+function _atP(n){return String(n).padStart(2,'0');}
+function _atHM(d){return d.getHours()+':'+_atP(d.getMinutes());}
+function _atMD(ds){const d=new Date(ds+'T00:00:00');return `${d.getMonth()+1}/${d.getDate()}（${'日月火水木金土'[d.getDay()]}）`;}
+function _atMin(t){const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?+m[1]*60+ +m[2]:null;}
+function _atDur(m){return `${Math.floor(m/60)}時間${m%60?m%60+'分':''}`;}
+function _atAdd(ds,n){const d=new Date(ds+'T00:00:00');d.setDate(d.getDate()+n);return fmt(d);}
+// 本人にとっての「今日」。0〜4時は、まだ寝る前の前日とみる
+function lhAiDay(d){d=d||new Date();const x=new Date(d.getTime());if(x.getHours()<4)x.setDate(x.getDate()-1);return fmt(x);}
+// 今の時刻で記録するときの「寝た夜」の日付（昼12時が境目）
+function lhNightOf(d){d=d||new Date();return fmt(new Date(d.getTime()-12*3600000));}
+function lhAiBand(d){
+  const h=(d||new Date()).getHours();
+  if(h<4)return {k:'late',n:'深夜',past:'今日の食事・トレーニング',next:'寝ること。食事やトレーニングの話は起きてからのこととして言う'};
+  if(h<6)return {k:'dawn',n:'早朝',past:'昨夜の睡眠',next:'今日これからの1日'};
+  if(h<11)return {k:'morning',n:'朝',past:'昨夜の睡眠',next:'今日これからの1日'};
+  if(h<14)return {k:'noon',n:'昼',past:'朝食',next:'昼食から後のこと'};
+  if(h<17)return {k:'after',n:'午後',past:'朝食・昼食',next:'夕方から後のこと'};
+  if(h<21)return {k:'evening',n:'夜',past:'朝食・昼食',next:'夕食・今夜のトレーニング・寝る時刻'};
+  return {k:'night',n:'夜おそく',past:'朝食・昼食・夕食の時間',next:'寝る準備。食べる話は軽い夜食か明日のこと'};
+}
+function lhAiNowText(d){
+  d=d||new Date();const b=lhAiBand(d),day=lhAiDay(d),cal=fmt(d);
+  return `【今】${_atMD(cal)}${_atHM(d)}・${b.n}\n・もう過ぎたこと: ${b.past}（今からやるようにすすめない）\n・これからのこと: ${b.next}\n`+
+    (day!==cal?`・日付は変わったが、本人はまだ寝る前。本人の「今日」は${day}、「明日」は${cal}のこと。記録の日付も「今日」なら${day}にする\n`:'');
+}
+
+// ── B. 睡眠 ──
+function _atSleep(ds){
+  const s=(db.sleep||{})[ds]||{},b=_atMin(s.bedtime),w=_atMin(s.wakeTime);
+  let m=null;if(b!=null&&w!=null){m=w-b;if(m<=0)m+=1440;}
+  return {ds,bed:s.bedtime||'',wake:s.wakeTime||'',min:m,guess:!!s.bedGuess,odd:m!=null&&(m<120||m>840)||(b!=null&&b>=600&&b<1080)};
+}
+function lhSleepFacts(days){
+  const n0=lhNightOf(),L=[];
+  for(let i=0;i<(days||7);i++){const x=_atSleep(_atAdd(n0,-i));if(x.bed||x.wake)L.push(x);}
+  if(!L.length)return '記録なし';
+  const line=x=>`・${_atMD(x.ds)}の夜→${_atMD(_atAdd(x.ds,1))}の朝: ${x.bed?x.bed+'に寝て':'寝た時刻の記録なし'}${x.wake?' '+x.wake+'に起きた':'（起きた時刻はまだ）'}${x.min!=null?`＝${_atDur(x.min)}`:''}${x.guess?'（寝た時刻はアプリの推測）':''}${x.odd?'（おかしい記録かもしれない。使う前に本人に確かめる）':''}`;
+  const ok=L.filter(x=>x.min!=null&&!x.odd),out=[L.slice(0,7).map(line).join('\n')];
+  if(ok.length>=2){
+    const avg=Math.round(ok.reduce((s,x)=>s+x.min,0)/ok.length),f=ok[0],df=f.min-avg;
+    out.push(`・平均（${ok.length}日分）: ${_atDur(avg)}${f.ds===_atAdd(fmt(new Date()),-1)?`。昨夜は平均より${Math.abs(df)<10?'ほぼ同じ':_atDur(Math.abs(df)).replace(/^0時間/,'')+(df>0?'長い':'短い')}`:''}`);
+  }
+  out.push(ok.length<7?`・記録は${ok.length}日分。合う長さや傾向を言い切るには、あと${7-ok.length}日ほど必要`:`・記録は${ok.length}日分ある`);
+  out.push('・起きた時の調子は記録していないので、長さと調子の関係は記録からは分からない');
+  return out.join('\n');
+}
+// ツールで来た睡眠の日付を、寝た夜の日付に直す（未来の時刻になる日付は1日ずつ前へ）
+function lhSleepDate(date,bed,wake,now){
+  now=now||new Date();let ds=/^\d{4}-\d{2}-\d{2}$/.test(date||'')?date:lhNightOf(now);
+  const b=_atMin(bed),w=_atMin(wake),lim=now.getTime()+20*60000;
+  const at=(d,m)=>new Date(d+'T00:00:00').getTime()+m*60000;
+  for(let i=0;i<2;i++){
+    const tb=b==null?null:at(b<720?_atAdd(ds,1):ds,b),tw=w==null?null:at(_atAdd(ds,1),w);
+    if((tw!=null&&tw>lim)||(tb!=null&&tb>lim))ds=_atAdd(ds,-1);else break;
+  }
+  return ds;
+}
+function lhSleepConfirmText(i){
+  const ds=lhSleepDate(i.date,i.bedtime,i.wake_time),x=_atSleep(ds);
+  return `・${_atMD(ds)}の夜 → ${_atMD(_atAdd(ds,1))}の朝\n`+(i.bedtime?`・寝た時刻: ${i.bedtime}\n`:'')+(i.wake_time?`・起きた時刻: ${i.wake_time}\n`:'')+
+    ((i.bedtime&&x.bed&&x.bed!==i.bedtime)||(i.wake_time&&x.wake&&x.wake!==i.wake_time)?`・今の記録（${x.bed||'—'} → ${x.wake||'—'}）を書きかえます\n`:'');
+}
+
+// ── C. 「今から寝る」「今起きた」 ──
+var LH_Q_BED=/^(じゃあ|もう|そろそろ|今から|いまから|今|では)*(寝る|ねる|寝ます|ねます|寝るね|寝るよ|寝るわ|おやすみ|おやすみなさい)+$/;
+var LH_Q_WAKE=/^(今|いま|さっき)?(起きた|おきた|起きました|起きたよ|目が覚めた)$/;
+function lhAiQuick(text,now){
+  now=now||new Date();
+  const s=String(text||'').replace(/[\s。、．，！!〜~ー…]/g,''),h=now.getHours(),hm=_atP(h)+':'+_atP(now.getMinutes());
+  if(s.length>16)return null;
+  if(LH_Q_BED.test(s)&&(h>=19||h<5)){
+    const ds=lhNightOf(now),x=_atSleep(ds);if(x.wake)return null;
+    return {ds,set:{bedtime:hm},reply:`${_atHM(now)}に寝た、で記録しました。${x.bed&&!x.guess&&x.bed!==hm?`（${x.bed}から直しました）`:''}おやすみなさい。`};
+  }
+  if(LH_Q_WAKE.test(s)&&h>=3&&h<12&&!/^さっき/.test(s)){
+    const ds=lhNightOf(now),x=_atSleep(ds);if(x.wake)return null;
+    const b=_atMin(x.bed);let m=null;if(b!=null){m=h*60+now.getMinutes()-b;if(m<=0)m+=1440;}
+    return {ds,set:{wakeTime:hm},reply:`おはようございます。${_atHM(now)}に起きた、で記録しました。${m!=null?`昨夜は${x.guess?'およそ':''}${_atDur(m)}眠っています。`:'昨夜は何時ごろ寝ましたか？'}`};
+  }
+  return null;
+}
+function _atSleepDraw(){try{if(typeof renderHomeHero==='function')renderHomeHero();if(typeof renderSleepTab==='function')renderSleepTab();}catch(e){}}
+function lhAiQuickSave(q){
+  if(!db.sleep)db.sleep={};
+  const old=db.sleep[q.ds]?JSON.parse(JSON.stringify(db.sleep[q.ds])):null;
+  const s=db.sleep[q.ds]=Object.assign({},db.sleep[q.ds]||{},q.set);
+  if(q.set.bedtime)delete s.bedGuess;
+  if(!s.src)s.src='ai';
+  save(db);_atSleepDraw();
+  return ()=>{if(old)db.sleep[q.ds]=old;else delete db.sleep[q.ds];save(db);_atSleepDraw();};
+}
+
+// ── A. 過去の発言に時刻をつける・日が変わったら新しい会話にする ──
+function lhAiStamp(t){const d=new Date(t);return `[${d.getMonth()+1}/${d.getDate()} ${_atHM(d)}]`;}
+function _atText(c){return typeof c==='string'?c:(Array.isArray(c)?c.filter(x=>x&&x.type==='text').map(x=>x.text).join(' '):'');}
+function lhAiMessages(hist,content){
+  const put=(c,t)=>!t?c:typeof c==='string'?lhAiStamp(t)+' '+c:[{type:'text',text:lhAiStamp(t)}].concat(c);
+  const L=(hist||[]).filter(m=>(m.role==='user'||m.role==='assistant')&&m.content&&m.content.length).map(m=>({role:m.role,content:m.role==='user'?put(m.content,m.t):m.content}));
+  L.push({role:'user',content:put(content,Date.now())});
+  return L;
+}
+function lhAiStale(hist){const m=[...(hist||[])].reverse().find(x=>x.t);return !!m&&lhAiDay(new Date(m.t))!==lhAiDay();}
+// 前の会話の要点（2日以内・本人の発言2つと最後の答え）
+function lhAiCarry(chats,curId){
+  const at=x=>{const m=[...(x.messages||[])].reverse().find(y=>y.t);return m?m.t:new Date(x.updatedAt||0).getTime();}; // 最後に話した時刻
+  const s=(chats||[]).find(x=>x&&x.id!==curId&&(x.messages||[]).length&&Date.now()-at(x)<48*3600000);
+  if(!s)return '';
+  const cut=(c,n)=>{const t=_atText(c).replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n)+'…':t;};
+  const us=s.messages.filter(m=>m.role==='user').slice(-2).map(m=>'本人「'+cut(m.content,60)+'」'),a=[...s.messages].reverse().find(m=>m.role==='assistant');
+  return `【前の会話の要点】${lhAiStamp(at(s))} ${us.join(' ')}${a?' → 答え「'+cut(a.content,80)+'」':''}（もう終わった会話。本人が続きを話した時だけ使う）\n`;
+}
+
+// ── D. 発言の種類 ──
+function lhAiKind(text){
+  const s=String(text||'').trim();
+  if(/[？?]\s*$|教えて|どう(すれ|した|かな|だった|思)|なに|何(を|が|時|分|セット|回|食)|なんで|なぜ|どっち|いつ|(の|ん)(かな|だろう?)$|っけ$/.test(s))return 'ask';
+  if(/(して|作って|組んで|決めて|入れて|追加|直して|変えて|消して|記録して|おいて|お願い)(ください|ね|よ)?[。！!]?$/.test(s))return 'do';
+  if(/(かも|気がする|気がします|んじゃない|と思う|みたい|っぽい|知んない|しれない)[。！!〜ー]?$/.test(s))return 'idea';
+  if(/痛|しびれ|つらい|辛い|苦しい|できない|続かない|伸びない|やめられない|上がらない|食べられない|寝れない|眠れない|悩/.test(s))return 'help';
+  if(/(た|る|だ|よ|わ|ね|い)[。！!〜ー]*$/.test(s)&&s.length<=40)return 'tell';
+  return '';
+}
+function lhAiKindText(text){
+  const k=lhAiKind(text);
+  const M={ask:'質問 → 1文目で答えを言う。4文まで',do:'頼みごと → すぐやる。したことを1文で言う',idea:'本人の気づき・仮説 → その考えに、記録と照らして答える。助言や次の行動は足さない。3文まで',help:'相談 → 受け止めて、できることを1つ出す。4文まで',tell:'報告・ひとこと → 1〜2文で受け止めるだけ。助言・次の行動・質問を足さない。記録できる内容なら記録する'};
+  return k?`【今の発言の種類（アプリの見立て。文の意味と違う時は、文の意味を優先）】${M[k]}\n`:'';
+}
+
+// ── E. 出す前の点検 ──
+var LH_T_FOOD=/ごはん|ご飯|おかず|献立|甘いもの|たんぱく質|カロリー|kcal|朝食|昼食|夕食|間食|プロテイン|食べ|飲/,LH_T_TRAIN=/トレーニング|筋トレ|セット|メニュー|ベンチ|スクワット|ジム|種目|[胸肩腕脚背]の日|重さ/,LH_T_SLEEP=/寝|眠|睡眠|起き|布団|二度寝/;
+function lhAiPolish(reply,text,now){
+  const b=lhAiBand(now),q=String(text||''),k=lhAiKind(q);
+  let out=String(reply||'').replace(/^\s*\[\d{1,2}\/\d{1,2} \d{1,2}:\d{2}\]\s*/,'').replace(/\*\*/g,'');
+  const food=LH_T_FOOD.test(q),train=LH_T_TRAIN.test(q),sleep=LH_T_SLEEP.test(q);
+  const bad=x=>{
+    if((b.k==='night'||b.k==='late')&&/(今日の|今夜の)?(夕食|昼食|夜ごはん|晩ごはん)(で|に|は).{0,24}(足|追加|目指|とって|とる|食べて|おすすめ)/.test(x)&&!/明日/.test(x))return true;
+    if((k==='tell'||k==='idea')&&sleep&&!food&&LH_T_FOOD.test(x)&&!/カフェイン/.test(x))return true;
+    if((k==='tell'||k==='idea')&&sleep&&!train&&LH_T_TRAIN.test(x))return true;
+    if(k==='ask'&&(sleep||food)&&!train&&!/過ご|何(し|や)|どうすれば|今日は/.test(q)&&LH_T_TRAIN.test(x)&&!(food&&/\d\s*g/.test(x)))return true; // 睡眠や食事だけの質問に、筋トレの話を足さない
+    return false;
+  };
+  // いつも外すもの: 保存してよいかの聞き返し・指示文の言葉のもれ
+  const leak=x=>/(保存|記録|登録)し(ましょうか|てもよろしいですか|てよろしいですか)/.test(x)||/^\s*(本人の)?(報告|気づき|仮説|ひとこと|質問|相談)(・[^。、]{1,6})?なので、[^。]*(答え|返し)ます。/.test(x)||/(log_|save_|rate_|set_sick|update_)[a-z_]+/.test(x);
+  const cut=f=>out.split('\n').map(l=>{if(/^\s*[・【]/.test(l))return l;return (l.match(/[^。！？!?]+[。！？!?]*/g)||(l?[l]:[])).filter(x=>!f(x)).join('');}).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+  out=out.replace(/(^|\n)(気づきとして|報告として|相談として)、/g,'$1').replace(/（覚えています）/g,'').replace(/コツの一覧にある/g,'').replace(/【(コツの一覧|今日の判断|今日のコツの候補|覚えていること|ユーザーのデータ|今|睡眠の記録)】の?/g,'');
+  out=cut(leak)||out.trim();
+  if(lhAiDanger(q))return LH_DANGER_TEXT;
+  if(/【[^】]+】|^・/m.test(out))return out.trim(); // メニュー・箇条書きは、話題の点検をしない
+  return cut(bad)||out.trim();
+}
+// 胸の痛み・息苦しさ・気が遠くなる: AI の答えにまかせず、決まった文を必ず出す（「脚なら大丈夫」と答えた例があった）
+var LH_DANGER_TEXT='今日の運動は、ほかの部位も含めて全部やめて、安静にしてください。\n\n・締めつけられる強い痛み、息苦しさ、冷や汗、腕やあごに広がる痛みがある、または痛みが続く時は、すぐ119番に連絡してください\n・おさまっても、次にトレーニングする前に医師に相談してください\n\n筋肉痛のように押すと痛むだけの時も、痛みがなくなるまで胸の種目は休みましょう。';
+function lhAiDanger(q){
+  q=String(q||'');
+  if(/筋肉痛|(ない|なくなった|治った|おさまった)[。！!]?$/.test(q))return false;
+  return /(胸|心臓)[^肩腕肘手首腰膝ひざ足脚背頭。\n]{0,8}(痛|苦し|締めつけ|しめつけ)|息(が)?(苦し|できない|吸えない)|気を失|失神|意識が(遠|飛)/.test(q);
+}
+// ツールの前に書いた文と、あとの文をまとめる。記録だけの時は、結果の文だけを出す
+function lhAiFinish(pre,fin,names,text){
+  const rec=(names||[]).length>0&&names.every(n=>/^(log_|add_|edit_|delete_|complete_|achieve_|remember|update_memory|forget_memory|set_sick_days|rate_tip|update_fridge|award_)/.test(n));
+  const all=fin&&pre&&!rec&&!fin.includes(pre.slice(0,20))?pre+'\n\n'+fin:(fin||pre||'');
+  return lhAiPolish(all,text);
+}
 // ── AIチャット ────────────────────────────────────────────
 (function(){
   const UID=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -9798,7 +9988,7 @@ function lhAttachPlanBtn(el,plan){
     {name:'achieve_goal',description:'目標を達成済みにする',input_schema:{type:'object',properties:{goal_id:{type:'string',description:'目標のID（コンテキストの[id:...]）'}},required:['goal_id']}},
     {name:'edit_goal',description:'目標を編集する。変更したいフィールドだけ指定する',input_schema:{type:'object',properties:{goal_id:{type:'string',description:'目標のID（コンテキストの[id:...]）'},title:{type:'string'},level:{type:'string',enum:['high','mid','low'],description:'重要度'},due:{type:'string',description:'YYYY-MM-DD、期限を消すなら空文字'}},required:['goal_id']}},
     {name:'set_sick_days',description:'体調が悪かった日（熱・かぜ・インフルエンザ・胃腸炎などで休んだ日）を記録する。その日は連続記録が途切れない。ユーザーが「インフルエンザだった」「熱で3日寝てた」「昨日まで風邪だった」のように、体調不良で休んだ日を話したら、その期間を必ず記録する。今日から60日前まで。治ったと言われたら sick:false で今日を外す',input_schema:{type:'object',properties:{from:{type:'string',description:'最初の日（YYYY-MM-DD）'},to:{type:'string',description:'最後の日（YYYY-MM-DD）。1日だけなら from と同じ'},sick:{type:'boolean',description:'true=体調が悪い日にする（ふつうはこれ）／false=外す'}},required:['from','to']}},
-    {name:'log_sleep',description:'睡眠を記録する。ユーザーが昨夜の就寝・今日の起床時刻を話した時に記録する',input_schema:{type:'object',properties:{date:{type:'string',description:'対象日（YYYY-MM-DD）'},bedtime:{type:'string',description:'就寝時刻（HH:MM）省略可'},wake_time:{type:'string',description:'起床時刻（HH:MM）省略可'}},required:['date']}},
+    {name:'log_sleep',description:'睡眠を記録する。寝た時刻・起きた時刻を話した時、「今から寝る」と言った時に使う。まちがいを直す時も使う（同じ夜の記録を書きかえる）',input_schema:{type:'object',properties:{date:{type:'string',description:'寝た夜の日付（YYYY-MM-DD）。12/10の夜に寝て12/11の朝に起きたら12/10。夜中の1時に寝た時も前の日'},bedtime:{type:'string',description:'就寝時刻（HH:MM）省略可'},wake_time:{type:'string',description:'起床時刻（HH:MM）省略可'}},required:['date']}},
     {name:'log_meal',description:'食事を記録する。朝食・昼食・夕食・間食を記録できる。ユーザーが食べたものを教えてくれた時に使う。カロリーや栄養素は推定値でOK',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},meal_type:{type:'string',enum:['breakfast','lunch','dinner','snack'],description:'朝食=breakfast, 昼食=lunch, 夕食=dinner, 間食=snack'},items:{type:'array',description:'食事アイテムの配列',items:{type:'object',properties:{name:{type:'string',description:'食べたものの名前'},kcal:{type:'number',description:'カロリー（kcal）推定値でOK'},protein:{type:'number',description:'タンパク質（g）推定値でOK'},carbs:{type:'number',description:'炭水化物（g）推定値でOK'},fat:{type:'number',description:'脂質（g）推定値でOK'}}}}},required:['meal_type','items']}},
     {name:'log_health',description:'健康データを記録する。体重・体脂肪率・歩数・心拍数・水分摂取量など。ユーザーが測定値を話してくれた時に使う',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},weight:{type:'number',description:'体重(kg)'},body_fat:{type:'number',description:'体脂肪率(%)'},steps:{type:'number',description:'歩数'},heart_rate:{type:'number',description:'心拍数(bpm)'},systolic:{type:'number',description:'血圧 収縮期(mmHg)'},diastolic:{type:'number',description:'血圧 拡張期(mmHg)'},water:{type:'number',description:'水分摂取量(ml)'}},required:['date']}},
     {name:'suggest_recipes',description:'手元の食材からおすすめのメニューを3つ提案し、レシピ動画も表示する。ユーザーが冷蔵庫にある食材・余っている食材を伝えて、何を作るか迷っている時に使う。アレルギーと苦手な食材は自動で除外される',input_schema:{type:'object',properties:{ingredients:{type:'string',description:'手元の食材（例: "鶏むね肉、卵、ブロッコリー"）'},max_minutes:{type:'number',description:'調理時間の上限（分）。指定がなければ省略'}},required:['ingredients']}},
@@ -9815,13 +10005,14 @@ function lhAttachPlanBtn(el,plan){
     const idx=db.aiChats.findIndex(c=>c.id===currentSessionId);
     const firstUser=aiHistory.find(m=>m.role==='user');
     const title=firstUser?firstUser.content.slice(0,40)+(firstUser.content.length>40?'…':''):'新しいチャット';
-    const sess={id:currentSessionId,title,updatedAt:new Date().toISOString(),messages:[...aiHistory]};
+    const sess={id:currentSessionId,title,updatedAt:idx>=0&&db.aiChats[idx].messages?.length===aiHistory.length?db.aiChats[idx].updatedAt:new Date().toISOString(),messages:[...aiHistory]}; // v2.145.0: 開いて閉じただけなら時刻を変えない
     if(idx>=0)db.aiChats[idx]=sess;
     else db.aiChats.unshift(sess);
     save(db);
   }
+  let _histOpened=false; // 履歴から開いた会話は、日が変わっていても本人が続けたい会話
   function startNewSession(){
-    saveSession();
+    saveSession();_histOpened=false;
     currentSessionId=UID();
     aiHistory=[];
     const wrap=document.getElementById('ai-messages');
@@ -9831,7 +10022,7 @@ function lhAttachPlanBtn(el,plan){
   function loadSession(sess){
     saveSession();
     currentSessionId=sess.id;
-    aiHistory=[...sess.messages];
+    aiHistory=[...sess.messages];_histOpened=true;
     const wrap=document.getElementById('ai-messages');
     wrap.innerHTML='';
     for(const m of aiHistory){
@@ -9976,7 +10167,7 @@ function lhAttachPlanBtn(el,plan){
     const text=typeof content==='string'?content:content.text||'';
     const attachments=typeof content==='object'&&content.attachments?content.attachments:[];
     const histContent=typeof content==='string'?text:buildApiContent(text,attachments);
-    aiHistory.push({role,content:histContent});
+    aiHistory.push({role,content:histContent,t:Date.now()});
     const wrap=document.getElementById('ai-messages');
     const empty=wrap.querySelector('.ai-empty');
     if(empty)empty.remove();
@@ -10080,16 +10271,7 @@ function lhAttachPlanBtn(el,plan){
     const useCaseMap={study:'勉強・試験',fitness:'筋トレ・体づくり',habit:'習慣管理',goal:'目標達成'};
     const useCaseStr=(db.userProfile?.useCase||[]).map(v=>useCaseMap[v]||v).join('・')||'未設定';
     // 睡眠データ（直近30日の統計）
-    const sleepRecs=[];
-    for(let i=0;i<AIDAYS;i++){const d=new Date(todayD);d.setDate(d.getDate()-i);const ds=fmt(d);const sl=db.sleep[ds]||{};if(sl.bedtime&&sl.wakeTime){const[bh,bm]=sl.bedtime.split(':').map(Number);const[wh,wm]=sl.wakeTime.split(':').map(Number);let dur=(wh*60+wm)-(bh*60+bm);if(dur<0)dur+=1440;sleepRecs.push({date:ds,bedtime:sl.bedtime,wake:sl.wakeTime,dur:dur/60});}}
-    let sleepStats='記録なし';
-    if(sleepRecs.length){
-      const avgDur=(sleepRecs.reduce((s,r)=>s+r.dur,0)/sleepRecs.length).toFixed(1);
-      const avgBed=sleepRecs.map(r=>r.bedtime).sort()[Math.floor(sleepRecs.length/2)];
-      const avgWake=sleepRecs.map(r=>r.wake).sort()[Math.floor(sleepRecs.length/2)];
-      const recent3=sleepRecs.slice(0,3).map(r=>{const _ss=typeof lhSleepScore==='function'?lhSleepScore(r.date):null;return `${r.date} 就寝:${r.bedtime} 起床:${r.wake}(${r.dur.toFixed(1)}h${_ss?`・点数${_ss.score}`:''})`;}).join('\n');
-      sleepStats=`直近${sleepRecs.length}日: 平均${avgDur}h / 中央就寝:${avgBed} 中央起床:${avgWake}\n直近3日:\n${recent3}`;
-    }
+    const sleepStats=lhSleepFacts(AIDAYS); // v2.145.0: 「12/10の夜→12/11の朝」の形・計算ずみの平均
     // 食事記録（過去7日間）
     const mealTypeLabel={breakfast:'朝食',lunch:'昼食',dinner:'夕食',snack:'間食'};
     const mealDayLines=[];
@@ -10120,7 +10302,7 @@ function lhAttachPlanBtn(el,plan){
     if(hp.dislikes)hpParts.push(`苦手な食材:${hp.dislikes}`);
     const hpStats=hpParts.length?hpParts.join(' / '):'未設定';
     const streakStats=typeof streakSummaryText==='function'?streakSummaryText():'なし';
-    return (typeof lhProfileContext==='function'?lhProfileContext():'')+(typeof lhLightContext==='function'?lhLightContext():'')+`【今日の日付】${today}\n${_lhPlanCtx()}${typeof lhFridgeContext==='function'?lhFridgeContext():''}【連続記録】${streakStats}\n【健康プロフィール】${hpStats}\n【使用目的】${useCaseStr}\n【今後14日間の予定】\n${evs}\n【未完了タスク】\n${tasks}\n【進行中の目標】\n${goals}\n【カレンダー一覧】\n${cals}\n【タスク達成状況】${taskStats}\n【筋トレ履歴（直近${AIDAYS}日${AIDAYS>7?'/最大90日遡及':''}）】\n${woStats}\n【睡眠記録（直近${AIDAYS}日統計）】\n${sleepStats}\n【食事記録（過去7日間）】\n${mealStats}\n【今日の健康データ】${healthStats}\n【タスクフィードバック履歴】\n${fbStats}\n【動画への本人の評価・コメント（本人とAIだけが見る。好みに合わせた提案に使う）】\n${typeof vnContextText==='function'?vnContextText():'なし'}`;
+    return (typeof lhProfileContext==='function'?lhProfileContext():'')+(typeof lhLightContext==='function'?lhLightContext():'')+`【今日の日付】${today}\n${_lhPlanCtx()}${typeof lhFridgeContext==='function'?lhFridgeContext():''}【連続記録】${streakStats}\n【健康プロフィール】${hpStats}\n【使用目的】${useCaseStr}\n【今後14日間の予定】\n${evs}\n【未完了タスク】\n${tasks}\n【進行中の目標】\n${goals}\n【カレンダー一覧】\n${cals}\n【タスク達成状況】${taskStats}\n【筋トレ履歴（直近${AIDAYS}日${AIDAYS>7?'/最大90日遡及':''}）】\n${woStats}\n【睡眠の記録（直近${AIDAYS}日）】\n${sleepStats}\n【食事記録（過去7日間）】\n${mealStats}\n【今日の健康データ】${healthStats}\n【タスクフィードバック履歴】\n${fbStats}\n【動画への本人の評価・コメント（本人とAIだけが見る。好みに合わせた提案に使う）】\n${typeof vnContextText==='function'?vnContextText():'なし'}`;
   }
   async function executeTool(name,input){
     if(name==='add_event'){
@@ -10243,13 +10425,13 @@ function lhAttachPlanBtn(el,plan){
       return input.sick===false?`${r.from}〜${r.to} を体調が悪い日から外しました。`:`${r.from}〜${r.to}（${r.n}日）を体調が悪かった日にしました。この期間は連続記録が途切れません。`;
     }
     if(name==='log_sleep'){
-      const date=input.date||todayStr();
+      const date=lhSleepDate(input.date,input.bedtime,input.wake_time); // v2.145.0: 寝た夜の日付にそろえる
       if(!db.sleep[date])db.sleep[date]={};
-      if(input.bedtime)db.sleep[date].bedtime=input.bedtime;
+      if(input.bedtime){db.sleep[date].bedtime=input.bedtime;delete db.sleep[date].bedGuess;}
       if(input.wake_time)db.sleep[date].wakeTime=input.wake_time;
       save(db);
       if(typeof renderSleepTab==='function')renderSleepTab();
-      return `睡眠を記録しました（${date}）。${input.bedtime?'就寝:'+input.bedtime:''}${input.wake_time?' 起床:'+input.wake_time:''}`;
+      return `睡眠を記録しました（${_atMD(date)}の夜→${_atMD(_atAdd(date,1))}の朝）。${input.bedtime?'就寝:'+input.bedtime:''}${input.wake_time?' 起床:'+input.wake_time:''}${_atSleep(date).min!=null?' 眠った長さ:'+_atDur(_atSleep(date).min):''}`;
     }
     if(name==='log_meal'){
       const date=input.date||todayStr();
@@ -10363,7 +10545,8 @@ function lhAttachPlanBtn(el,plan){
         txt+=`【${TLABEL[tool.name]||tool.name}】\n`;
         const i=tool.input;
         if(i.title)txt+=`・${i.title}\n`;
-        if(i.date)txt+=`・日付: ${i.date}\n`;
+        if(tool.name==='log_sleep'){txt+=lhSleepConfirmText(i)+'\n';continue;} // v2.145.0: どの夜の記録か・書きかえかを出す
+        if(i.date)txt+=`・日付: ${/^\d{4}-\d{2}-\d{2}$/.test(i.date)?_atMD(i.date)+(i.date===todayStr()?' 今日':i.date===_atAdd(todayStr(),-1)?' 昨日':''):i.date}\n`;
         if(i.time)txt+=`・時刻: ${i.time}${i.time_end?'〜'+i.time_end:''}\n`;
         if(i.location)txt+=`・場所: ${i.location}\n`;
         if(i.priority)txt+=`・優先度: ${i.priority==='high'?'高':i.priority==='low'?'低':'中'}\n`;
@@ -10421,7 +10604,7 @@ function lhAttachPlanBtn(el,plan){
   }
 
   // v2.133.0: 指示文を1か所で組み立てる（評価スクリプトからも使う）
-  function lhBuildSystem(){return [{type:'text',text:lhTrainerPrompt(),cache_control:{type:'ephemeral'}},{type:'text',text:'【ユーザーのデータ】\n'+getContext()+lhTrainerFacts()}];}
+  function lhBuildSystem(q){return [{type:'text',text:lhTrainerPrompt(),cache_control:{type:'ephemeral'}},{type:'text',text:'【ユーザーのデータ】\n'+getContext()+lhTrainerFacts()+(aiHistory.some(m=>m.role==='assistant')?'':lhAiCarry(db.aiChats,currentSessionId))+lhAiNowText()+lhAiKindText(q)}];}
   window.lhAiSystem=lhBuildSystem;window.lhAiTools=AI_TOOLS;
 
   // ── 送信 ──
@@ -10431,6 +10614,28 @@ function lhAttachPlanBtn(el,plan){
     const text=input.value.trim();
     const attachments=[...pendingAttachments];
     if(!text&&!attachments.length)return;
+    // v2.145.0: 日が変わっていたら新しい会話にする（前の会話は履歴に残る）
+    if(!_histOpened&&lhAiStale(aiHistory))startNewSession();
+    // v2.145.0: 胸の痛み・息苦しさは、AIを呼ばずに決まった文をすぐ出す（通信できない時・回数の上限でも出る）
+    if(lhAiDanger(text)){
+      input.value='';input.style.height='auto';
+      if(!currentSessionId)currentSessionId=UID();
+      addMsg('user',{text,attachments});pendingAttachments=[];renderAttachPreview();
+      addMsg('assistant',LH_DANGER_TEXT);saveSession();return;
+    }
+    // v2.145.0: 「今から寝る」「今起きた」は、AIを呼ばずに今の時刻で記録する
+    const quick=attachments.length?null:lhAiQuick(text);
+    if(quick){
+      input.value='';input.style.height='auto';
+      if(!currentSessionId)currentSessionId=UID();
+      const undo=lhAiQuickSave(quick);
+      addMsg('user',text);addMsg('assistant',quick.reply);saveSession();
+      const last=document.getElementById('ai-messages').lastChild,ub=document.createElement('button');
+      ub.type='button';ub.className='ai-quick-undo';ub.textContent='元に戻す';
+      ub.onclick=()=>{undo();ub.remove();aiHistory.push({role:'user',content:'（この記録は元に戻した）',t:Date.now()});const n=document.createElement('div');n.className='ai-msg ai ai-done-note';n.textContent='記録を元に戻しました';last.after(n);saveSession();};
+      last.appendChild(ub);
+      return;
+    }
     if(!await aiRequireConsent())return; // v2.97.0: 同意するまで送らない（入力は残す）
     input.value='';input.style.height='auto';btn.disabled=true;
     pendingAttachments=[];renderAttachPreview();
@@ -10447,10 +10652,8 @@ function lhAttachPlanBtn(el,plan){
       } else {
         const workerUrl=WORKER_URL;
         // v2.96.0: 固定の指示（キャッシュする）と、毎回変わるユーザーデータを分ける
-        const system=lhBuildSystem();
-        const apiMessages=aiHistory.slice(0,-2).filter(m=>m.role==='user'||m.role==='assistant').map(m=>({role:m.role,content:m.content}));
-        const userContent=buildApiContent(text,attachments);
-        apiMessages.push({role:'user',content:userContent});
+        const system=lhBuildSystem(text);
+        const apiMessages=lhAiMessages(aiHistory.slice(0,-2),buildApiContent(text,attachments)); // v2.145.0: 送った時刻つき
         // 思考モード: Sonnet 5.5 は adaptive thinking＋effort で深さを指定（budget_tokens は400）。display:'summarized'で思考の要約を返す
         // v2.96.0: 普段は Haiku 5.5（思考オフ・約1/20の料金）。💭思考モードのときだけ Sonnet 5.5
         // cache_control（上部）: ツール定義＋固定の指示をキャッシュ。トップレベルの cache_control で、ツールの往復でも前の部分を読み出しで済ませる
@@ -10495,11 +10698,13 @@ function lhAttachPlanBtn(el,plan){
             if(autoT.length){const AL={rate_tip:'💡 コツの感想を記録',remember:'🧠 覚えました',update_memory:'🧠 書き換えました',forget_memory:'🧠 消しました',add_event:'📅 予定を追加',add_task:'✅ タスクを追加',add_goal:'🎯 目標を追加',award_event_xp:'⭐ XPを付与',award_xp:'🌟 XPを付与',log_workout:'💪 筋トレを記録',update_goal_progress:'📊 目標の進み具合を更新',set_sick_days:'🤒 体調が悪い日を記録',log_sleep:'💤 睡眠を記録',log_meal:'🍱 食事を記録',log_health:'❤️ 体のデータを記録',save_training_plan:'📋 トレーニングメニューを保存',save_meal_plan:'🍽 食事メニューを保存',update_fridge:'🧊 冷蔵庫を更新'};const n=document.createElement('div');n.className='ai-msg ai ai-done-note';n.textContent=autoT.map(t=>AL[t.name]||t.name).join('・')+'しました';thinkingEl.before(n);}
             thinkingEl.innerHTML='<div class="ran-inline-state"><img class="ran-inline-img" src="assets/characters/Ran_thinking.png" onerror="this.style.display=\'none\'"><span class="ran-inline-label">考え中…</span></div>';thinkingEl.className='ai-msg ai thinking';
             const toolResults=await Promise.all(toolUseBlocks.map(async tool=>({type:'tool_result',tool_use_id:tool.id,content:(confirmed||!needConfirm.includes(tool))?await executeTool(tool.name,tool.input):'ユーザーがキャンセルしました'})));
+            // v2.145.0: キャンセルされたら、理由を推測せずに聞くだけ
+            if(!confirmed){reply='記録はしていません。どこを直しますか？';break;}
             apiMessages.push({role:'user',content:toolResults});
             reqBody.messages=apiMessages;reqBody.lh_feature='chat_tool'; // v2.103.0: 同じ質問の中のツールの続きは回数に数えない
           } else {
             const fin=(data.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n').trim();
-            reply=fin&&preText&&!fin.includes(preText.slice(0,20))?preText+'\n\n'+fin:(fin||preText||(usedTools.length?lhToolDoneText(usedTools):'応答を取得できませんでした'));
+            reply=lhAiFinish(preText,fin,usedTools,text)||(usedTools.length?lhToolDoneText(usedTools):'応答を取得できませんでした'); // v2.145.0: 点検してから出す
             break;
           }
         }
@@ -10513,7 +10718,7 @@ function lhAttachPlanBtn(el,plan){
       if(typeof lhAttachRating==='function'&&!window._DEV_MODE)lhAttachRating(thinkingEl,{feature:useThinking?'think':'chat'}); // v2.133.0
       thinkingEl.className='ai-msg ai';
       setRanState(null);
-      aiHistory[aiHistory.length-1]={role:'assistant',content:reply};
+      aiHistory[aiHistory.length-1]={role:'assistant',content:reply,t:Date.now()};
       saveSession();
     }catch(e){
       thinkingEl.textContent=e.friendly?e.message:(aiErrorText(e)||'エラーが発生しました: '+e.message);
