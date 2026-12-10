@@ -2373,6 +2373,47 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 .hh-sc-ic>img.lh-art{height:34px;margin:0;vertical-align:middle}
 /* v2.145.0 「今から寝る」の記録を元に戻す */
 .ai-quick-undo{display:block;margin-top:8px;padding:8px 14px;min-height:36px;border:1px solid var(--border);border-radius:10px;background:none;color:var(--fg2);font:inherit;font-size:13px;cursor:pointer}
+
+/* v2.146.0 目覚め・日中の眠気と「あなたに合う睡眠」（sleep-best.js） */
+.sb-box{display:flex;flex-direction:column;gap:8px;}
+.sb-q{font-size:13px;color:var(--fg3);margin-top:4px;}
+.sb-q small{font-size:11px;}
+.sb-row{display:grid;gap:6px;}
+.sb-5{grid-template-columns:repeat(5,minmax(0,1fr));}
+.sb-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+.sb-wrap{display:flex;flex-wrap:wrap;}
+.sb-b{min-height:60px;padding:6px 2px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--fg);font:inherit;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap;}
+.sb-t{min-height:44px;padding:6px 14px;font-size:13px;}
+.sb-b.on{border-color:var(--accent);background:var(--accent);color:#fff;}
+.sb-face{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;}
+.sb-card{padding:14px 16px;margin-top:10px;margin-bottom:10px;}
+.sb-5 .sb-b{font-size:clamp(10px,2.9vw,12px);letter-spacing:-.02em;}
+.sb-guess{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--fg2);margin:6px 0;}
+.sb-kari{margin-left:6px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--fg2);}
+.sb-big{font-size:22px;font-weight:800;margin:6px 0 2px;}
+.sb-sub{font-size:13px;line-height:1.6;color:var(--fg2);margin:0 0 8px;}
+.sb-line{font-size:13px;line-height:1.6;color:var(--fg);margin:0 0 6px;}
+.sb-line b{font-size:11px;color:var(--fg3);margin-right:8px;}
+.sb-ct{font-size:12px;color:var(--fg3);margin:10px 0 6px;}
+.sb-chart{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+.sb-chart li{display:grid;grid-template-columns:84px 1fr 62px;align-items:center;gap:8px;font-size:12px;color:var(--fg2);}
+.sb-bar{height:12px;}
+.sb-bar i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--fg3);opacity:.45;}
+.sb-chart li.hit{color:var(--fg);font-weight:700;}
+.sb-chart li.hit .sb-bar i{background:var(--accent);opacity:1;}
+.sb-n{display:flex;align-items:baseline;gap:6px;justify-content:flex-end;}
+.sb-n small{font-size:11px;font-weight:400;color:var(--fg3);}
+.sb-prog{height:8px;border-radius:999px;background:var(--surface2);overflow:hidden;}
+.sb-prog i{display:block;height:100%;background:var(--accent);}
+.sb-foot{font-size:11px;line-height:1.6;color:var(--fg3);margin:10px 0 0;}
+.sl-ask{padding:12px 14px;border-bottom:1px solid var(--border);}
+.sb-askh{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;}
+.sb-done{margin-top:10px;width:100%;min-height:44px;border:none;border-radius:14px;background:var(--accent);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;}
+#ms-bedok{flex:none;}
+.ms-bedr{display:flex;gap:8px;align-items:stretch;}
+.ms-bedr .ms-time{flex:1;min-width:0;}
+#ms-sheet>*>*{flex-shrink:0;}
+.ai-msg .sb-box{margin-top:10px;}
 </style>
 </head>
 <body>
@@ -2432,6 +2473,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
   <section id="tab-cal" class="tab on">
     <div id="home-hero" class="home-hero" hidden></div>
     <div id="home-ai" class="home-ai"><!-- v2.131.0 ひとことと提案を1枚に -->
+      <div id="sl-ask" class="sl-ask" hidden></div><!-- v2.146.0 目覚め・日中の眠気 -->
       <div id="today-tips" class="today-tips" hidden></div><!-- v2.134.0 今日のコツ -->
       <div id="ai-brief-card" class="ai-brief-card" hidden></div>
       <div id="ai-suggest-card" class="card ai-suggest-card" hidden></div>
@@ -2651,6 +2693,8 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
         <button id="sl-add-nap" class="sl-add-nap-btn">＋ 昼寝を追加</button>
         <div id="sl-total-row" class="sleep-total" hidden></div>
       </div>
+      <div id="sl-rate" class="card sb-card" hidden></div><!-- v2.146.0 この日の調子 -->
+      <div id="sl-best" class="card sb-card"></div><!-- v2.146.0 あなたに合う睡眠 -->
       <div id="sl-score-row" class="card sc-row" hidden></div>
       <div id="sl-hist" class="card sh-card"></div>
       <div id="sl-video-card" class="card lv-card" hidden></div>
@@ -3944,7 +3988,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='a583b37359'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='4f087546c6'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -4359,6 +4403,175 @@ const DOW=['日','月','火','水','木','金','土'];
 document.getElementById('hdr-date').textContent=
   `${NOW.getMonth()+1}月${NOW.getDate()}日（${DOW[NOW.getDay()]}）`;
 
+// ── 目覚め・日中の眠気の記録と「あなたに合う睡眠」（v2.146.0・2026-12-11） ──
+// オーナー:「最適な睡眠時間などを睡眠の画面で記録できるようにしてほしい。毎日の睡眠の感想を記録できたらそれを導き出せる」→ 案B＋低評価の日だけタグ
+//  db.sleep[寝た夜] に足す: feel 1〜5（目覚め）／ day 1 強い・2 少し・3 なし（次の日の日中の眠気）／ tags（低い日だけ・任意）
+//  計算はアプリの中だけ（AI は使わない）。30分ごとに分けて平均を比べ、幅で出す
+//  外す日: 寝た時刻が推測・おかしい記録・体調が悪い日
+//  6時間未満（18歳未満は8時間未満）は「合う」と言わない。寝不足に慣れると眠気を感じにくくなるため
+// ※起動中のホームの描画（lhCondition など）から SB_FEEL を使うので、index.html では core.js のすぐ後に置く（後ろに置くと、記録がある人の起動が止まる。e2e S3）
+// ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない
+var SB_FEEL=['つらい','だるい','ふつう','すっきり','最高'],SB_DAY=['強い','少し','なし'];
+var SB_TAGS=[['woke','夜中に起きた'],['caf','カフェイン'],['alc','お酒'],['stress','ストレス'],['phone','寝る前のスマホ']];
+var SB_DAYS=120;
+function _sbAge(){return +((db.settings||{}).healthProfile||{}).age||0;}
+function _sbFloor(){const a=_sbAge();return a&&a<18?480:360;}
+function _sbFace(n){
+  const m=['M7 17q5-5 10 0','M8 16.5q4-2.5 8 0','M8 16h8','M8 15q4 3.5 8 0','M7 14.5q5 6 10 0'][n-1];
+  const eye=n<=2?'<path d="M6.5 10h3.5M14 10h3.5"/>':'<path d="M8.5 9v1.6M15.5 9v1.6"/>';
+  return `<svg class="sb-face" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/>${eye}<path d="${m}"/></svg>`;
+}
+// ── 入力の部品。o は書き込む先（db.sleep の1日分、または朝の小窓の下書き） ──
+function sbRowHtml(kind,o){
+  if(kind==='feel')return `<div class="sb-q">目覚めはどうでしたか？</div><div class="sb-row sb-5">${SB_FEEL.map((l,i)=>`<button type="button" class="sb-b${o.feel===i+1?' on':''}" data-sb="feel" data-v="${i+1}" aria-pressed="${o.feel===i+1}">${_sbFace(i+1)}<span>${l}</span></button>`).join('')}</div>`;
+  if(kind==='day')return `<div class="sb-q">日中の眠気は？</div><div class="sb-row sb-3">${SB_DAY.map((l,i)=>`<button type="button" class="sb-b sb-t${o.day===i+1?' on':''}" data-sb="day" data-v="${i+1}" aria-pressed="${o.day===i+1}">${l}</button>`).join('')}</div>`;
+  const a=_sbAge(),T=SB_TAGS.filter(t=>t[0]!=='alc'||!a||a>=20);
+  return `<div class="sb-q">思い当たることは？<small>（なければ押さなくて大丈夫です）</small></div><div class="sb-row sb-wrap">${T.map(([k,l])=>`<button type="button" class="sb-b sb-t${(o.tags||[]).includes(k)?' on':''}" data-sb="tag" data-v="${k}" aria-pressed="${(o.tags||[]).includes(k)}">${l}</button>`).join('')}</div>`;
+}
+function sbLow(o){return (o.feel&&o.feel<=2)||o.day===1;}
+function sbMount(el,o,kinds,onChange){
+  const draw=()=>{
+    el.innerHTML=kinds.map(k=>sbRowHtml(k,o)).join('')+(sbLow(o)?sbRowHtml('tag',o):'');
+    el.querySelectorAll('[data-sb]').forEach(b=>b.onclick=()=>{
+      const k=b.dataset.sb,v=b.dataset.v;
+      if(k==='tag'){const T=new Set(o.tags||[]);T.has(v)?T.delete(v):T.add(v);if(T.size)o.tags=[...T];else delete o.tags;}
+      else{if(o[k]===+v)delete o[k];else o[k]=+v;if(!sbLow(o))delete o.tags;}
+      draw();if(onChange)onChange(k,o);
+    });
+  };
+  el.classList.add('sb-box');draw();
+}
+function _sbRec(ds){if(!db.sleep)db.sleep={};return db.sleep[ds]||(db.sleep[ds]={});}
+function _sbSaved(){save(db);try{if(typeof renderHomeHero==='function')renderHomeHero();}catch(e){}}
+
+// ── 計算 ──
+function sbNights(){
+  const t=todayStr(),from=_atAdd(t,-SB_DAYS),L=[];let guess=0,other=0;
+  Object.keys(db.sleep||{}).filter(ds=>ds>=from&&ds<t).sort().forEach(ds=>{
+    const s=db.sleep[ds]||{};if(!s.feel)return;
+    const x=_atSleep(ds);
+    if(x.min==null||x.odd||(typeof lhIsSick==='function'&&(lhIsSick(ds)||lhIsSick(_atAdd(ds,1))))){other++;return;}
+    if(x.guess){guess++;return;}
+    const b=_atMin(s.bedtime);
+    L.push({ds,min:x.min,bed:b<720?b+1440:b,f:(s.feel-1)*25,d:s.day?(s.day-1)*50:null,tags:s.tags||[]});
+  });
+  // 日中の眠気は、目覚めとものさしをそろえてから半分ずつ合わせる（眠気がない日とある日で点がずれないように）
+  const D=L.filter(x=>x.d!=null),avg=(A,k)=>A.reduce((s,x)=>s+x[k],0)/A.length,off=D.length?avg(D,'f')-avg(D,'d'):0;
+  L.forEach(x=>{x.v=x.d==null?x.f:(x.f+Math.max(0,Math.min(100,x.d+off)))/2;});
+  return {L,guess,other};
+}
+// いちばん良い範囲。get: 分を返す。戻り値 st: few 日数不足 / same 同じ長さばかり / flat 差がない / ok
+function sbRange(L,get){
+  const n=L.length,mean=A=>A.reduce((s,x)=>s+x.v,0)/A.length,B={};
+  L.forEach(x=>{const k=Math.floor(get(x)/30)*30;(B[k]||(B[k]=[])).push(x);});
+  const bins=Object.keys(B).map(Number).sort((a,b)=>a-b).map(k=>({k,n:B[k].length,v:mean(B[k])}));
+  const R={st:'few',n,bins};if(n<7)return R;
+  const all=mean(L),firm=n>=14,W=firm?1:2,need=firm?3:2;
+  const inR=(lo,hi)=>L.filter(x=>get(x)>=lo&&get(x)<hi),shr=A=>(A.reduce((s,x)=>s+x.v,0)+all*2)/(A.length+2);
+  let best=null;R.st='same';
+  for(let k=bins[0].k-(W-1)*30;k<=bins[bins.length-1].k;k+=30){
+    const A=inR(k,k+W*30);if(A.length<need||n-A.length<2)continue;
+    const v=shr(A);if(!best||v>best.v+1||(Math.abs(v-best.v)<=1&&A.length>best.n))best={lo:k,hi:k+W*30,v,n:A.length};
+  }
+  if(!best)return R;
+  if(firm)for(let g=0;g<2;g++){ // 隣も同じくらい良ければ、幅を広げる（最大90分）
+    const c=[[best.lo-30,best.lo],[best.hi,best.hi+30]].map(([a,b])=>({a,b,A:inR(a,b)})).filter(c=>c.A.length>=2&&shr(c.A)>=best.v-6&&n-inR(Math.min(best.lo,c.a),Math.max(best.hi,c.b)).length>=2).sort((x,y)=>shr(y.A)-shr(x.A))[0];
+    if(!c)break;best.lo=Math.min(best.lo,c.a);best.hi=Math.max(best.hi,c.b);
+  }
+  const I=inR(best.lo,best.hi),O=L.filter(x=>!I.includes(x)),mi=mean(I),mo=mean(O);
+  const vr=(A,m)=>Math.max(100,A.length>1?A.reduce((s,x)=>s+(x.v-m)**2,0)/(A.length-1):100);
+  // 2.4倍: いろいろな範囲を試して一番良い所を選ぶので、ふつうより厳しく見る（差がない人に「合う長さ」を出さない。模擬データで確認）
+  const se=Math.sqrt(vr(I,mi)/I.length+vr(O,mo)/O.length);
+  if(mi-mo<6||mi-mo<se*(firm?2.4:2)){R.st='flat';return R;}
+  return Object.assign(R,{st:'ok',firm,lo:best.lo,hi:best.hi,edge:best.hi>bins[bins.length-1].k});
+}
+function lhSleepBest(){
+  const N=sbNights(),r=sbRange(N.L,x=>x.min),fl=_sbFloor();
+  if(r.st==='ok'){if(r.hi<=fl)r.st='short';else r.lo=Math.max(r.lo,fl);}
+  r.guess=N.guess;r.other=N.other;r.floor=fl;
+  if(r.n>=14){const b=sbRange(N.L,x=>x.bed);if(b.st==='ok')r.bed={lo:b.lo,hi:b.hi};}
+  const c={};N.L.forEach(x=>x.tags.forEach(k=>{c[k]=(c[k]||0)+1;}));
+  r.tags=Object.entries(c).filter(e=>e[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,v])=>((SB_TAGS.find(t=>t[0]===k)||[])[1]||k)+' '+v+'回');
+  return r;
+}
+// ほかの画面で使う目標。14日以上でそろった時だけ（それまでは null ＝ 今までどおり7時間・7〜9時間）
+function lhSleepTarget(){try{const r=lhSleepBest();return r.st==='ok'&&r.firm?{lo:r.lo,hi:r.hi,mid:(r.lo+r.hi)/2,n:r.n}:null;}catch(e){return null;}}
+function _sbSpan(r){return `${_atDur(r.lo)}〜${_atDur(r.hi)}`;}
+function _sbBed(b){return `${_tpHM(b.lo)}〜${_tpHM(b.hi)}`;}
+
+// ── AIトレーナーに渡す文 ──
+function lhSleepFeelText(ds){const s=(db.sleep||{})[ds]||{};return (s.feel?`・目覚め「${SB_FEEL[s.feel-1]}」`:'')+(s.day?`・次の日の日中の眠気「${SB_DAY[s.day-1]}」`:'')+((s.tags||[]).length?`・本人が思い当たること: ${s.tags.map(k=>(SB_TAGS.find(t=>t[0]===k)||[])[1]).filter(Boolean).join('、')}`:'');}
+function lhSleepBestText(){
+  const r=lhSleepBest(),h='・合う長さ（目覚めと日中の眠気の記録からアプリが計算。この結果だけを使い、自分で計算し直さない）: ';
+  if(r.st==='few')return h+(r.n?`まだ分からない。使える記録は${r.n}日分で、あと${7-r.n}日で傾向が出る`:'目覚めの記録がまだないので分からない。睡眠の画面で毎朝1タップ記録すると、7日で傾向が出る');
+  if(r.st==='same')return h+`${r.n}日分あるが、毎日ほぼ同じ長さなのでまだ比べられない。わざと睡眠を削ることはすすめない`;
+  if(r.st==='flat')return h+`${r.n}日分あるが、長さによる違いははっきりしない`;
+  if(r.st==='short')return h+`短い日の評価が高いが、寝不足に慣れて眠気を感じにくいことがある。目安の${r.floor/60}時間以上をすすめる`;
+  return h+_sbSpan(r)+`（${r.n}日分${r.firm?'':'・まだ仮'}）。記録から見えた傾向で、証明ではない`+(r.bed?`。寝る時刻は${_sbBed(r.bed)}の日の調子が良い`:'');
+}
+
+// ── 睡眠の画面 ──
+function renderSleepRate(){
+  const el=document.getElementById('sl-rate');if(!el)return;
+  const ds=st.slDate,t=todayStr();
+  if(ds>=t){el.hidden=true;renderSleepBest();return;} // まだ朝が来ていない夜
+  el.hidden=false;
+  const now=_msNow(),dayOk=_atAdd(ds,1)<t||now.getHours()>=15,o=_sbRec(ds);
+  el.innerHTML=`<div class="sleep-head">この日の調子</div>${o.bedGuess?`<div class="sb-guess"><span>寝た時刻 ${esc(o.bedtime||'')} は推測です</span><button type="button" class="sb-b sb-t" id="sb-ok">合っている</button></div>`:''}<div id="sb-in"></div>`;
+  const b=el.querySelector('#sb-ok');if(b)b.onclick=()=>{delete _sbRec(ds).bedGuess;_sbSaved();renderSleepRate();};
+  sbMount(el.querySelector('#sb-in'),o,dayOk?['feel','day']:['feel'],()=>{_sbSaved();renderSleepBest();});
+  renderSleepBest();
+}
+function renderSleepBest(){
+  const el=document.getElementById('sl-best');if(!el)return;
+  const r=lhSleepBest();let h,s='';
+  if(r.st==='few'){h=r.n?`あと${7-r.n}日で傾向が見えます`:'目覚めを7日記録すると見えてきます';s='毎朝の目覚めを1タップで記録すると、あなたに合う長さを計算します';}
+  else if(r.st==='same'){h='まだ比べられません';s='毎日ほぼ同じ長さで眠れています。長さの違う日がたまると計算できます。わざと睡眠を削る必要はありません';}
+  else if(r.st==='flat'){h='長さによる差は、まだはっきりしません';s='記録が増えると見えてくることがあります。寝る時刻やカフェインなど、長さ以外の影響が大きいのかもしれません';}
+  else if(r.st==='short'){h=`${r.floor/60}時間以上を目安に`;s=`短い日の評価が高めですが、寝不足に慣れて眠気を感じにくくなっていることがあります。${r.floor===480?'18歳未満は8時間以上':'大人は6時間以上'}が目安です`;}
+  else{h=_sbSpan(r);s=r.firm?'この長さの日に、目覚めと日中の調子が良い傾向があります':'今のところ、この長さの日の調子が良さそうです（仮）。14日分たまると、はっきりします';
+    if(r.edge&&r.hi<540)s+='。これより長く寝た日がまだ少ないので、もう少し長いほうが合うかもしれません';
+    if(r.lo>=540)s+='。長く寝ても疲れが続くときは、医師に相談してください';}
+  const on=r.st==='ok',show=r.n>=7,L=r.bins;
+  const chart=show?`<div class="sb-ct">長さごとの調子（5点満点の平均）</div><ul class="sb-chart">${L.map(b=>{const v=1+b.v/25,hit=on&&b.k>=r.lo&&b.k<r.hi;return `<li class="${hit?'hit':''}"><span class="sb-l">${_atDur(b.k)}〜</span><span class="sb-bar"><i style="width:${Math.round(v/5*100)}%"></i></span><span class="sb-n"><b>${v.toFixed(1)}</b><small>${b.n}日</small></span></li>`;}).join('')}</ul>`:r.n?`<div class="sb-prog" role="img" aria-label="7日のうち${r.n}日"><i style="width:${Math.round(r.n/7*100)}%"></i></div>`:'';
+  el.innerHTML=`<div class="sleep-head">あなたに合う睡眠${on&&!r.firm?'<span class="sb-kari">仮</span>':''}</div><div class="sb-big">${h}</div><p class="sb-sub">${s}</p>${r.bed?`<p class="sb-line"><b>寝る時刻</b>${_sbBed(r.bed)}の日が好調な傾向</p>`:''}${r.tags.length?`<p class="sb-line"><b>低い日の理由</b>${r.tags.join('・')}</p>`:''}${chart}<p class="sb-foot">${r.n}日分の記録から計算${r.guess?`。寝た時刻が推測の${r.guess}日は入れていません（その日を開いて「合っている」を押すと入ります）`:''}${r.other?`。体調が悪い日や時刻が足りない${r.other}日は外しています`:''}</p>`;
+}
+
+// ── ホームの小さなカード: 朝は目覚め（時刻がヘルスケアなどで入っている日）、夕方からは日中の眠気 ──
+var SB_X='lh_sl_ask_x';
+function sbAskWhat(){
+  if(!db||!db.userProfile)return null;
+  const h=_msNow().getHours(),ph=h>=4&&h<15?'am':h>=17||h<4?'pm':null;if(!ph)return null;
+  const ds=_atAdd(lhAiDay(_msNow()),-1),s=(db.sleep||{})[ds];
+  if(!s||!s.bedtime||!s.wakeTime||localStorage.getItem(SB_X)===ds+ph)return null;
+  const k=ph==='am'?(s.feel?[]:['feel']):[...(s.feel?[]:['feel']),...(s.day?[]:['day'])];
+  return k.length?{ds,ph,k}:null;
+}
+function renderSlAsk(){
+  const el=document.getElementById('sl-ask');if(!el)return;
+  const w=sbAskWhat(),cur=lhAiDay(_msNow())+(_msNow().getHours()>=4&&_msNow().getHours()<15?'am':'pm');
+  if(el.dataset.busy===cur)return; // 答えている途中で描き直さない
+  delete el.dataset.busy;
+  if(!w){el.hidden=true;el.innerHTML='';return;}
+  el.hidden=false;
+  el.innerHTML=`<div class="sb-askh"><span>${w.ph==='am'?'昨夜の睡眠':'今日の調子'}</span><button type="button" class="mu-x" aria-label="閉じる">✕</button></div><div class="sb-in"></div><button type="button" class="sb-done" hidden>完了</button>`;
+  const close=x=>{delete el.dataset.busy;if(x)try{localStorage.setItem(SB_X,w.ds+w.ph);}catch(e){}renderSlAsk();};
+  const o=_sbRec(w.ds),dn=el.querySelector('.sb-done');
+  el.querySelector('.mu-x').onclick=()=>close(true);dn.onclick=()=>{close(true);showToast('記録しました');};
+  sbMount(el.querySelector('.sb-in'),o,w.k,()=>{
+    el.dataset.busy=cur;_sbSaved();
+    if(w.k.every(k=>o[k])&&!sbLow(o)){close(true);showToast('記録しました');}
+    else dn.hidden=false;
+  });
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>{try{renderSlAsk();}catch(e){}},600);});
+
+// AIトレーナーに「今起きた」と送った時、答えの下に出す
+function sbChatRate(msg,ds){
+  const d=document.createElement('div');msg.appendChild(d);
+  sbMount(d,_sbRec(ds),['feel'],()=>{_sbSaved();});
+  return d;
+}
 // ── キーボードと入力欄が重ならないようにする（v2.123.1 → v2.129.0 → v2.139.0） ─────────────────
 // キーボードの高さを CSS の --kb に入れ、lhKbHeight() で AI の画面にも渡す。
 // v2.129.0: アプリ版は画面を縮めない（resize: none）で、キーボードの高さを iPhone から直接もらう。Web版（Safari）は visualViewport で測る。
@@ -6967,6 +7180,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.146.0',d:'あなたに合う睡眠の長さを出せるようになりました。朝の「おはようございます」や睡眠の画面で目覚めを5段階で、夕方からはホームで日中の眠気を3段階で、1タップで記録できます。7日分で仮の目安、14日分で「あなたに合う長さ」が出て、寝る時刻の提案・睡眠の点数・AIトレーナーの答えにも使います。計算はアプリの中だけで行います'},
   {v:'v2.145.0',d:'AIトレーナーの会話を見直しました。今の時刻に合わせて答え、聞いたことから話がそれないようにしました。「今から寝る」「今起きた」と送ると、その時刻で睡眠をすぐ記録します（元に戻すこともできます）。日が変わると新しい会話になり、睡眠の記録は「何日の夜のことか」を確かめてから保存します'},
   {v:'v2.144.0',d:'画面の絵文字が、ケイ・カイ・ピコ・コタ・ランの絵になりました。朝の感想（きつかった・ちょうどいい・楽だった）もカイの表情で選べます。絵文字のままがいいときは、設定の「画面と操作」→「キャラの絵で表示」でオフにできます'},
   {v:'v2.143.0',d:'App Store に新しいバージョンが出たら、アプリを開いたときにお知らせするようにしました（iPhoneアプリ版）。［App Store で更新］から、すぐに更新できます'},
@@ -8678,6 +8892,7 @@ function renderSleepTab(){
   const yd=fmt(ydD);
   document.getElementById('sl-bed-badge').textContent=(db.sleep[typeof lhNightKey==='function'?lhNightKey():today]||{}).bedtime||'';
   document.getElementById('sl-wake-badge').textContent=(db.sleep[yd]||{}).wakeTime||'';
+  if(typeof renderSleepRate==='function')renderSleepRate(); // v2.146.0
   if(typeof renderSleepVideos==='function')renderSleepVideos();
 }
 document.getElementById('sl-prev').onclick=()=>{const d=new Date(st.slDate);d.setDate(d.getDate()-1);st.slDate=fmt(d);renderSleepTab();};
@@ -8685,13 +8900,14 @@ document.getElementById('sl-next').onclick=()=>{const d=new Date(st.slDate);d.se
 document.getElementById('sl-bedtime').addEventListener('change',()=>{
   if(!db.sleep[st.slDate])db.sleep[st.slDate]={};
   db.sleep[st.slDate].bedtime=document.getElementById('sl-bedtime').value;
-  save(db);updateSlDur();
+  delete db.sleep[st.slDate].bedGuess; // v2.146.0: 自分で直したら推測ではない
+  save(db);updateSlDur();if(typeof renderSleepRate==='function')renderSleepRate();
   if(db.sleep[st.slDate].bedtime&&db.sleep[st.slDate].wakeTime&&typeof lhBuddyReact==='function')lhBuddyReact('sleep',{ds:st.slDate,once:true}); // v2.119.0 相棒
 });
 document.getElementById('sl-waketime').addEventListener('change',()=>{
   if(!db.sleep[st.slDate])db.sleep[st.slDate]={};
   db.sleep[st.slDate].wakeTime=document.getElementById('sl-waketime').value;
-  save(db);updateSlDur();
+  save(db);updateSlDur();if(typeof renderSleepBest==='function')renderSleepBest();
   if(db.sleep[st.slDate].bedtime&&db.sleep[st.slDate].wakeTime&&typeof lhBuddyReact==='function')lhBuddyReact('sleep',{ds:st.slDate,once:true}); // v2.119.0 相棒
 });
 document.getElementById('sl-bed-now').onclick=()=>{
@@ -8699,7 +8915,7 @@ document.getElementById('sl-bed-now').onclick=()=>{
   const t=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
   const today=typeof lhNightKey==='function'?lhNightKey(now):todayStr(); // v2.136.0: 0時を過ぎて押しても前の夜の記録に入れる
   if(!db.sleep[today])db.sleep[today]={};
-  db.sleep[today].bedtime=t;
+  db.sleep[today].bedtime=t;delete db.sleep[today].bedGuess;
   save(db);st.slDate=today;renderSleepTab();
   if(typeof lhBuddyReact==='function')lhBuddyReact('bed',{once:true}); // v2.119.0 相棒
 };
@@ -9343,6 +9559,9 @@ function lhTodayPlan(){
   const need=wk&&!wk.unset?wk.need:null,left=wk&&!wk.unset?wk.daysLeft:null;
   let intens=c.score<60?'light':c.score>=80?'push':'normal';
   let feelNote='';if(typeof lhFeelAdjust==='function'&&!c.sick){const fa=lhFeelAdjust(intens);intens=fa.intens;feelNote=fa.note;} // v2.140.0 本人の感想で強さを調整
+  const wf=((db.sleep||{})[_tpDs(-1)]||{}).feel; // v2.146.0 今朝の目覚めが悪い日は強くしない
+  if(!c.sick&&wf===1&&intens!=='light'){intens='light';feelNote='今朝の目覚めが「つらい」だったので軽めに';}
+  else if(!c.sick&&wf===2&&intens==='push'){intens='normal';feelNote='今朝の目覚めが「だるい」だったので、重さは上げない';}
   const title=menu?lhMenuTitle(menu):'';
   let mode,head,why=[];
   if(c.sick){mode='rest';head='今日は休む日';why.push('体調が悪い日にしています。予定は体調が戻ってからにずらす');}
@@ -9371,8 +9590,9 @@ function lhTodayPlan(){
   const sleepH=typeof _pmSleepH==='function'?_pmSleepH(_tpDs(-1)):null,wz=_tpWake();
   const sleep=[];
   if(sleepH!=null)sleep.push(`昨夜 ${Math.floor(sleepH)}時間${Math.round((sleepH%1)*60)?Math.round((sleepH%1)*60)+'分':''}`);
-  const bedBy=wz?_tpHM(wz.wake-7*60-15):null;
-  if(wz)sleep.push(`いつも${_tpHM(wz.wake)}ごろ起きるので、${bedBy}までに布団に入ると7時間眠れる`);
+  const stg=typeof lhSleepTarget==='function'?lhSleepTarget():null,need7=stg?stg.mid:420; // v2.146.0 合う長さが分かっていればそれで計算
+  const bedBy=wz?_tpHM(wz.wake-need7-15):null;
+  if(wz)sleep.push(`いつも${_tpHM(wz.wake)}ごろ起きるので、${bedBy}までに布団に入ると${stg?`、あなたに合う${_atDur(need7)}`:'7時間'}眠れる`);
   const tmr=(db.trainingMenus||{})[_tpDs(1)];
   if(tmr)sleep.push(`明日は「${lhMenuTitle(tmr)}」の予定`);
   const gap=_tpWeekGap();
@@ -9833,14 +10053,13 @@ function lhSleepFacts(days){
   const n0=lhNightOf(),L=[];
   for(let i=0;i<(days||7);i++){const x=_atSleep(_atAdd(n0,-i));if(x.bed||x.wake)L.push(x);}
   if(!L.length)return '記録なし';
-  const line=x=>`・${_atMD(x.ds)}の夜→${_atMD(_atAdd(x.ds,1))}の朝: ${x.bed?x.bed+'に寝て':'寝た時刻の記録なし'}${x.wake?' '+x.wake+'に起きた':'（起きた時刻はまだ）'}${x.min!=null?`＝${_atDur(x.min)}`:''}${x.guess?'（寝た時刻はアプリの推測）':''}${x.odd?'（おかしい記録かもしれない。使う前に本人に確かめる）':''}`;
+  const line=x=>`・${_atMD(x.ds)}の夜→${_atMD(_atAdd(x.ds,1))}の朝: ${x.bed?x.bed+'に寝て':'寝た時刻の記録なし'}${x.wake?' '+x.wake+'に起きた':'（起きた時刻はまだ）'}${x.min!=null?`＝${_atDur(x.min)}`:''}${x.guess?'（寝た時刻はアプリの推測）':''}${x.odd?'（おかしい記録かもしれない。使う前に本人に確かめる）':''}${lhSleepFeelText(x.ds)}`;
   const ok=L.filter(x=>x.min!=null&&!x.odd),out=[L.slice(0,7).map(line).join('\n')];
   if(ok.length>=2){
     const avg=Math.round(ok.reduce((s,x)=>s+x.min,0)/ok.length),f=ok[0],df=f.min-avg;
     out.push(`・平均（${ok.length}日分）: ${_atDur(avg)}${f.ds===_atAdd(fmt(new Date()),-1)?`。昨夜は平均より${Math.abs(df)<10?'ほぼ同じ':_atDur(Math.abs(df)).replace(/^0時間/,'')+(df>0?'長い':'短い')}`:''}`);
   }
-  out.push(ok.length<7?`・記録は${ok.length}日分。合う長さや傾向を言い切るには、あと${7-ok.length}日ほど必要`:`・記録は${ok.length}日分ある`);
-  out.push('・起きた時の調子は記録していないので、長さと調子の関係は記録からは分からない');
+  out.push(lhSleepBestText()); // v2.146.0
   return out.join('\n');
 }
 // ツールで来た睡眠の日付を、寝た夜の日付に直す（未来の時刻になる日付は1日ずつ前へ）
@@ -10633,6 +10852,7 @@ function lhAiFinish(pre,fin,names,text){
       const last=document.getElementById('ai-messages').lastChild,ub=document.createElement('button');
       ub.type='button';ub.className='ai-quick-undo';ub.textContent='元に戻す';
       ub.onclick=()=>{undo();ub.remove();aiHistory.push({role:'user',content:'（この記録は元に戻した）',t:Date.now()});const n=document.createElement('div');n.className='ai-msg ai ai-done-note';n.textContent='記録を元に戻しました';last.after(n);saveSession();};
+      const rb=quick.set.wakeTime&&typeof sbChatRate==='function'?sbChatRate(last,quick.ds):null;if(rb)ub.addEventListener('click',()=>rb.remove()); // v2.146.0 目覚めを1タップ
       last.appendChild(ub);
       return;
     }
@@ -13427,6 +13647,7 @@ function renderHomeHero(){
   el.querySelectorAll('[data-stk]').forEach(b=>b.onclick=()=>lhOpenStreakSheet());
   const _openTp=()=>{if(typeof lhOpenTodaySheet==='function'){lhOpenTodaySheet();return;}window._anaView='muscle';switchToTab('ana');};
   el.querySelector('#hh-ready').onclick=_openTp;el.querySelector('#hh-ready').onkeydown=e=>{if(e.key==='Enter')_openTp();};el.querySelector('#hh-more').onclick=_openTp;
+  if(typeof renderSlAsk==='function')try{renderSlAsk();}catch(e){} // v2.146.0
   if(typeof renderTodayTips==='function')renderTodayTips();
   el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>_hhGo(b.dataset.go));
   el.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{
@@ -14089,12 +14310,15 @@ function lhCondition(){
   const parts=[];
   const sh=typeof _pmSleepH==='function'?_pmSleepH(y):null;
   if(sh!=null){
-    let v=sh>=7?40:sh>=6?30:sh>=5?18:8,note=`昨夜 ${Math.floor(sh)}時間${Math.round((sh%1)*60)?Math.round((sh%1)*60)+'分':''}`;
+    const tl=typeof lhSleepTarget==='function'?(lhSleepTarget()||{}).lo:0,lo=tl?tl/60:7; // v2.146.0: 合う長さが分かっていれば、それを基準に
+    let v=sh>=lo?40:sh>=lo-1?30:sh>=lo-2?18:8,note=`昨夜 ${Math.floor(sh)}時間${Math.round((sh%1)*60)?Math.round((sh%1)*60)+'分':''}`;
     if(((db.sleep||{})[y]||{}).bedGuess)note+='（寝た時刻は推測）';
     const stg=((db.sleep||{})[y]||{}).stages; // v2.141.0（B3）ヘルスケアの睡眠の段階: 深い睡眠が1割未満なら少し下げる
     if(stg){const tot=stg.deep+stg.rem+stg.light;if(tot>0){const r=stg.deep/tot;note+=`・深い睡眠 ${stg.deep}分`;if(r<0.1){v=Math.max(4,v-6);note+='（少なめ）';}}}
     parts.push({k:'睡眠',v,max:40,note});
   }
+  const fl=((db.sleep||{})[y]||{}).feel; // v2.146.0 今朝の目覚め
+  if(fl)parts.push({k:'目覚め',v:[2,7,15,18,20][fl-1],max:20,note:`目覚め「${SB_FEEL[fl-1]}」`});
   // v2.141.0: Apple Watch などの筋トレのワークアウトも、記録がない日は「10分≒3セット」で数える
   const _wkSets=d=>{const L=((db.workouts||{})[d]||[]);if(L.length)return L.reduce((b,e)=>b+(e.sets||[]).length,0);return (((db.health||{})[d]||{}).wk||[]).filter(w=>w.str).reduce((b,w)=>b+Math.round(w.min/10*3),0);};
   const sets=[y,y2].reduce((a,d)=>a+_wkSets(d),0);
@@ -14371,11 +14595,12 @@ document.getElementById('ml-eatout-btn')?.addEventListener('click',openEatOut);
 document.getElementById('hdr-settings')?.addEventListener('click',()=>{try{renderNotifySettings();}catch(e){}});
 
 // ── 睡眠の点数と、食事・睡眠の点数の履歴（v2.118.0） ──
-// 長さ60点（7〜9時間で満点）・寝る時刻のそろい方25点・ねむりの約束15点
+// 長さ60点（7〜9時間で満点。本人に合う範囲が分かったらその範囲）・寝る時刻のそろい方25点・ねむりの約束15点
 function lhSleepScore(ds){
   const s=(db.sleep||{})[ds];if(!s||!s.bedtime||!s.wakeTime)return null;
   const h=typeof _pmSleepH==='function'?_pmSleepH(ds):null;if(h==null)return null;
-  const dur=h>=7&&h<=9?60:h>9&&h<=10?52:h>10?42:h>=6?45:h>=5?30:15;
+  const tg=typeof lhSleepTarget==='function'?lhSleepTarget():null,m=Math.round(h*60); // v2.146.0: 14日以上たまったら、本人に合う範囲が満点
+  const dur=tg?(m>=tg.lo&&m<=tg.hi?60:m>tg.hi?(m<=tg.hi+60?52:42):m>=tg.lo-30?52:m>=tg.lo-60?45:m>=tg.lo-120?30:15):h>=7&&h<=9?60:h>9&&h<=10?52:h>10?42:h>=6?45:h>=5?30:15;
   const norm=x=>{const v=_egMin(x);return v==null?null:(v<12*60?v+1440:v);};
   const b=norm(s.bedtime);
   const p=lhSleepPromise();
@@ -15821,7 +16046,8 @@ function lhMorningAsk(force){
   const typ=lhTypicalSleep('wakeTime')||((typeof lhSleepPromise==='function'&&lhSleepPromise())||{}).wake||'';
   const late=typ&&(now.getHours()*60+now.getMinutes())-_msMin(typ)>=120;
   const bed=lhGuessBed(night);
-  let pick=late?'usual':'now';
+  let pick=late?'usual':'now',bedOk=false;
+  const rate=JSON.parse(JSON.stringify((({feel,tags})=>({feel,tags}))((db.sleep||{})[night]||{}))); // v2.146.0 目覚めの下書き
   const el=_vlSheet('ms-sheet',`
     <div class="training-sheet-title">おはようございます<button class="training-sheet-close" data-x aria-label="閉じる">✕</button></div>
     <div class="ms-q">起きたのは</div>
@@ -15832,9 +16058,10 @@ function lhMorningAsk(force){
     </div>
     <input type="time" id="ms-wake" class="ms-time" value="${esc(typ||nowT)}" hidden aria-label="起きた時刻">
     <div class="ms-q">寝たのは</div>
-    <div class="ms-bed"><input type="time" id="ms-bed" class="ms-time" value="${esc(bed.t)}" aria-label="寝た時刻">${bed.src?`<small>${esc(bed.src)}${bed.fixed?'':'から推測。違えば直してください'}</small>`:''}</div>
+    <div class="ms-bed"><div class="ms-bedr"><input type="time" id="ms-bed" class="ms-time" value="${esc(bed.t)}" aria-label="寝た時刻">${bed.fixed?'':'<button type="button" class="sb-b sb-t" id="ms-bedok" aria-pressed="false">合っている</button>'}</div>${bed.src?`<small>${esc(bed.src)}${bed.fixed?'':'から推測。違えば直してください'}</small>`:''}</div>
     ${!bed.fixed&&typeof lhHealthAvailable==='function'&&lhHealthAvailable()&&!_hsState().on?'<button type="button" class="ms-later" id="ms-health">ヘルスケアとつなぐと、寝た時刻が自動で入ります ›</button>':''}
     <div class="ms-dur" id="ms-dur"></div>
+    <div id="ms-rate"></div>
     ${typeof lhFeelHtml==='function'?lhFeelHtml():''}
     <button type="button" class="vl-import-btn primary" id="ms-ok">記録する</button>
     <button type="button" class="ms-later" id="ms-later">あとで</button>`);
@@ -15843,6 +16070,8 @@ function lhMorningAsk(force){
   const draw=()=>{el.querySelectorAll('.ms-chip').forEach(c=>c.classList.toggle('on',c.dataset.p===pick));el.querySelector('#ms-wake').hidden=pick!=='other';dur();};
   el.querySelectorAll('.ms-chip').forEach(c=>c.onclick=()=>{pick=c.dataset.p;draw();if(pick==='other')el.querySelector('#ms-wake').focus();});
   el.querySelector('#ms-wake').oninput=dur;el.querySelector('#ms-bed').oninput=dur;
+  const okb=el.querySelector('#ms-bedok');if(okb)okb.onclick=()=>{bedOk=!bedOk;okb.classList.toggle('on',bedOk);okb.setAttribute('aria-pressed',bedOk);};
+  if(typeof sbMount==='function')sbMount(el.querySelector('#ms-rate'),rate,['feel']);
   const next=()=>{if(typeof _muTry==='function')setTimeout(()=>_muTry(4),1500);}; // v2.137.0: 続けて食事の「いつもの？」
   const later=()=>{try{localStorage.setItem(LH_MS_ASKED,todayStr());}catch(e){}el.remove();next();};
   el.querySelector('[data-x]').onclick=later;el.querySelector('#ms-later').onclick=later;
@@ -15853,7 +16082,8 @@ function lhMorningAsk(force){
     if(!db.sleep)db.sleep={};
     const s=db.sleep[night]=Object.assign({},db.sleep[night]||{});
     s.wakeTime=w;if(b)s.bedtime=b;
-    if(b&&!bed.fixed&&b===bed.t)s.bedGuess=true;else delete s.bedGuess; // v2.141.1 推測のまま＝印（ヘルスケアが来たら置き換える・データの分析では分ける）
+    if(rate.feel)s.feel=rate.feel;else delete s.feel;if(rate.tags)s.tags=rate.tags;else delete s.tags;
+    if(b&&!bed.fixed&&b===bed.t&&!bedOk)s.bedGuess=true;else delete s.bedGuess; // v2.141.1 推測のまま＝印（ヘルスケアが来たら置き換える・データの分析では分ける）
     if(!s.src)s.src='ask';
     save(db);try{localStorage.setItem(LH_MS_ASKED,todayStr());}catch(e){}
     el.remove();
