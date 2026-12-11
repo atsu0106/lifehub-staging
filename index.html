@@ -2493,6 +2493,36 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 .cd-add{width:100%;min-height:48px;border:0;border-radius:14px;background:var(--accent);color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer;}
 .cd-note{margin:10px 0 0;font-size:12px;line-height:1.6;color:var(--fg2);}
 .cardio-tbl .cd-lrow td{text-align:left;padding-top:8px;font-size:13px;font-weight:700;color:var(--fg);}
+/* v2.150.0 連続記録と週の目標・体調の記録 */
+.stk-day{cursor:default;align-items:flex-start;}
+.stk-rest{margin-top:8px;min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);font:inherit;font-size:14px;font-weight:700;cursor:pointer;}
+.stk-how{margin:8px 0 4px;font-size:12px;line-height:1.6;color:var(--fg2);}
+.stk-sick{display:block;margin:8px auto 0;min-height:40px;font-size:12.5px;}
+.hh-week small{font-size:11px;color:var(--fg2);margin-left:2px;}
+#sk-pick{position:fixed;inset:0;z-index:10040;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;}
+.skp{background:var(--surface);color:var(--fg);width:100%;max-width:480px;max-height:88vh;border-radius:16px 16px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);}
+.skp-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px;font-size:17px;}
+.skp-h button{min-width:44px;min-height:44px;background:none;border:0;font-size:20px;color:inherit;}
+.skp-p{margin:0 16px 8px;font-size:13px;color:var(--fg2);line-height:1.6;}
+.sk-list{flex:1;min-height:120px;overflow-y:auto;padding:0 16px;-webkit-overflow-scrolling:touch;border-top:1px solid var(--border);}
+.skp-r{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:14px;}
+.skp-r>span{flex:none;font-variant-numeric:tabular-nums;}
+.skp-r>div{display:flex;gap:4px;}
+.skp-r button{min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--fg2);font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer;}
+.skp-r button[aria-pressed="true"]{background:var(--fg2);border-color:var(--fg2);color:var(--surface);}
+.skp-r button[data-v="sym"][aria-pressed="true"]{background:#B91C1C;border-color:#B91C1C;color:#fff;}
+.skp-r button[data-v="stay"][aria-pressed="true"]{background:#1D4ED8;border-color:#1D4ED8;color:#fff;}
+.skp-f{display:flex;flex-direction:column;gap:8px;padding:10px 16px 14px;border-top:1px solid var(--border);}
+.skp-f label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--fg2);}
+.skp-f input{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--fg);font:inherit;font-size:16px;}
+.skp-f small{font-size:12px;line-height:1.5;color:var(--fg2);}
+.sk-save{min-height:48px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;}
+@media (max-width:350px){.skp-r{font-size:13px;}.skp-r button{padding:0 7px;font-size:12px;}}
+.ai-sick-card{max-width:92%;font-size:13.5px;line-height:1.7;}
+.ai-sick-card small{font-size:12px;font-weight:700;margin-right:4px;}
+.ai-sick-card .ai-quick-undo{min-height:44px;color:inherit;border-color:currentColor;font-weight:700;}
+.skp-r>span small{display:block;font-size:11px;font-weight:700;color:var(--accent);}
+.hp-card .hh-td-btns .hh-td-go{flex:1 1 100%;}.hp-card .hh-td-btns .hh-td-more{flex:1 1 auto;}
 </style>
 </head>
 <body>
@@ -4063,7 +4093,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='e1ab114577'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='a2b8aaf116'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -5633,8 +5663,7 @@ document.getElementById('ga-ok').onclick=()=>{
   window._missionHook?.('add_goal');
 };
 
-// ── 連続記録（v2.87.0） ─────────────────────────────────────
-// 筋トレ: 週単位（目標の週回数を達成した週の連続数）/ 食事・睡眠: 日単位の連続数
+// ── 連続記録と週の目標（v2.87.0 → v2.150.0 で2つに分けた） ─────────────────
 // ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない（TDZ回避）
 
 function streakGoalPresets(){
@@ -5670,8 +5699,8 @@ function streakDaily(has,kind){
   while(n<1000&&guard++<3000){
     const ds=_stDs(d);
     if(has(ds)){n++;d=_stAddDays(d,-1);continue;}
-    // v2.125.0: 体調が悪い日は途切れない（数えない・「お休み」も使わない）
-    if(typeof lhIsSick==='function'&&lhIsSick(ds)){d=_stAddDays(d,-1);continue;}
+    // v2.150.0: 体調の記録がある日は途切れないが増えない（あとから入れた日は7日前まで。「お休み」も使わない）
+    if(typeof lhSickKeeps==='function'&&lhSickKeeps(ds)){d=_stAddDays(d,-1);continue;}
     // v2.115.0: 1日だけ抜けた日は「お休み」で途切れない（月2回まで）
     const prev=_stAddDays(d,-1);
     if(kind&&typeof lhUseFreeze==='function'&&has(_stDs(prev))&&lhUseFreeze(kind,ds)){d=prev;continue;}
@@ -5679,50 +5708,50 @@ function streakDaily(has,kind){
   }
   return {count:n,doneToday};
 }
-// 筋トレ: 判定は週単位（先週以前は各週で目標回数を達成している必要あり。今週は週が終わるまで途切れない）
-// 表示は日数: 連続している最初の週で最初にジムに行った日 〜 今日 の日数
+// ── 2つに分けた記録（v2.150.0・オーナー決定） ──
+// 🔥 連続記録（日）: その日に何か1つ記録すれば +1。「今日は休み」「体調が悪い」の1タップでもよい
+// 🏋️ 週の目標（週）: ジムに行った回数だけで判定。連続記録の日数には足さない
+// 本当に行ったかどうかの差は、経験値と週の目標でつける（休み・体調の記録に経験値とリーグの点はつけない）
+function streakHasRecord(ds){
+  if((db.workouts?.[ds]||[]).length||streakHasMeal(ds)||streakHasSleep(ds))return true;
+  const y=db.sleep?.[_stDs(_stAddDays(new Date(ds+'T00:00:00'),-1))];if(y&&y.wakeTime)return true; // 睡眠は寝た夜の日付に入るので、今朝起きた記録は今日の分
+  const h=db.health?.[ds];if(h&&(h.weight||h.bodyFat))return true;
+  if(typeof lhIsRest==='function'&&lhIsRest(ds))return true;
+  if(typeof lhSickSameDay==='function'&&lhSickSameDay(ds))return true;
+  return (db.trainingSessions||[]).some(s=>s&&s.date===ds&&(s.duration||0)>=60);
+}
+function lhDayStreak(){return streakDaily(streakHasRecord,'day');}
+// 先週以前は、目標の回数を達成した週が続いている数。体調の記録がある週で届かなかった時は「お休みの週」＝途切れないが増えない
+// 今週は、達成したらその場で +1。届かなくても週が終わるまで途切れない
 function streakWeekly(freq){
   const days=streakGymDays();
   const countWeek=mon=>{let c=0;for(let i=0;i<7;i++)if(days.has(_stDs(_stAddDays(mon,i))))c++;return c;};
-  // v2.125.0: 体調が悪い日の数だけ、その週の目標回数を減らす
-  const need=mon=>Math.max(0,freq-(typeof lhSickInWeek==='function'?lhSickInWeek(_stDs(mon)):0));
-  const firstGymDay=(mon,upto)=>{for(let i=0;i<7;i++){const d=_stAddDays(mon,i);if(upto&&d>upto)break;if(days.has(_stDs(d)))return d;}return null;};
-  const today=_stToday();
-  const thisMon=_stMonday(today);
-  const thisWeek=countWeek(thisMon);
-  const metThis=thisWeek>=need(thisMon);
-  // 先週から遡って、目標達成した週が何週続いているか
-  let mon=_stAddDays(thisMon,-7),weeks=0;
-  while(weeks<200&&countWeek(mon)>=need(mon)){weeks++;mon=_stAddDays(mon,-7);}
-  const start=weeks>0?firstGymDay(_stAddDays(thisMon,-7*weeks)):firstGymDay(thisMon,today);
-  const count=start?Math.round((today-start)/86400000)+1:0;
+  const isOff=mon=>typeof lhSickInWeek==='function'&&lhSickInWeek(_stDs(mon))>0;
+  const today=_stToday(),thisMon=_stMonday(today),thisWeek=countWeek(thisMon),metThis=thisWeek>=freq,off=!metThis&&isOff(thisMon);
+  let mon=_stAddDays(thisMon,-7),weeks=0,guard=0;
+  while(guard++<200){if(countWeek(mon)>=freq)weeks++;else if(!isOff(mon))break;mon=_stAddDays(mon,-7);}
   // 今週の残り日数で目標に届くか（今日まだ行っていなければ今日も残りに含める）
-  const idx=Math.round((today-thisMon)/86400000);
-  const gymToday=days.has(_stDs(today));
-  const daysLeft=6-idx+(gymToday?0:1);
-  const needLeft=Math.max(0,need(thisMon)-thisWeek);
-  const atRisk=count>0&&needLeft>daysLeft;
-  return {count,weeks:weeks+(metThis?1:0),thisWeek,freq,metThis,need:needLeft,daysLeft,atRisk};
+  const idx=Math.round((today-thisMon)/86400000),daysLeft=6-idx+(days.has(_stDs(today))?0:1),need=Math.max(0,freq-thisWeek);
+  return {weeks:weeks+(metThis?1:0),thisWeek,freq,metThis,off,need,daysLeft,atRisk:weeks>0&&!off&&need>daysLeft};
 }
 function getStreaks(){
   const f=db.settings.features||{};
   const hp=db.settings.healthProfile||{};
-  const out={};
+  const out={day:lhDayStreak()};
   if(f.workout!==false){
     const freq=hp.gymFreq||null;
     out.workout=freq?{...streakWeekly(freq),goal:hp.goal||null}:{unset:true};
   }
-  if(f.meals!==false)out.meals=streakDaily(streakHasMeal,'meals');
-  if(f.sleep!==false)out.sleep=streakDaily(streakHasSleep,'sleep');
+  if(f.meals!==false)out.meals=streakDaily(streakHasMeal);
+  if(f.sleep!==false)out.sleep=streakDaily(streakHasSleep);
   return out;
 }
+function streakWeekText(w){return w.metThis?'今週は達成':w.off?'今週は体調の記録があるので「お休みの週」（届かなくても途切れない）':`あと${w.need}回・今週の残り${w.daysLeft}日${w.atRisk?'・このままだと今週で途切れる':''}`;}
 // AIに渡す要約
 function streakSummaryText(){
-  const s=getStreaks(),parts=[];
-  if(s.workout){const w=s.workout;parts.push(w.unset?'筋トレ: 週の目標回数が未設定':`筋トレ: 週${w.freq}回ペースで${w.count}日連続（今週${w.thisWeek}/${w.freq}回${w.metThis?'・今週達成済み':`・あと${w.need}回、今週の残り${w.daysLeft}日`}${w.atRisk?'・このままだと今週で途切れる':''}）`);}
-  if(s.meals)parts.push(`食事記録: ${s.meals.count}日連続${s.meals.doneToday?'':'（今日はまだ）'}`);
-  if(s.sleep)parts.push(`睡眠記録: ${s.sleep.count}日連続${s.sleep.doneToday?'':'（今日はまだ）'}`);
-  return parts.join(' / ')||'なし';
+  const s=getStreaks(),parts=[`連続記録（何か1つ記録した日）: ${s.day.count}日${s.day.doneToday?'':'（今日はまだ）'}`];
+  if(s.workout){const w=s.workout;parts.push(w.unset?'筋トレ: 週の目標回数が未設定':`筋トレの週の目標: 週${w.freq}回を${w.weeks}週連続で達成（今週${w.thisWeek}/${w.freq}回・${streakWeekText(w)}）`);}
+  return parts.join(' / ');
 }
 
 function setWorkoutGoal(goal){
@@ -5743,11 +5772,20 @@ function adjustGymFreq(delta){
 
 function renderStreaks(){
   const el=document.getElementById('streak-card');if(!el)return;
-  const s=getStreaks();
-  if(!s.workout&&!s.meals&&!s.sleep){el.hidden=true;return;}
+  const s=getStreaks(),d=s.day,t=todayStr();
   el.hidden=false;
-  const flame=n=>n>0?'🔥':'・';
-  const rows=[];
+  const rows=[],rest=typeof lhIsRest==='function'&&lhIsRest(),sick=typeof lhIsSick==='function'&&lhIsSick(),can=!(db.workouts?.[t]||[]).length&&!sick;
+  // 🔥 連続記録（日）
+  const chk=[['トレーニング',(db.workouts?.[t]||[]).length>0],['食事',streakHasMeal(t)],['睡眠',streakHasSleep(t)||!!(db.sleep?.[_stDs(_stAddDays(_stToday(),-1))]||{}).wakeTime],['体重',!!+(db.health?.[t]?.weight)]].filter(([k,v])=>v).map(([k])=>k);
+  rows.push(`<div class="stk-row stk-day">
+    <div class="stk-ic">🔥</div>
+    <div class="stk-body">
+      <div class="stk-title">連続記録 <b>${d.count}日連続</b></div>
+      <div class="stk-sub">${d.doneToday?`<span class="stk-ok">今日の記録OK</span>${rest?'（休み）':sick?'（体調を優先）':''}`:'今日はまだです。何か1つ記録すると +1日'}${typeof lhFreezeLeft==='function'?` <span class="stk-frz">🧊1日忘れても続く 残り${lhFreezeLeft('day')}回</span>`:''}</div>
+      ${chk.length?`<div class="stk-sub">今日ある記録: ${chk.join('・')}</div>`:''}
+      ${can||rest?`<button type="button" class="stk-rest" data-act="rest">${rest?'「今日は休み」を取り消す':'今日は休み'}</button>`:''}
+    </div></div>`);
+  // 🏋️ 週の目標（週）
   if(s.workout){
     if(s.workout.unset||el.dataset.editing==='1'){
       const hp=db.settings.healthProfile||{};
@@ -5765,23 +5803,17 @@ function renderStreaks(){
       rows.push(`<div class="stk-row" data-go="wo">
         <div class="stk-ic">🏋️</div>
         <div class="stk-body">
-          <div class="stk-title">筋トレ <b>${flame(w.count)} ${w.count}日連続</b></div>
-          <div class="stk-sub">今週 ${w.thisWeek}/${w.freq}回 <span class="stk-dots">${dots}</span>${w.metThis?' <span class="stk-ok">今週クリア！</span>':w.atRisk?' <span class="stk-warn">⚠ このままだと今週で途切れます</span>':` あと${w.need}回（残り${w.daysLeft}日）`}</div>
+          <div class="stk-title">週の目標 <b>${w.weeks}週連続達成</b></div>
+          <div class="stk-sub">今週 ${w.thisWeek}/${w.freq}回 <span class="stk-dots">${dots}</span>${w.metThis?' <span class="stk-ok">今週クリア！</span>':w.off?' お休みの週（途切れませんが、増えません）':w.atRisk?' <span class="stk-warn">⚠ このままだと今週で途切れます</span>':` あと${w.need}回（残り${w.daysLeft}日）`}</div>
         </div>
         <div class="stk-adj"><button data-adj="-1" aria-label="回数を減らす">−</button><span>週${w.freq}</span><button data-adj="1" aria-label="回数を増やす">＋</button></div>
       </div>`);
     }
   }
-  const daily=(key,ic,label,go)=>{const v=s[key];if(!v)return;
-    rows.push(`<div class="stk-row" data-go="${go}">
-      <div class="stk-ic">${ic}</div>
-      <div class="stk-body">
-        <div class="stk-title">${label} <b>${flame(v.count)} ${v.count}日連続</b></div>
-        <div class="stk-sub">${v.doneToday?'<span class="stk-ok">今日の記録OK</span>':'今日はまだ記録していません'}${typeof lhFreezeLeft==='function'?` <span class="stk-frz">🧊お休み 残り${lhFreezeLeft(key)}回</span>`:''}</div>
-      </div><div class="stk-arrow">›</div></div>`);};
-  daily('meals','🍱','食事','meals');
-  daily('sleep','😴','睡眠','sleep');
-  el.innerHTML=`<div class="stk-head"><span>🔥 連続記録</span>${s.workout&&!s.workout.unset&&el.dataset.editing!=='1'?'<button class="stk-edit" data-act="edit">目標を変更</button>':''}</div>${rows.join('')}${typeof lhOpenSickPicker==='function'?'<button type="button" class="stk-edit stk-sick" data-act="sick" style="display:block;margin:8px auto 0;">🤒 体調が悪かった日（連続記録が途切れない）</button>':''}`;
+  el.innerHTML=`<div class="stk-head"><span>続けた記録</span>${s.workout&&!s.workout.unset&&el.dataset.editing!=='1'?'<button class="stk-edit" data-act="edit">目標を変更</button>':''}</div>${rows.join('')}
+    <p class="stk-how">連続記録は、食事・睡眠・体重・トレーニングのどれか1つ、または「今日は休み」を記録した日の数です。週の目標は、トレーニングした日だけを数えます。「今日は休み」と体調の記録では、経験値は増えません。</p>
+    ${typeof lhOpenSickPicker==='function'?'<button type="button" class="stk-edit stk-sick" data-act="sick">🤒 体調の記録（症状・外出を控えた日）</button>':''}`;
+  el.querySelectorAll('[data-act="rest"]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(lhIsRest())lhSetRest(false);else lhRestTap();});
   el.querySelectorAll('[data-act="sick"]').forEach(b=>b.onclick=e=>{e.stopPropagation();lhOpenSickPicker();}); // v2.129.0
   el.querySelectorAll('[data-goal]').forEach(b=>b.onclick=e=>{e.stopPropagation();setWorkoutGoal(b.dataset.goal);});
   el.querySelectorAll('[data-adj]').forEach(b=>b.onclick=e=>{e.stopPropagation();adjustGymFreq(+b.dataset.adj);});
@@ -6586,31 +6618,51 @@ window._afterWorkoutLogged=()=>{
   if(!document.getElementById('mo-training-log-sheet')?.hidden)renderExerciseLogs();
   if(st.tab==='other'&&st.otherSub==='wo'&&typeof renderWo==='function')renderWo();
 };
-// ── 体調が悪い日（v2.125.0）: 休む日にする・連続記録は途切れない・病み上がりは軽めから ─────────
-// db.settings.sick.days = { 'YYYY-MM-DD': true }（本人が「体調が悪い」を押した日）
+// ── 体調の記録（v2.125.0 → v2.150.0 で「症状があった日」と「外出を控えた日」に分けた） ─────────
+// db.settings.sick.days = { 'YYYY-MM-DD': {k:'sym'|'stay', n:病名, memo, at:入れた日} }
+//   ・前の形の true は「症状があった日」として読む（at がないので、連続記録は今までどおり守る）
+//   ・sym＝熱・だるさなどの症状があった日。休む・病み上がりの計算はこれだけで決める
+//   ・stay＝出席停止・念のためなどで外出を控えた日（症状はない）。病み上がりには数えない
+// 連続記録: その日のうちに押した日は +1。あとから入れた日は、7日前までなら途切れないが増えない。それより前は体調の記録だけ
 // 医療の判断はしない。「一般的な目安」として、熱・だるさがある日は休む／よくなったら軽めから、とだけ伝える
 // ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない（TDZ回避）
 function lhSickDays(){return (db.settings&&db.settings.sick&&db.settings.sick.days)||{};}
-function lhIsSick(ds){return !!lhSickDays()[ds||todayStr()];}
+function lhSickRec(ds){const v=lhSickDays()[ds||todayStr()];if(!v)return null;return typeof v==='object'?{k:v.k==='stay'?'stay':'sym',n:v.n||'',memo:v.memo||'',at:v.at||''}:{k:'sym',n:'',memo:'',at:''};}
+function lhIsSick(ds){const r=lhSickRec(ds);return !!r&&r.k==='sym';}
+function lhIsStay(ds){const r=lhSickRec(ds);return !!r&&r.k==='stay';}
 function _skAdd(ds,n){const d=new Date(ds+'T00:00:00');d.setDate(d.getDate()+n);return fmt(d);}
+function _skDiff(a,b){return Math.round((new Date(a+'T00:00:00')-new Date(b+'T00:00:00'))/86400000);}
+// 連続記録を途切れさせない日か（あとから入れた日は7日前まで。前の形の記録は守る）
+function lhSickKeeps(ds){const r=lhSickRec(ds);return !!r&&(!r.at||_skDiff(r.at,ds)<=7);}
+// その日のうちに押した日（連続記録に +1）
+function lhSickSameDay(ds){const r=lhSickRec(ds);return !!r&&r.at===ds;}
+function _skStore(){if(!db.settings.sick)db.settings.sick={days:{}};if(!db.settings.sick.days)db.settings.sick.days={};return db.settings.sick.days;}
+// 1日分を入れる・外す（保存と描き直しは呼ぶ側）。入れた日（at）は、最初に入れた時のまま残す
+function _skPut(ds,on,o){
+  const D=_skStore(),old=lhSickRec(ds);
+  if(!on){delete D[ds];return;}
+  const r={k:o&&o.k==='stay'?'stay':'sym'},n=o&&o.n!=null?o.n:old&&old.n,memo=o&&o.memo!=null?o.memo:old&&old.memo,at=old?old.at:todayStr();
+  if(n)r.n=String(n).slice(0,30);if(memo)r.memo=String(memo).slice(0,80);if(at)r.at=at;
+  D[ds]=r;
+  const F=db.settings.freeze||{};Object.keys(F).forEach(k=>{if(Array.isArray(F[k]))F[k]=F[k].filter(x=>x!==ds);}); // 使っていた「お休み」は返す
+}
+function _skSave(){
+  const D=_skStore(),old=_skAdd(todayStr(),-120);
+  Object.keys(D).forEach(d=>{if(d<old)delete D[d];});
+  save(db);lhSickRefresh();
+}
 function lhSetSick(on,ds){
   ds=ds||todayStr();
-  if(!db.settings.sick)db.settings.sick={days:{}};
-  if(!db.settings.sick.days)db.settings.sick.days={};
-  if(on)db.settings.sick.days[ds]=true;else delete db.settings.sick.days[ds];
-  // 120日より前の日は消す（連続記録の判定に要る分だけ残す）
-  const old=_skAdd(todayStr(),-120);
-  Object.keys(db.settings.sick.days).forEach(d=>{if(d<old)delete db.settings.sick.days[d];});
+  _skPut(ds,on,{k:'sym'});
   // 「よくなった」なら、今日の軽めの日の選択はいったん消す（病み上がりの自動のすすめを出す）
   if(!on&&db.settings.lightDays)delete db.settings.lightDays[ds];
-  save(db);
-  lhSickRefresh();
+  _skSave();
 }
 function lhSickRefresh(){
   ['renderWoLight','renderHomeHero','renderStreaks','renderStoicToday','renderMmHomeCard'].forEach(f=>{try{if(typeof window[f]==='function')window[f]();}catch(e){}});
 }
-// 病み上がり: 今日は体調が悪い日ではなく、少し前まで体調が悪い日が続いていた
-// → {day: 治ってから何日目(1〜), len: 休んだ日数, until: 軽めにする日数}
+// 病み上がり: 今日は症状のある日ではなく、少し前まで症状が続いていた（外出を控えただけの日は数えない）
+// → {day: 症状がなくなって何日目(1〜), len: 症状があった日数, until: 軽めにする日数, last: 最後に症状があった日}
 function lhRecovery(ds){
   ds=ds||todayStr();
   if(lhIsSick(ds))return null;
@@ -6619,35 +6671,73 @@ function lhRecovery(ds){
     if(!lhIsSick(d))continue;
     let len=0;while(len<30&&lhIsSick(_skAdd(d,-len)))len++;
     const until=Math.min(7,Math.max(3,len));
-    return i<=until?{day:i,len,until}:null;
+    return i<=until?{day:i,len,until,last:d}:null;
   }
   return null;
 }
-// AI に渡す一文（今日・病み上がり）
+// 続いている日をまとめる（新しい順）[{k,from,to,n,memo}]
+function lhSickSpans(days){
+  const min=_skAdd(todayStr(),-(days||60)),L=Object.keys(lhSickDays()).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>=min&&d<=todayStr()).sort(),out=[];
+  L.forEach(d=>{const r=lhSickRec(d),p=out[out.length-1];if(!r)return;
+    if(p&&p.k===r.k&&p.n===r.n&&_skAdd(p.to,1)===d){p.to=d;if(r.memo)p.memo=r.memo;}else out.push({k:r.k,from:d,to:d,n:r.n,memo:r.memo});});
+  return out.reverse();
+}
+function _skSpanTxt(s){return (s.from===s.to?_atMD(s.from):`${_atMD(s.from)}〜${_atMD(s.to)}`)+(s.n?' '+s.n:'')+(s.k==='stay'?'（症状はない）':'')+(s.memo?`［${s.memo}］`:'');}
+function lhSickKindName(k){return k==='stay'?'外出を控えた日':'症状があった日';}
+// ひとつながりの時期（間が2日まで）を、新しいものから（連続していない「症状→外出を控えた」も1回として見る）
+function lhSickEpisode(){
+  const L=lhSickSpans(60),out=[];
+  for(const s of L){if(out.length&&_skDiff(out[out.length-1].from,s.to)>3)break;out.push(s);}
+  return out.reverse();
+}
+function lhSickFactsText(){
+  const L=lhSickSpans(45).slice(0,4).reverse();if(!L.length)return '';
+  const line=['sym','stay'].map(k=>{const x=L.filter(s=>s.k===k);return x.length?`${lhSickKindName(k)}: ${x.map(_skSpanTxt).join('、')}`:'';}).filter(Boolean).join('。');
+  const t=todayStr(),sy=Object.keys(lhSickDays()).filter(d=>d<t&&lhIsSick(d)).sort().pop();
+  return line+(sy&&!lhIsSick(t)?`。今日 ${_atMD(t)}は症状がなくなって${_skDiff(t,sy)}日目`:'');
+}
+// AI に渡す文。日付はそのまま渡し、日数はここで計算する（AI に数えさせない）
 function lhSickContext(){
-  if(lhIsSick())return '【体調】本人が今日は「体調が悪い（熱・かぜなど）」と記録した日。トレーニングは休むように伝え、筋トレのメニューはすすめない。水分・睡眠・食べやすい食事など休み方の話にとどめる。つらい症状が続くときは医療機関の受診をすすめる。診断はしない\n';
-  const r=lhRecovery();
-  if(r)return `【体調】体調が悪くて${r.len}日休み、治ってから${r.day}日目（病み上がり）。重さは前回の${r.day<=2?7:8}割・セット数は少なめから、${r.until}日くらいかけて戻す提案にする。無理はすすめない\n`;
-  return '';
+  const f=lhSickFactsText();if(!f)return '';
+  const t=todayStr(),r=lhRecovery();
+  let now;
+  if(lhIsSick(t))now='今日は本人が「体調が悪い（熱・かぜなど）」と記録した日。トレーニングは休むように伝え、筋トレのメニューはすすめない。水分・睡眠・食べやすい食事など休み方の話にとどめる。つらい症状が続くときは医療機関の受診をすすめる。診断はしない';
+  else if(r)now=`今日は病み上がりの${r.day}日目。重さは前回の${r.day<=2?7:8}割・セット数は少なめから、${_atMD(_skAdd(r.last,r.until))}まで軽めにして戻す提案にする。無理はすすめない`;
+  else now='軽めにする期間は終わっている。体調を理由に重さやセットを減らさない。「病み上がり」と言わない。本人が体調の話をしていない時は、この記録にふれない';
+  if(lhIsStay(t))now+='。今日は外出を控える日。ジムはすすめず、家でできることだけにする';
+  return `【体調の記録】${f}。\n・日付と日数はアプリが計算したもの。聞かれたらこのまま答え、自分で計算しない・書きかえない\n・${now}\n`;
 }
 // 1週間のメニュー（programs.js）に渡す一文
 function lhSickPlanLine(){
-  if(lhIsSick())return '【体調】今日は本人が「体調が悪い」と記録した日。今日と明日は休養（type: rest）にして、そのあとも軽め・短めから始める\n';
+  const f=lhSickFactsText();if(!f)return '';
+  if(lhIsSick())return `【体調】${f}。今日は本人が「体調が悪い」と記録した日。今日と明日は休養（type: rest）にして、そのあとも軽め・短めから始める\n`;
   const r=lhRecovery();
-  if(r)return `【体調】病み上がり（${r.len}日休んで、治ってから${r.day}日目）。あと${Math.max(0,r.until-r.day)}日は軽め・短めにして、少しずつ戻す\n`;
+  if(r)return `【体調】${f}。病み上がり。${_atMD(_skAdd(r.last,r.until))}までは軽め・短めにして、少しずつ戻す\n`;
+  if(lhIsStay())return `【体調】${f}。今日は外出を控える日なので、家でできるものにする\n`;
   return '';
 }
-// その週（月曜の日付）の体調が悪い日の数（連続記録の週の目標から引く）
-function lhSickInWeek(monDs){let c=0;for(let i=0;i<7;i++)if(lhIsSick(_skAdd(monDs,i)))c++;return c;}
+// その週（月曜の日付）に、連続記録を守る体調の日があるか（週の目標は「お休みの週」になる）
+function lhSickInWeek(monDs){let c=0;for(let i=0;i<7;i++)if(lhSickKeeps(_skAdd(monDs,i)))c++;return c;}
+
+// ── 今日は休み（v2.150.0）: 1タップで記録。連続記録は +1、経験値・リーグの点はつかない ──
+function lhIsRest(ds){return !!(((db.settings||{}).rest||{}).days||{})[ds||todayStr()];}
+function lhSetRest(on){
+  const t=todayStr(),R=db.settings.rest||(db.settings.rest={days:{}});if(!R.days)R.days={};
+  if(on)R.days[t]=1;else delete R.days[t];
+  const old=_skAdd(t,-400);Object.keys(R.days).forEach(d=>{if(d<old)delete R.days[d];});
+  save(db);lhSickRefresh();
+}
+function lhRestTap(){lhSetRest(true);const n=lhDayStreak().count;showToast(`今日は休みにしました。連続記録 ${n}日`);}
+function lhSickTap(){lhSetSick(true);const n=lhDayStreak().count;showToast(`今日は休む日にしました。連続記録 ${n}日`);}
 
 // トレーニングの画面の「体調が悪い」の帯（renderWoLight の中から呼ぶ）
 function lhSickWoHtml(){
-  return `<div class="wl-sick"><b>🤒 今日は休む日</b><span>熱やだるさがある日は、トレーニングを休むのが一般的です。水分と睡眠をとって、ゆっくり休んでください。連続記録は途切れません。よくなったら軽めから戻しましょう${lhCite('sick')}</span><button type="button" class="wl-btn wl-well">よくなった</button></div>`;
+  return `<div class="wl-sick"><b>🤒 今日は休む日</b><span>熱やだるさがある日は、トレーニングを休むのが一般的です。水分と睡眠をとって、ゆっくり休んでください。よくなったら軽めから戻しましょう${lhCite('sick')}</span><button type="button" class="wl-btn wl-well">よくなった</button></div>`;
 }
 // 「今日の調子」の画面に足すボタン
 function lhSickCondHtml(){
   return lhIsSick()
-    ?`<div class="cond-sick"><b>🤒 今日は休む日にしています</b><span>連続記録は途切れません。つらい症状が続くときは、医療機関に相談してください${lhCite('sick')}</span><button type="button" class="vl-import-btn" id="cond-well">よくなった</button></div>`
+    ?`<div class="cond-sick"><b>🤒 今日は休む日にしています</b><span>つらい症状が続くときは、医療機関に相談してください${lhCite('sick')}</span><button type="button" class="vl-import-btn" id="cond-well">よくなった</button></div>`
     :`<button type="button" class="vl-import-btn cond-sick-btn" id="cond-sick">🤒 体調が悪い（熱・かぜ など）</button>`;
 }
 // 体調が悪い日にトレーニングを始めようとしたら確認する
@@ -6660,53 +6750,92 @@ function lhSickCondHtml(){
   };
 })();
 
-// ── 過去の日も「体調が悪かった日」にする（v2.129.0）──────────────
-// オーナー: 「インフルエンザだったって言っても連続記録が途絶えた」→ 今日しか入れられなかった
-// AI（set_sick_days）と、連続記録のカードの「🤒 体調が悪かった日」から入れる。最大60日前まで・未来は入れない
-// 入れた日に使っていた「お休み」は返す（その日は体調が悪い日として数えないので、お休みは要らない）
-function lhSetSickRange(from,to,on){
-  const today=todayStr();
-  if(!from)return {n:0};
-  to=to||from;if(to<from){const t=from;from=to;to=t;}
-  if(to>today)to=today;
-  const min=_skAdd(today,-60);if(from<min)from=min;
-  if(from>to)return {n:0};
-  if(!db.settings.sick)db.settings.sick={days:{}};
-  if(!db.settings.sick.days)db.settings.sick.days={};
-  const F=db.settings.freeze||{};
-  let n=0;
-  for(let d=from;d<=to;d=_skAdd(d,1)){
-    if(on){db.settings.sick.days[d]=true;Object.keys(F).forEach(k=>{if(Array.isArray(F[k]))F[k]=F[k].filter(x=>x!==d);});}
-    else delete db.settings.sick.days[d];
-    n++;if(n>61)break;
-  }
-  save(db);
-  lhSickRefresh();
-  return {n,from,to};
+// ── 過去の日を入れる・直す（v2.129.0 → v2.150.0） ──────────────
+// 最大60日前まで・未来は入れない
+function _skClamp(from,to){
+  const ok=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||''),t=todayStr(),min=_skAdd(t,-60);
+  if(!ok(from)&&!ok(to))return null;
+  if(!ok(from))from=to;if(!ok(to))to=from;
+  if(to<from){const x=from;from=to;to=x;}
+  if(to>t)to=t;if(from<min)from=min;
+  return from>to?null:{from,to};
 }
-function lhOpenSickPicker(){
+function _skEach(r,fn){let n=0;for(let d=r.from;d<=r.to&&n<62;d=_skAdd(d,1)){fn(d);n++;}return n;}
+function lhSetSickRange(from,to,on,o){
+  const r=_skClamp(from,to);if(!r)return {n:0};
+  const n=_skEach(r,d=>_skPut(d,on,o||{k:'sym'}));
+  _skSave();
+  return {n,from:r.from,to:r.to};
+}
+// AI の道具 set_sick_days の中身。mode: add＝足す／replace＝同じ時期の今までの記録を、今回の内容に置きかえる／remove＝外す
+// 本人が「〜だけ」「違う」と言っているのに AI が add で来ることがあるので、その時はアプリが replace にする
+function lhSickTool(i,text){
+  i=i||{};
+  const sym=_skClamp(i.symptom_from||i.from,i.symptom_to||i.to),stay=_skClamp(i.stay_from,i.stay_to);
+  let mode=i.sick===false?'remove':['add','replace','remove'].includes(i.mode)?i.mode:'add';
+  if(mode==='add'&&/だけ|のみ|違う|ちがう|じゃな|ではな|間違|まちが|記録.{0,6}おかしい|直して|訂正/.test(String(text||'')))mode='replace';
+  if(!sym&&!stay)return {ok:false,text:'記録できる日がありませんでした（今日から60日前までの日付を YYYY-MM-DD で指定してください）。'};
+  if(mode==='remove'){[sym,stay].filter(Boolean).forEach(r=>_skEach(r,d=>_skPut(d,false)));_skSave();return {ok:true,text:lhSickResultText('外しました')};}
+  if(mode==='replace'){
+    // 今回の日付と重なる・つながる（間が2日まで）今までの記録を、いったん全部外す。入れた日（at）は引きつぐ
+    const P=[sym,stay].filter(Boolean),D=_skStore(),keep={};let lo=P.map(p=>p.from).sort()[0],hi=P.map(p=>p.to).sort().pop(),go=true;
+    while(go){go=false;Object.keys(D).forEach(d=>{if(keep[d]===undefined&&d>=_skAdd(lo,-3)&&d<=_skAdd(hi,3)){keep[d]=lhSickRec(d);if(d<lo)lo=d;if(d>hi)hi=d;go=true;}});}
+    const any=Object.values(keep).find(x=>x&&x.n);if(i.illness==null&&any)i=Object.assign({},i,{illness:any.n});
+    const put=(r,k)=>r&&_skEach(r,d=>{delete D[d];_skPut(d,true,{k,n:k==='stay'?(i.stay_reason||i.illness||''):(i.illness||''),memo:i.note||''});if(keep[d]){if(keep[d].at)D[d].at=keep[d].at;else delete D[d].at;}});
+    Object.keys(keep).forEach(d=>delete D[d]);
+    put(stay,'stay');put(sym,'sym');
+  }else{
+    const o=k=>({k,n:(k==='stay'&&i.stay_reason)||i.illness||undefined,memo:i.note||undefined});
+    if(stay)_skEach(stay,d=>{if(!lhIsSick(d)||!sym)_skPut(d,true,o('stay'));});
+    if(sym)_skEach(sym,d=>_skPut(d,true,o('sym')));
+  }
+  _skSave();
+  return {ok:true,text:lhSickResultText('記録しました')};
+}
+function lhSickResultText(did){
+  const f=lhSickFactsText();
+  return `${did}。今の記録は次のとおり（これが正しい。日数は自分で計算しない）。${f||'体調の記録はなし'}。この内容は画面にも出るので、答えは記録した期間を1文で言うだけにする。連続記録の話は、聞かれた時だけ（その日のうちに記録した日は+1、あとから入れた日は7日前までなら途切れないが増えない）。`;
+}
+// 会話に出す「今の記録」と［直す］
+function lhSickCard(){
+  const el=document.createElement('div');el.className='ai-msg ai ai-done-note ai-sick-card';
+  const draw=()=>{
+    const L=lhSickEpisode();
+    el.innerHTML=`<b>🤒 体調の記録</b>${L.length?L.map(s=>`<div><small>${lhSickKindName(s.k)}</small> ${esc((s.from===s.to?_atMD(s.from):`${_atMD(s.from)}〜${_atMD(s.to)}`)+(s.n?' '+s.n:''))}</div>`).join(''):'<div>体調の記録はありません</div>'}<button type="button" class="ai-quick-undo">直す</button>`;
+    el.querySelector('button').onclick=()=>lhOpenSickPicker(draw);
+  };
+  draw();return el;
+}
+function lhOpenSickPicker(done){
   document.getElementById('sk-pick')?.remove();
-  const today=todayStr(),days=[];
-  for(let i=0;i<21;i++)days.push(_skAdd(today,-i));
-  const wd=['日','月','火','水','木','金','土'];
-  const lbl=ds=>{const d=new Date(ds+'T00:00:00');return `${d.getMonth()+1}/${d.getDate()}（${wd[d.getDay()]}）${ds===today?' 今日':''}`;};
+  const today=todayStr(),days=[];for(let i=0;i<21;i++)days.push(_skAdd(today,-i));
+  const ep=lhSickEpisode(),name=(ep.filter(s=>s.k==='sym'&&s.n).pop()||ep.find(s=>s.n)||{}).n||'',memo=(ep.find(s=>s.memo)||{}).memo||'';
   const el=document.createElement('div');el.id='sk-pick';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
-  el.style.cssText='position:fixed;inset:0;z-index:10040;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;';
-  el.innerHTML=`<div style="background:var(--bg,#fff);color:var(--fg,#111);width:100%;max-width:480px;max-height:85vh;border-radius:16px 16px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);">
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;"><b style="font-size:17px;">🤒 体調が悪かった日</b><button type="button" class="sk-x" aria-label="閉じる" style="background:none;border:0;font-size:20px;color:inherit;padding:4px 8px;">✕</button></div>
-    <p style="margin:0 16px 8px;font-size:13px;color:var(--fg3,#666);line-height:1.6;">熱・かぜ・インフルエンザなどで休んだ日を選んでください。選んだ日は連続記録が途切れません（記録がなくても数えずに飛ばします）。</p>
-    <div class="sk-list" style="overflow-y:auto;padding:0 16px;-webkit-overflow-scrolling:touch;">${days.map(ds=>`<label style="display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--border,#eee);font-size:15px;"><input type="checkbox" data-ds="${ds}" ${lhIsSick(ds)?'checked':''} style="width:20px;height:20px;">${lbl(ds)}</label>`).join('')}</div>
-    <div style="padding:12px 16px 16px;"><button type="button" class="sk-save" style="width:100%;padding:13px;border:0;border-radius:12px;background:var(--accent,#4f46e5);color:#fff;font-size:16px;font-weight:700;">保存する</button></div>
+  el.innerHTML=`<div class="skp">
+    <div class="skp-h"><b>🤒 体調の記録</b><button type="button" class="sk-x" aria-label="閉じる">✕</button></div>
+    <p class="skp-p">日ごとに選んでください。「症状」は熱やだるさがあった日、「外出を控えた」は出席停止など、症状はないけれど家にいた日です。</p>
+    <div class="sk-list">${days.map(ds=>{const r=lhSickRec(ds),k=r?r.k:'';return `<div class="skp-r" data-ds="${ds}" data-k="${k}"><span>${_atMD(ds)}${ds===today?'<small>今日</small>':''}</span><div role="group" aria-label="${_atMD(ds)}">${[['','なし'],['sym','症状'],['stay','外出を控えた']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${v===k}">${l}</button>`).join('')}</div></div>`;}).join('')}</div>
+    <div class="skp-f"><label>病名（なくてもよい）<input class="sk-n" maxlength="30" placeholder="例: インフルエンザ" value="${esc(name)}"></label><label>メモ（なくてもよい）<input class="sk-m" maxlength="80" placeholder="例: 12/6まで出席停止" value="${esc(memo)}"></label>
+      <small>その日のうちに記録した日は、連続記録に入ります。あとから入れた日は、7日前までなら途切れませんが、増えません。</small>
+      <button type="button" class="sk-save">保存する</button></div>
   </div>`;
   document.body.appendChild(el);
   const close=()=>el.remove();
   el.querySelector('.sk-x').onclick=close;
   el.addEventListener('click',e=>{if(e.target===el)close();});
+  el.querySelectorAll('.skp-r button').forEach(b=>b.onclick=()=>{const r=b.closest('.skp-r');r.dataset.k=b.dataset.v;r.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
   el.querySelector('.sk-save').onclick=()=>{
-    let on=0;
-    el.querySelectorAll('input[data-ds]').forEach(cb=>{const ds=cb.dataset.ds;if(cb.checked!==lhIsSick(ds)){lhSetSickRange(ds,ds,cb.checked);}if(cb.checked)on++;});
-    close();
-    if(typeof showToast==='function')showToast(on?`体調が悪かった日を${on}日にしました。連続記録は途切れません`:'体調が悪かった日はありません');
+    const n=el.querySelector('.sk-n').value.trim(),m=el.querySelector('.sk-m').value.trim(),had=new Set(ep.flatMap(s=>{const L=[];_skEach(s,d=>L.push(d));return L;}));
+    let c=0;
+    el.querySelectorAll('.skp-r').forEach(r=>{
+      const ds=r.dataset.ds,k=r.dataset.k,old=lhSickRec(ds);if(k)c++;
+      const changed=k!==(old?old.k:'');
+      if(!changed&&!(k&&had.has(ds)&&(n!==name||m!==memo)))return; // 名前とメモは、いちばん新しい時期と、今変えた日にだけつける
+      _skPut(ds,!!k,{k,n:changed||(n!==name&&(!old.n||old.n===name))?n:undefined,memo:m}); // 「出席停止」のような別の名前は、病名で上書きしない
+    });
+    _skSave();close();
+    if(typeof done==='function')done();
+    showToast(c?'体調の記録を保存しました':'体調の記録を消しました');
   };
 }
 // ── サプリメント管理 ──
@@ -7489,6 +7618,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.150.0',d:'①連続記録の数え方を変えました。🔥は「何か1つ記録した日」の数です。行かなかった日も［今日は休み］を1回押せば続きます。筋トレは「週の目標」として別に数え、実際にトレーニングした日だけで判定します（休みの記録に経験値はつきません） ②体調の記録を「症状があった日」と「外出を控えた日」に分けました。病み上がりの軽めの日は、症状があった日だけから決めます。あとから入れた日は、7日前までなら連続記録が途切れませんが、増えません ③AIに「〜の日だけ」「違う」と言うと、前の記録を残さずに直します。記録した結果と［直す］も出ます ④AIが決めた重さが、ホーム・今日のメニュー・トレーニングの画面にそのまま入ります ⑤AIが同じ話を2回くり返すことがあったのを直しました'},
   {v:'v2.149.0',d:'①「ストレージがいっぱいです」と出るのを直しました。AIとの会話で送った写真を、容量の大きい別の場所に移します（今までの分も自動で移ります）。設定の「データとバックアップ」で使っている容量が見られます ②ホームの種目に単位をつけました（例: 60kg × 8〜10回 × 3セット）。重さは、前回の記録から今日の分を出します ③有酸素の記録に、おすすめのメニューとやり方を出します。「時速4km・傾斜10%で1分 → 時速10kmで1分を8回」のように数字で分かり、［この内容で記録する］で時間と距離まで入ります ④朝を食べない日の食事の目安を、夕食に寄せすぎず間食に分けるようにしました'},
   {v:'v2.148.0',d:'ホームのいちばん上を「今日のおすすめ」の大きな3枚にしました。①トレーニング: 今日の種目・セット・回数と前回の重さ。予定がない日は、回復している部位と使える器具から種目を組みます ②食事: 次の食事の時刻・献立・カロリーとたんぱく質の目安と、1日の時間割 ③睡眠: 今夜布団に入る時刻と起きる時刻。夜9時からは睡眠が先頭に来ます。キャラ・連続記録・体重・近道は、その下に移りました。ストイックモードはなくしました（使っていた人は、ふつうの画面に戻ります。記録はそのままです）'},
   {v:'v2.147.0',d:'食事で気にする栄養素を選べるようになりました（たんぱく質・食塩・食物繊維・鉄・カルシウム・ビタミンDなど23種類から）。選んだ栄養素は、AIとの会話・写真・手入力・レシピ・量だけの記録のどれでも、毎食カロリーと一緒に記録します。分からない分は、AIが料理の名前から目安を入れます（「約」がつきます）。あとから食事の画面の「栄養素」で追加・変更できます'},
@@ -8961,14 +9091,14 @@ function aiPlanContext(){
   const recent=Object.keys(db.workouts||{}).filter(d=>d<dates[0]).sort().reverse().slice(0,8).map(d=>`${dl(d)}: ${(db.workouts[d]||[]).map(e=>e.name).join('、')}`).join('\n')||'記録なし';
   const plan=dates.map(ds=>db.trainingMenus?.[ds]?`${dl(ds)}: ${db.trainingMenus[ds].split('\n')[0]}`:null).filter(Boolean).join('\n')||'なし';
   const sk=typeof getStreaks==='function'?getStreaks().workout:null;
-  const wk=sk&&!sk.unset?`今週（月曜はじまり）はすでに${sk.thisWeek}回。週${sk.freq}回の目標まであと${sk.need}回、今週の残り${sk.daysLeft}日。連続記録は${sk.count}日`:'週の目標回数は未設定';
+  const wk=sk&&!sk.unset?`今週（月曜はじまり）はすでに${sk.thisWeek}回。週${sk.freq}回の目標まで${streakWeekText(sk)}。週の目標は${sk.weeks}週連続で達成中`:'週の目標回数は未設定';
   // 7日間がまたぐ各週（月曜はじまり）で、この7日間に何回入れる必要があるか
   const freq=hp.gymFreq||3;
   const mondayOf=ds=>{const [y,m,d]=ds.split('-').map(Number);const x=new Date(y,m-1,d);x.setDate(x.getDate()-((x.getDay()+6)%7));return fmt(x);};
   const weeks={};dates.forEach(ds=>{(weeks[mondayOf(ds)]=weeks[mondayOf(ds)]||[]).push(ds);});
   const weekLines=Object.entries(weeks).map(([mon,ds],i)=>{
     const done=i===0&&sk&&!sk.unset?sk.thisWeek:0;
-    const need=Math.max(0,freq-done);
+    const need=i===0&&sk&&sk.off?0:Math.max(0,freq-done); // v2.150.0: 体調の記録がある今週は、取り戻さなくてよい
     const after=7-((ds.length)+(i===0?((new Date(ds[0]+'T00:00:00').getDay()+6)%7):0)); // この7日間より後に残るその週の日数
     const min=Math.max(0,need-after);
     const ideal=Math.min(ds.length,Math.max(min,Math.ceil(need*ds.length/Math.max(1,ds.length+after))));
@@ -8977,7 +9107,7 @@ function aiPlanContext(){
   return {dates,text:(typeof lhProfileContext==='function'?lhProfileContext():'')+(typeof lhSickPlanLine==='function'?lhSickPlanLine():'')+`【今日】${dl(dates[0])}
 【筋トレの目標】${goalMap[hp.goal]||'未設定'}・週${freq}回${hp.weight?`・体重${hp.weight}kg`:''}${hp.age?`・${hp.age}歳`:''}
 【今週の状況】${wk}
-【週ごとに必要な回数（連続記録を守るため）】
+【週ごとに必要な回数（週の目標を達成するため）】
 ${weekLines}
 【これから7日間の予定】
 ${evLines}
@@ -9753,7 +9883,7 @@ function calcGameStats(){
     for(const d of t.completedDates||[]){totalTasks++;studyTasks+=isStudy?1:0;taskXp+=Math.round((xpPerDone+studyBonus)*goalMult);}
   }
   // 筋トレ日数
-  const totalWorkouts=Object.keys(db.workouts||{}).length;
+  const totalWorkouts=Object.values(db.workouts||{}).filter(x=>(x||[]).length).length; // v2.150.0: 実際に記録がある日だけ（消して空になった日は数えない）
   // ストリーク
   let streak=0;try{streak=JSON.parse(localStorage.getItem('lh_mission_streak')||'{}').count||0;}catch{}
   // 過去の予定XP（AI付与 or キーワード自動判定）
@@ -9874,11 +10004,14 @@ function lhTodayPlan(){
   let mode,head,why=[];
   if(c.sick){mode='rest';head='今日は休む日';why.push('体調が悪い日にしています。予定は体調が戻ってからにずらす');}
   else if(done){mode='done';head='今日はトレーニング済み';why.push('今日の記録があります。あとは食事と睡眠で回復させる');}
+  else if(typeof lhIsRest==='function'&&lhIsRest(t)){mode='rest';head='今日は休み';why.push('休みにした日。体を戻すのもトレーニングのうち');} // v2.150.0
+  else if(typeof lhIsStay==='function'&&lhIsStay(t)){mode='rest';head='今日は家で休む日';why.push('外出を控える日にしています。やるなら家で軽く');}
   else if(menu&&parts.length&&tired.length*2>=parts.length){
     mode='swap';head=(freshA.slice(0,2).join('・')||'別の部位')+'に変えるのがおすすめ';
     why.push(`今日の予定（${title}）の${_tpAreas(tired).join('・')}は、昨日か今日に鍛えたばかりで回復中`);
   }
   else if(menu){mode=intens==='light'?'light':'go';head=title+(intens==='light'&&!/軽め/.test(title)?'を軽めに':'でOK');}
+  else if(intens==='light'&&wk&&wk.off){mode='rest';head='今日は休んでもOK';why.push('今週は体調の記録があるので「お休みの週」。回数を取り戻さなくていい');}
   else if(intens==='light'&&need!=null&&left!=null&&need<left){mode='rest';head='今日は休んでもOK';why.push(`休んでも、今週あと${need}回・残り${left}日で目標に届く`);}
   else if(need===0&&!menu&&intens!=='push'){mode='rest';head='今日は休んでもOK';why.push('今週の目標回数はもう達成している');}
   else{mode=intens==='light'?'light':'go';head=(freshA.slice(0,2).join('・')||'全身')+(intens==='light'?'を軽めに':'がやりごろ');}
@@ -10050,7 +10183,7 @@ function lhTrainerPrompt(){
 3. 話題を広げない。睡眠の話に食事や筋トレを足さない。食事の話に睡眠や筋トレを足さない。本人が両方を聞いた時だけ両方答える
 4. 次にやることは、質問・相談・依頼の答えに役立つ時だけ、1つ言う。「次の1回でやること」という見出しは使わない
 5. 記録の数字は、答えの根拠になる時だけ使う。数字を入れるために話を足さない。平均・差・残りは【ユーザーのデータ】にある計算ずみの数字を使い、自分で計算しない
-6. 記録から言えること・一般的な目安・推測を言い分ける（「記録では」「一般的には」「〜かもしれません」）。原因を決めつけない。病み上がり・疲れ・ストレスのせいにするのは、本人がそう言った時だけ
+6. 記録から言えること・一般的な目安・推測を言い分ける（「記録では」「一般的には」「〜かもしれません」）。原因を決めつけない。疲れ・ストレスのせいにするのは、本人がそう言った時だけ。「病み上がり」と言うのは、【体調の記録】に「今日は病み上がり」と書いてある時だけ
 7. 本人の体感（冴えている・だるい・よく眠れた）を、一般的な目安より大事にする。傾向は7日分以上の記録がある時だけ言う
 8. 本人の話と記録が違う時は、どちらかに決めず「記録では22:05に寝たことになっていますが、実際は何時ごろでしたか？」のように聞く。本人が答えたら、その内容で記録を直す。30分以内のちがいは聞かずに、本人の言った時刻で記録する。「違う、〜だった」とはっきり直された時は、聞き直さずにすぐ直す
 9. 記録がないことを「やっていない」「食べていない」と決めつけない。「記録では」と言う。【明日のメニュー】や明日の予定を、今日のこととして言わない
@@ -10106,19 +10239,24 @@ ${stoic?'・事実と数字だけを短く。励まし・絵文字・感嘆符�
 【ツールの使い方】
 ・頼みごとの意図がはっきりしていれば、確認せずにすぐツールを使う（「記録しておいて」「〜を追加して」「今日のメニューを決めて」「〜を買った」など）
 ・記録と追加のツール（log_*・add_*）は、実行の前にアプリが確認画面を出す。だから「記録しますか？」「保存してよろしいですか？」と会話で聞き返さない
+・save_training_plan の行は「種目名 3×8 60kg」の形。答えに書いた今日の重さは、必ず同じ数字でここにも入れる（入れた重さがホームとトレーニングの画面に出る）
+・ツールを使う回は、使う前に文を書かない。答えの文は、使い終わってから1回だけ書く
 ・トレーニングや食事のメニューを作ってと頼まれた時（「組んで」「決めて」「軽めにして」「重くして」「別の種目にして」など作り直しも。前の答えで入れていても、作り直したらもう一度使う）、または提案したメニューを受け入れた時（「それでいく」「いいね」「お願い」）は、答えと同じ回で save_training_plan / save_meal_plan を必ず使い、答えの最後に「今日のメニューに入れました。」と1文だけ書く。日付の指定がなければ今日。保存についての確認・説明はほかに書かない（入れたあとで本人が直せる）
 ・痛みや調子に合わせて今日のメニューを変えると答えた時も、同じ回で save_training_plan で今日のメニューを入れ替える（確認しない）
 ・「何を食べたらいい？」のように、おすすめを聞かれただけの時は保存しないで答えるだけにする。保存するかどうかの問いかけもしない（本人が頼んだ時に保存する）
 ・種目名と重さ・回数だけが送られてきたら（例:「ベンチ60キロ8回3セット」）、今日の記録の依頼として log_workout を使う。回数がなければ前回の同じ種目の回数（なければ10回）、セット数がなければ1セット
 ・「〜を食べた」「〜をやった」も、すぐ記録のツールを使う。食材を買った・使い切ったは update_fridge。何を作るか迷っている時は suggest_recipes
-・体調不良（熱・かぜ・インフルエンザなど）で休んだと聞いたら、その日（期間）を set_sick_days で記録し「この期間は連続記録が途切れない」と伝える。日付があいまいなら1回だけ聞く
+・体調不良（熱・かぜ・インフルエンザなど）で休んだと聞いたら、set_sick_days で記録する。症状があった日と、症状はないのに外出を控えた日（出席停止など）は分ける。日付があいまいなら1回だけ聞く。記録の内容は画面に出るので、答えは「12/1〜12/2をインフルエンザの日として記録しました。」のように1文だけ
+・体調の日付を直された時（「12/1と12/2だけ」「違う」など）は、set_sick_days を mode:replace で使い、正しい期間を全部入れ直す。前の記録を残したまま「直しました」と言わない
+・体調の日付・日数を聞かれたら、【体調の記録】の日付をそのまま答える。自分で数えない
+・今日はトレーニングを休むと言われたら、set_rest_day を使う（体調が悪い時は set_sick_days）。引きとめない
 ・日付を指定した記録の質問（例:「11/25の昼食」）は、get_day_records でその日の記録を確かめてから答える
 ・睡眠の date は「寝た夜」の日付。12/10の夜に寝て12/11の朝に起きたら 12/10。日付が変わって夜中の1時に寝た時も 12/10
 ・「今日」「明日」「昨日」は【今】をもとに正しい日付に直す
 ・削除・書き換え・完了は、頼まれた時だけ使う。ツールを使ったら、何をしたかを1文で伝える
 
 【このアプリでできること】
-筋トレの記録（トレーニング開始の画面で1タップ・声でも記録できる）、今日のメニュー、週間プランナー、筋肉マップ（部位の回復）、食事の記録（写真・声も）、献立、冷蔵庫、睡眠の記録、体重などの健康データ、体調が悪い日、連続記録、${cal?'カレンダー、':''}${tasks?'タスク、':''}目標、レベル（XP）。ここにない機能を「ある」と言わない
+筋トレの記録（トレーニング開始の画面で1タップ・声でも記録できる）、今日のメニュー、週間プランナー、筋肉マップ（部位の回復）、食事の記録（写真・声も）、献立、冷蔵庫、睡眠の記録、体重などの健康データ、体調の記録（症状があった日・外出を控えた日）、「今日は休み」の記録、連続記録（何か1つ記録した日の数。休みの記録でもよい）、週の目標（トレーニングした日だけを数える）、${cal?'カレンダー、':''}${tasks?'タスク、':''}目標、レベル（XP）。ここにない機能を「ある」と言わない
 ・XP: 本人がうれしかった体験・新しい挑戦・学んだことを話した時は award_xp（food 3〜10・travel 20〜100・learning 5〜30・joy 5〜20・challenge 10〜30）${cal?'。過去の予定で【XP未付与】のものは、話の流れで「どうでしたか？」と聞いて award_event_xp（大事な試験・大会 100〜1000、ふだんの予定 5〜20、遊び 1〜5）':''}
 ・筋トレ・食事・睡眠・体調・生活に関係ない話題（映画・ニュースなど）は、1文で「それは詳しくないのですが」と伝えて、関係する話に軽く戻す
 
@@ -10197,7 +10335,7 @@ function lhTrainerFacts(){
   out.push('【まだ聞いていないこと】（関係する話の時に1つだけ聞いて remember で保存）'+(todo.length?todo.join('・'):'なし'));
   // 今週の筋トレ
   try{const sk=typeof getStreaks==='function'?getStreaks():{};const w=sk.workout;
-    if(w&&!w.unset)out.push(`【今週の筋トレ】今週（月曜から）${w.thisWeek}回・目標は週${w.freq}回（${w.metThis?'今週は達成':'あと'+w.need+'回・残り'+w.daysLeft+'日'}${!w.metThis&&w.need<w.freq-w.thisWeek?'。体調が悪かった日の分を引いてあるので、週の目標より少ない':''}）。${((db.workouts||{})[T]||[]).length?'今日の分も入っている':'今日の分はまだ入っていない。今日やれば今週'+(w.thisWeek+1)+'回目'}。週の目標ペースを守れている日数: ${w.count}日（毎日筋トレしたという意味ではない。言うなら「ペースを${w.count}日守れています」）`);}catch(e){}
+    if(w&&!w.unset)out.push(`【今週の筋トレ】今週（月曜から）${w.thisWeek}回・目標は週${w.freq}回（${streakWeekText(w)}）。${((db.workouts||{})[T]||[]).length?'今日の分も入っている':'今日の分はまだ入っていない。今日やれば今週'+(w.thisWeek+1)+'回目'}。週の目標は${w.weeks}週連続で達成中。連続記録（筋トレに限らず、何か1つ記録した日）は${sk.day.count}日`);}catch(e){}
   // 今日
   const today=((db.workouts||{})[T]||[]);
   const parts=[];
@@ -10297,7 +10435,7 @@ function lhPlanFromText(t){
   const m=String(t||'').match(/【([^】]{1,30})】/);if(!m)return '';
   const rows=[];
   String(t).slice(m.index+m[0].length).split('\n').forEach(l=>{
-    const r=l.match(/^\s*[・\-]\s*(.+?)\s+(\d+)\s*(?:セット)?\s*[×x]\s*(\d+)/);if(r)rows.push(r[1].replace(/[（(].*$/,'').trim()+' '+r[2]+'×'+r[3]);
+    const r=l.match(/^\s*[・\-]\s*(.+?)\s+(\d+)\s*(?:セット)?\s*[×x]\s*(\d+)/);if(r){const o=_wmLine(l);rows.push(r[1].replace(/[（(].*$/,'').trim()+' '+r[2]+'×'+r[3]+(o&&o.w?' '+o.w+'kg':''));} // v2.150.0: 重さも
   });
   return rows.length>=2?m[1].trim()+'\n'+rows.join('\n'):'';
 }
@@ -10312,7 +10450,7 @@ function lhAttachPlanBtn(el,plan){
   const b=document.createElement('button');b.type='button';b.className='ai-plan-btn';b.textContent='📋 このメニューを今日に入れる';
   b.onclick=()=>{
     if(!db.trainingMenus)db.trainingMenus={};
-    db.trainingMenus[todayStr()]=plan;save(db);
+    lhSaveAiMenu(todayStr(),plan);
     if(typeof renderWoMenu==='function')renderWoMenu();if(typeof renderHomeHero==='function')renderHomeHero();
     b.disabled=true;b.textContent='✓ 今日のメニューに入れました';
   };
@@ -10457,7 +10595,7 @@ function lhAiKindText(text){
 var LH_T_FOOD=/ごはん|ご飯|おかず|献立|甘いもの|たんぱく質|カロリー|kcal|朝食|昼食|夕食|間食|プロテイン|食べ|飲/,LH_T_TRAIN=/トレーニング|筋トレ|セット|メニュー|ベンチ|スクワット|ジム|種目|[胸肩腕脚背]の日|重さ/,LH_T_SLEEP=/寝|眠|睡眠|起き|布団|二度寝/;
 function lhAiPolish(reply,text,now){
   const b=lhAiBand(now),q=String(text||''),k=lhAiKind(q);
-  let out=String(reply||'').replace(/^\s*\[\d{1,2}\/\d{1,2} \d{1,2}:\d{2}\]\s*/,'').replace(/\*\*/g,'');
+  let out=String(reply||'').replace(/(^|\n)[ \t]*(Human|Assistant|User)[ \t]*[:：][\s\S]*$/,'').replace(/^\s*\[\d{1,2}\/\d{1,2} \d{1,2}:\d{2}\]\s*/,'').replace(/\*\*/g,'');
   const food=LH_T_FOOD.test(q),train=LH_T_TRAIN.test(q),sleep=LH_T_SLEEP.test(q);
   const bad=x=>{
     if((b.k==='night'||b.k==='late')&&/(今日の|今夜の)?(夕食|昼食|夜ごはん|晩ごはん)(で|に|は).{0,24}(足|追加|目指|とって|とる|食べて|おすすめ)/.test(x)&&!/明日/.test(x))return true;
@@ -10483,9 +10621,24 @@ function lhAiDanger(q){
   return /(胸|心臓)[^肩腕肘手首腰膝ひざ足脚背頭。\n]{0,8}(痛|苦し|締めつけ|しめつけ)|息(が)?(苦し|できない|吸えない)|気を失|失神|意識が(遠|飛)/.test(q);
 }
 // ツールの前に書いた文と、あとの文をまとめる。記録だけの時は、結果の文だけを出す
+// v2.150.0: メニューを保存した時も同じ話を2回出さない。あとの文に中身（メニューか、十分な長さ）があればそれだけ。短い一言だけなら、前の文から「入れます・入れました」を外してつなぐ
+function _atMerge(pre,fin){
+  if(!pre||!fin)return fin||pre||'';
+  const menu=x=>/^\s*[・【]/m.test(x);
+  if(menu(fin)||(!menu(pre)&&fin.length>60))return fin;
+  const say=x=>/(入れ(ておき)?(ます|ました|替えます|替えました|直します|直しました)|保存し(ます|ました|ておきます)|(追加|更新)し(ます|ました|ておきます|ておきました)|記録し(ます|ました)|変え(ます|ました)|組み(ます|ました)|作り(ます|ました))ね?[。！!]*$/.test(x.trim());
+  const F=(fin.match(/[^。！？!?\n]+[。！？!?]*/g)||[]).map(x=>x.trim()).filter(Boolean);
+  const p=pre.split('\n').map(l=>/^\s*[・【]/.test(l)?l:(l.match(/[^。！？!?]+[。！？!?]*/g)||[]).filter(x=>!say(x)&&!F.includes(x.trim())&&!(x.match(/\d+(?:\.\d+)?kg/g)||[]).some(k=>fin.includes(k))).join('')).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+  return p?p+'\n\n'+fin:fin;
+}
 function lhAiFinish(pre,fin,names,text){
-  const rec=(names||[]).length>0&&names.every(n=>/^(log_|add_|edit_|delete_|complete_|achieve_|remember|update_memory|forget_memory|set_sick_days|rate_tip|update_fridge|award_)/.test(n));
-  const all=fin&&pre&&!rec&&!fin.includes(pre.slice(0,20))?pre+'\n\n'+fin:(fin||pre||'');
+  const rec=(names||[]).length>0&&names.every(n=>/^(log_|add_|edit_|delete_|complete_|achieve_|remember|update_memory|forget_memory|set_sick_days|set_rest_day|rate_tip|update_fridge|award_)/.test(n));
+  const plan=(names||[]).some(n=>/^save_(training|meal)_plan$/.test(n));
+  const all=plan?_atMerge(pre,fin):fin&&pre&&!rec&&!fin.includes(pre.slice(0,20))?pre+'\n\n'+fin:(fin||pre||'');
+  if(plan){ // 「追加しました。入れました。」のように、保存したという文が2つある時は最後の1つだけ残す
+    const re=/[^。！!\n]*メニュー[にを][^。！!\n]*(入れ|追加し|更新し|保存し|入れ替え|入れ直し)(ておき)?ました[。！!]?/g,n=(all.match(re)||[]).length;let i=0;
+    if(n>1)return lhAiPolish(all.replace(re,x=>++i<n&&x.length<=24?'':x).replace(/\n{3,}/g,'\n\n').trim(),text);
+  }
   return lhAiPolish(all,text);
 }
 // ── AIチャット ────────────────────────────────────────────
@@ -10515,13 +10668,14 @@ function lhAiFinish(pre,fin,names,text){
     {name:'update_goal_progress',description:'目標の進捗（達成率）を更新する',input_schema:{type:'object',properties:{goal_id:{type:'string',description:'目標のID（コンテキストの[id:...]）'},progress:{type:'number',description:'進捗 0〜100(%)'}},required:['goal_id','progress']}},
     {name:'achieve_goal',description:'目標を達成済みにする',input_schema:{type:'object',properties:{goal_id:{type:'string',description:'目標のID（コンテキストの[id:...]）'}},required:['goal_id']}},
     {name:'edit_goal',description:'目標を編集する。変更したいフィールドだけ指定する',input_schema:{type:'object',properties:{goal_id:{type:'string',description:'目標のID（コンテキストの[id:...]）'},title:{type:'string'},level:{type:'string',enum:['high','mid','low'],description:'重要度'},due:{type:'string',description:'YYYY-MM-DD、期限を消すなら空文字'}},required:['goal_id']}},
-    {name:'set_sick_days',description:'体調が悪かった日（熱・かぜ・インフルエンザ・胃腸炎などで休んだ日）を記録する。その日は連続記録が途切れない。ユーザーが「インフルエンザだった」「熱で3日寝てた」「昨日まで風邪だった」のように、体調不良で休んだ日を話したら、その期間を必ず記録する。今日から60日前まで。治ったと言われたら sick:false で今日を外す',input_schema:{type:'object',properties:{from:{type:'string',description:'最初の日（YYYY-MM-DD）'},to:{type:'string',description:'最後の日（YYYY-MM-DD）。1日だけなら from と同じ'},sick:{type:'boolean',description:'true=体調が悪い日にする（ふつうはこれ）／false=外す'}},required:['from','to']}},
+    {name:'set_sick_days',description:'体調の記録をする・直す。ユーザーが「インフルエンザだった」「熱で3日寝てた」「昨日まで風邪だった」「出席停止で外に出てない」のように話したら必ず使う。症状があった日（熱・だるさなど）と、症状はないのに外出を控えた日（出席停止・念のため）は分けて入れる。1回の病気はまとめて1回で入れる。直す時（「〜だけ」「違う」「そうじゃなくて」）は mode:"replace" で、正しい期間を全部書く（前の記録は置きかわる）。今日から60日前まで',input_schema:{type:'object',properties:{mode:{type:'string',enum:['add','replace','remove'],description:'add=新しく足す／replace=同じ時期の今までの記録を、今回の内容に置きかえる（訂正の時は必ずこれ）／remove=書いた期間を外す（「今日はもう治った」なら今日を remove）'},symptom_from:{type:'string',description:'症状があった最初の日（YYYY-MM-DD）'},symptom_to:{type:'string',description:'症状があった最後の日（YYYY-MM-DD）'},stay_from:{type:'string',description:'症状はないが外出を控えた最初の日（なければ書かない）'},stay_to:{type:'string',description:'症状はないが外出を控えた最後の日'},illness:{type:'string',description:'病名（本人が言った時だけ。例: インフルエンザ）'},stay_reason:{type:'string',description:'外出を控えた理由（本人が言った時だけ。例: 出席停止）'},note:{type:'string',description:'メモ（本人が言った時だけ・30字まで）'}},required:['mode']}},
+    {name:'set_rest_day',description:'今日を「今日は休み」と記録する・取り消す。本人が「今日はジム休む」「今日は休みにする」と言った時に使う（体調が悪い時は set_sick_days）',input_schema:{type:'object',properties:{on:{type:'boolean',description:'true=休みにする／false=取り消す'}},required:['on']}},
     {name:'log_sleep',description:'睡眠を記録する。寝た時刻・起きた時刻を話した時、「今から寝る」と言った時に使う。まちがいを直す時も使う（同じ夜の記録を書きかえる）',input_schema:{type:'object',properties:{date:{type:'string',description:'寝た夜の日付（YYYY-MM-DD）。12/10の夜に寝て12/11の朝に起きたら12/10。夜中の1時に寝た時も前の日'},bedtime:{type:'string',description:'就寝時刻（HH:MM）省略可'},wake_time:{type:'string',description:'起床時刻（HH:MM）省略可'}},required:['date']}},
     {name:'log_meal',description:'食事を記録する。朝食・昼食・夕食・間食を記録できる。ユーザーが食べたものを教えてくれた時に使う。カロリーや栄養素は推定値でOK',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},meal_type:{type:'string',enum:['breakfast','lunch','dinner','snack'],description:'朝食=breakfast, 昼食=lunch, 夕食=dinner, 間食=snack'},items:{type:'array',description:'食事アイテムの配列',items:{type:'object',properties:{name:{type:'string',description:'食べたものの名前'},kcal:{type:'number',description:'カロリー（kcal）推定値でOK'},protein:{type:'number',description:'タンパク質（g）推定値でOK'},carbs:{type:'number',description:'炭水化物（g）推定値でOK'},fat:{type:'number',description:'脂質（g）推定値でOK'},nut:{type:'array',description:'【記録する栄養素】に書いた栄養素を全部、推定値で（v2.147.0）',items:{type:'object',properties:{name:{type:'string',description:'栄養素の名前（【記録する栄養素】のとおり）'},value:{type:'number',description:'その単位での量'}},required:['name','value']}}},required:['name','kcal','nut']}}},required:['meal_type','items']}},
     {name:'log_health',description:'健康データを記録する。体重・体脂肪率・歩数・心拍数・水分摂取量など。ユーザーが測定値を話してくれた時に使う',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},weight:{type:'number',description:'体重(kg)'},body_fat:{type:'number',description:'体脂肪率(%)'},steps:{type:'number',description:'歩数'},heart_rate:{type:'number',description:'心拍数(bpm)'},systolic:{type:'number',description:'血圧 収縮期(mmHg)'},diastolic:{type:'number',description:'血圧 拡張期(mmHg)'},water:{type:'number',description:'水分摂取量(ml)'}},required:['date']}},
     {name:'suggest_recipes',description:'手元の食材からおすすめのメニューを3つ提案し、レシピ動画も表示する。ユーザーが冷蔵庫にある食材・余っている食材を伝えて、何を作るか迷っている時に使う。アレルギーと苦手な食材は自動で除外される',input_schema:{type:'object',properties:{ingredients:{type:'string',description:'手元の食材（例: "鶏むね肉、卵、ブロッコリー"）'},max_minutes:{type:'number',description:'調理時間の上限（分）。指定がなければ省略'}},required:['ingredients']}},
     {name:'search_videos',description:'筋トレ・トレーニング関連のYouTube動画を検索する。ユーザーが種目のやり方・フォーム・メニューを知りたい時や、動画を見たい時に使う',input_schema:{type:'object',properties:{query:{type:'string',description:'検索キーワード（例: "ベンチプレス フォーム", "スクワット 初心者"）'},max_results:{type:'number',description:'取得件数（1〜5、デフォルト3）'}},required:['query']}},
-    {name:'save_training_plan',description:'トレーニングメニューを保存する（トレーニングの画面とホームに出る）。メニューを作った時・ユーザーがメニューを受け入れた時は必ず呼ぶ',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},plan:{type:'string',description:'1行目にメニュー名、2行目から「種目名 セット数×回数」を1行ずつ（例: "脚の日\\nスクワット 4×8\\nレッグカール 3×12"）'}},required:['plan']}},
+    {name:'save_training_plan',description:'トレーニングメニューを保存する（トレーニングの画面とホームに出る）。メニューを作った時・ユーザーがメニューを受け入れた時は必ず呼ぶ',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},plan:{type:'string',description:'1行目にメニュー名、2行目から「種目名 セット数×回数 重さ」を1行ずつ（例: "脚の日\\nスクワット 4×8 60kg\\nレッグカール 3×12 25kg\\nプランク 3×30秒"）。答えに書いた今日の重さは必ずここにも書く。前回の重さや理由は書かない'}},required:['plan']}},
     {name:'get_day_records',description:'指定した日の記録（食事の中身・点数、筋トレ、睡眠・点数、体重、予定していたメニュー）を取り出す。「11/25の昼食」「先週の金曜の夕食」など、日付を指定して聞かれた時は、答える前に必ずこれで確かめる',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）。今日の日付をもとに「昨日」「11/25」などを直してから入れる'}},required:['date']}},
     {name:'save_meal_plan',description:'食事のメニューを保存する（食事の画面に「今日の食事メニュー」として出る）。食事のメニューを提案して決まった時・考えてと頼まれた時は必ず呼ぶ。決まった食事だけ入れる',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},breakfast:{type:'string',description:'朝食（例: "納豆ご飯・卵焼き 約550kcal"）'},lunch:{type:'string',description:'昼食'},dinner:{type:'string',description:'夕食'},snack:{type:'string',description:'間食'}}}},
     {name:'update_fridge',description:'冷蔵庫の中身を更新する。ユーザーが食材を買った・もらった・使い切った・冷蔵庫に〜がある、と話した時に使う',input_schema:{type:'object',properties:{add:{type:'array',description:'入れる食材',items:{type:'object',properties:{name:{type:'string',description:'食材名（例: 卵）'},qty:{type:'string',description:'量（例: 6個、300g）省略可'},exp:{type:'string',description:'期限（YYYY-MM-DD）分かれば'}},required:['name']}},remove:{type:'array',description:'使い切った・なくなった食材の名前',items:{type:'string'}}}}},
@@ -10949,11 +11103,9 @@ function lhAiFinish(pre,fin,names,text){
     if(name==='update_memory'){const m=lhMemUpdate(input.id,input.text);return m?`「${m.text}」に書き換えました。`:'その内容が見つかりませんでした。';}
     if(name==='forget_memory'){const m=lhMemDel(input.id);return m?`「${m.text}」を消しました。`:'その内容が見つかりませんでした。';}
     if(name==='set_sick_days'){ // v2.129.0
-      if(typeof lhSetSickRange!=='function')return '体調の記録はこのバージョンでは使えません。';
-      const r=lhSetSickRange(input.from,input.to||input.from,input.sick!==false);
-      if(!r.n)return '記録できる日がありませんでした（今日から60日前までの日を指定してください）。';
-      return input.sick===false?`${r.from}〜${r.to} を体調が悪い日から外しました。`:`${r.from}〜${r.to}（${r.n}日）を体調が悪かった日にしました。この期間は連続記録が途切れません。`;
+      return lhSickTool(input,window._lhUserText).text; // v2.150.0
     }
+    if(name==='set_rest_day'){lhSetRest(input.on!==false);return input.on===false?'「今日は休み」を取り消しました。':`今日を「休み」と記録しました。連続記録は${lhDayStreak().count}日。`;}
     if(name==='log_sleep'){
       const date=lhSleepDate(input.date,input.bedtime,input.wake_time); // v2.145.0: 寝た夜の日付にそろえる
       if(!db.sleep[date])db.sleep[date]={};
@@ -11037,10 +11189,8 @@ function lhAiFinish(pre,fin,names,text){
       }catch(e){return `動画の検索に失敗しました: ${e.message}`;}
     }
     if(name==='save_training_plan'){
-      if(!db.trainingMenus)db.trainingMenus={};
       const ds=/^\d{4}-\d{2}-\d{2}$/.test(input.date||'')?input.date:todayStr();
-      db.trainingMenus[ds]=String(input.plan||'').trim();
-      save(db);
+      lhSaveAiMenu(ds,input.plan);window._lhSavedDs=ds; // v2.150.0: 重さも読める形で入れる
       if(typeof renderWoMenu==='function')renderWoMenu();if(typeof renderHomeHero==='function')renderHomeHero();if(typeof renderStoicToday==='function')renderStoicToday();
       return `${ds===todayStr()?'今日':ds}のトレーニングメニューを保存しました（トレーニングの画面に出ます）。`;
     }
@@ -11189,8 +11339,9 @@ function lhAiFinish(pre,fin,names,text){
           thinkingEl.innerHTML='<div class="ran-inline-state"><img class="ran-inline-img" src="assets/characters/Ran_thinking.png" onerror="this.style.display=\'none\'"><div class="ai-thinking-anim">深く考え中<span></span><span></span><span></span></div></div>';
           thinkingEl.className='ai-msg ai';
         }
-        window._lhSavedPlan=false; // v2.133.0
+        window._lhSavedPlan=false;window._lhSavedDs='';window._lhUserText=text; // v2.133.0
         // v2.139.0: ツールと一緒に書いた答えの文を取っておく（ツールのあとの返事が空だと「応答を取得できませんでした」になっていた）
+        document.querySelectorAll('.ai-sick-card[data-now]').forEach(x=>{delete x.dataset.now;});
         let preText='';const usedTools=[];
         while(true){
           const res=await fetch(workerUrl,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify(reqBody)});
@@ -11219,10 +11370,11 @@ function lhAiFinish(pre,fin,names,text){
             const needConfirm=toolUseBlocks.filter(t=>/^(delete_|edit_|log_|add_)|^(complete_task|achieve_goal)$/.test(t.name));
             let confirmed=true;
             if(needConfirm.length){thinkingEl.textContent='確認が必要です';thinkingEl.className='ai-msg ai';confirmed=await showToolConfirm(needConfirm);}
-            const autoT=toolUseBlocks.filter(t=>!needConfirm.includes(t)&&!/^(search_videos|suggest_recipes)$/.test(t.name));
-            if(autoT.length){const AL={rate_tip:'💡 コツの感想を記録',remember:'🧠 覚えました',update_memory:'🧠 書き換えました',forget_memory:'🧠 消しました',add_event:'📅 予定を追加',add_task:'✅ タスクを追加',add_goal:'🎯 目標を追加',award_event_xp:'⭐ XPを付与',award_xp:'🌟 XPを付与',log_workout:'💪 筋トレを記録',update_goal_progress:'📊 目標の進み具合を更新',set_sick_days:'🤒 体調が悪い日を記録',log_sleep:'💤 睡眠を記録',log_meal:'🍱 食事を記録',log_health:'❤️ 体のデータを記録',save_training_plan:'📋 トレーニングメニューを保存',save_meal_plan:'🍽 食事メニューを保存',update_fridge:'🧊 冷蔵庫を更新'};const n=document.createElement('div');n.className='ai-msg ai ai-done-note';n.textContent=autoT.map(t=>AL[t.name]||t.name).join('・')+'しました';thinkingEl.before(n);}
+            const autoT=toolUseBlocks.filter(t=>!needConfirm.includes(t)&&!/^(search_videos|suggest_recipes|set_sick_days|get_day_records)$/.test(t.name));
+            if(autoT.length){const AL={rate_tip:'💡 コツの感想を記録',remember:'🧠 覚えました',update_memory:'🧠 書き換えました',forget_memory:'🧠 消しました',add_event:'📅 予定を追加',add_task:'✅ タスクを追加',add_goal:'🎯 目標を追加',award_event_xp:'⭐ XPを付与',award_xp:'🌟 XPを付与',log_workout:'💪 筋トレを記録',update_goal_progress:'📊 目標の進み具合を更新',set_rest_day:'「今日は休み」を記録',log_sleep:'💤 睡眠を記録',log_meal:'🍱 食事を記録',log_health:'❤️ 体のデータを記録',save_training_plan:'📋 トレーニングメニューを保存',save_meal_plan:'🍽 食事メニューを保存',update_fridge:'🧊 冷蔵庫を更新'};const n=document.createElement('div');n.className='ai-msg ai ai-done-note';n.textContent=autoT.map(t=>AL[t.name]||t.name).join('・')+'しました';thinkingEl.before(n);}
             thinkingEl.innerHTML='<div class="ran-inline-state"><img class="ran-inline-img" src="assets/characters/Ran_thinking.png" onerror="this.style.display=\'none\'"><span class="ran-inline-label">考え中…</span></div>';thinkingEl.className='ai-msg ai thinking';
             const toolResults=await Promise.all(toolUseBlocks.map(async tool=>({type:'tool_result',tool_use_id:tool.id,content:(confirmed||!needConfirm.includes(tool))?await executeTool(tool.name,tool.input):'ユーザーがキャンセルしました'})));
+            if(toolUseBlocks.some(t=>t.name==='set_sick_days')){thinkingEl.parentNode.querySelectorAll('.ai-sick-card[data-now]').forEach(x=>x.remove());const sc=lhSickCard();sc.dataset.now='1';thinkingEl.before(sc);} // v2.150.0: 記録した結果と［直す］を見せる
             // v2.145.0: キャンセルされたら、理由を推測せずに聞くだけ
             if(!confirmed){reply='記録はしていません。どこを直しますか？';break;}
             apiMessages.push({role:'user',content:toolResults});
@@ -11237,7 +11389,7 @@ function lhAiFinish(pre,fin,names,text){
       thinkingEl.innerHTML='<div class="ran-inline-state"><img class="ran-inline-img" src="assets/characters/Ran_responding.png" onerror="this.style.display=\'none\'"><span class="ran-inline-label">返答中！</span></div>';
       thinkingEl.className='ai-msg ai';
       await new Promise(r=>setTimeout(r,350));
-      let _pg=null;if(typeof lhPlanGuard==='function'){_pg=lhPlanGuard(reply,!!window._lhSavedPlan);reply=_pg.reply;}reply=lhUnitTxt(reply); // v2.149.0: 「3×10」は「3セット×10回」と見せる
+      let _pg=null;if(typeof lhPlanGuard==='function'){_pg=lhPlanGuard(reply,!!window._lhSavedPlan);reply=_pg.reply;}if(window._lhSavedDs)lhMenuFillKg(window._lhSavedDs,reply);reply=lhUnitTxt(reply); // v2.149.0: 「3×10」は「3セット×10回」と見せる
       thinkingEl.innerHTML=safeHtml(reply);
       if(_pg&&_pg.plan&&typeof lhAttachPlanBtn==='function')lhAttachPlanBtn(thinkingEl,_pg.plan);
       if(typeof lhAttachRating==='function'&&!window._DEV_MODE)lhAttachRating(thinkingEl,{feature:useThinking?'think':'chat'}); // v2.133.0
@@ -11255,7 +11407,7 @@ function lhAiFinish(pre,fin,names,text){
 
   // v2.139.0: 答えの文がなくツールだけ使った時の一言
   function lhToolDoneText(names){
-    const m={save_training_plan:'今日のメニューを入れ替えました。',save_meal_plan:'食事のメニューを入れました。',remember:'覚えておきました。',log_workout:'筋トレを記録しました。',log_meal:'食事を記録しました。',log_sleep:'睡眠を記録しました。',log_health:'体のデータを記録しました。',set_sick_days:'体調が悪い日として記録しました。',rate_tip:'コツの感想を記録しました。'};
+    const m={save_training_plan:'今日のメニューを入れ替えました。',save_meal_plan:'食事のメニューを入れました。',remember:'覚えておきました。',log_workout:'筋トレを記録しました。',log_meal:'食事を記録しました。',log_sleep:'睡眠を記録しました。',log_health:'体のデータを記録しました。',set_sick_days:'体調の記録をしました。',set_rest_day:'今日は休み、で記録しました。',rate_tip:'コツの感想を記録しました。'};
     const L=[...new Set(names.map(n=>m[n]).filter(Boolean))];
     return L.length?L.join(''):'できました。';
   }
@@ -13190,24 +13342,27 @@ function lhLightInfo(){
   if(past.length){const gap=Math.round((new Date(t+'T00:00:00')-new Date(past[past.length-1]+'T00:00:00'))/86400000);if(gap>=7)reasons.push(`前回のトレーニングから${gap}日あいた`);}
   // v2.125.0: 病み上がりは自動で軽めの日（「いつもどおり」を選んだら外れる）
   const rec=typeof lhRecovery==='function'?lhRecovery(t):null;
-  if(rec)reasons.unshift(`体調が悪くて${rec.len}日休み、治ってから${rec.day}日目`);
+  if(rec)reasons.unshift(`症状がなくなって${rec.day}日目`);
   return {on:set===true||(!!rec&&set!==false),dismissed:set===false,reason:reasons.join('・'),recovery:rec,sick:typeof lhIsSick==='function'&&lhIsSick(t)};
 }
 function lhSetLight(on){const t=todayStr();if(!db.settings.lightDays)db.settings.lightDays={};db.settings.lightDays[t]=on;
   // 古い日の記録は残さない
   Object.keys(db.settings.lightDays).forEach(d=>{if(d<t)delete db.settings.lightDays[d];});
   save(db);renderWoLight();if(typeof renderMmHomeCard==='function')renderMmHomeCard();}
-function lhLightContext(){const i=lhLightInfo();return (typeof lhSickContext==='function'?lhSickContext():'')+(i.sick?'':i.on?`【今日の調子】本人が「今日は軽めで」を選んだ日${i.reason?'（'+i.reason+'）':''}。重さは前回の${i.recovery&&i.recovery.day<=2?7:8}割・セット数は少なめで提案する\n`:i.reason&&!i.dismissed?`【今日の調子】軽めがよさそうな日（${i.reason}）\n`:'');}
+function lhLightContext(){const i=lhLightInfo();return (typeof lhSickContext==='function'?lhSickContext():'')+(typeof lhIsRest==='function'&&lhIsRest()?'【今日の調子】本人が今日は「休み」と記録した日。トレーニングはすすめない（本人がやると言った時は別）\n':'')+(i.sick?'':i.on?`【今日の調子】本人が「今日は軽めで」を選んだ日${i.reason?'（'+i.reason+'）':''}。重さは前回の${i.recovery&&i.recovery.day<=2?7:8}割・セット数は少なめで提案する\n`:i.reason&&!i.dismissed?`【今日の調子】軽めがよさそうな日（${i.reason}）\n`:'');}
 function renderWoLight(){
   const el=document.getElementById('wo-light');if(!el)return;
   const i=lhLightInfo();
   if(st.woDate&&st.woDate!==todayStr()){el.hidden=true;return;}
   el.hidden=false;
   if(i.sick){el.innerHTML=lhSickWoHtml();el.querySelector('.wl-well').onclick=()=>{lhSetSick(false);showToast('よくなってよかった！しばらくは軽めからいきましょう');};return;} // v2.125.0
-  if(i.on)el.innerHTML=`<div class="wl-on"><b>${typeof lhArtTag==="function"?lhArtTag("scene_light","wl-art"):""}今日は軽めの日</b><span>重さは前回の${i.recovery&&i.recovery.day<=2?7:8}割から・定番メニューはセット数を1つ少なく${i.reason?'（'+esc(i.reason)+'）':''}</span><button type="button" class="wl-btn wl-off">いつもどおりに戻す</button></div>`;
+  if(lhIsRest()&&!((db.workouts||{})[todayStr()]||[]).length)el.innerHTML='<div class="wl-on"><b>今日は休み</b><span>記録しました。連続記録に入ります</span><button type="button" class="wl-btn wl-unrest">取り消す</button></div>'; // v2.150.0
+  else if(i.on)el.innerHTML=`<div class="wl-on"><b>${typeof lhArtTag==="function"?lhArtTag("scene_light","wl-art"):""}今日は軽めの日</b><span>重さは前回の${i.recovery&&i.recovery.day<=2?7:8}割から・定番メニューはセット数を1つ少なく${i.reason?'（'+esc(i.reason)+'）':''}</span><button type="button" class="wl-btn wl-off">いつもどおりに戻す</button></div>`;
   else if(i.reason&&!i.dismissed)el.innerHTML=`<div class="wl-sug"><b>今日は軽めがおすすめ</b><span>${esc(i.reason)}${lhCite('recovery')}</span><div class="wl-btns"><button type="button" class="wl-btn wl-yes">軽めにする</button><button type="button" class="wl-btn wl-no">いつもどおり</button></div></div>`;
-  else el.innerHTML=`<div class="wl-minis"><button type="button" class="wl-mini wl-yes">今日は軽めで</button><button type="button" class="wl-mini wl-sickbtn">🤒 体調が悪い</button></div>`;
-  el.querySelector('.wl-sickbtn')?.addEventListener('click',()=>{lhSetSick(true);showToast('今日は休む日にしました。連続記録は途切れません');});
+  else el.innerHTML=`<div class="wl-minis">${((db.workouts||{})[todayStr()]||[]).length?'':'<button type="button" class="wl-mini wl-rest">今日は休み</button>'}<button type="button" class="wl-mini wl-yes">今日は軽めで</button><button type="button" class="wl-mini wl-sickbtn">🤒 体調が悪い</button></div>`;
+  el.querySelector('.wl-sickbtn')?.addEventListener('click',()=>lhSickTap());
+  el.querySelector('.wl-rest')?.addEventListener('click',()=>lhRestTap());
+  el.querySelector('.wl-unrest')?.addEventListener('click',()=>lhSetRest(false));
   el.querySelector('.wl-yes')?.addEventListener('click',()=>lhSetLight(true));
   el.querySelector('.wl-no')?.addEventListener('click',()=>lhSetLight(false));
   el.querySelector('.wl-off')?.addEventListener('click',()=>lhSetLight(false));
@@ -13895,9 +14050,8 @@ function renderHomeHero(){
   const pills=[];
   if(typeof lhCondition==='function'){const c=lhCondition();pills.push(c.sick?`<button type="button" class="hh-pill hh-cond low" id="hh-cond">🤒 <b>休む日</b></button>`:`<button type="button" class="hh-pill hh-cond ${c.score>=80?'good':c.score>=60?'mid':'low'}" id="hh-cond">調子 <b>${c.score}</b><small>${esc(c.label)}</small></button>`);} // v2.125.0: 体調が悪い日
   const sk=typeof getStreaks==='function'?getStreaks():{};
-  const best=Math.max(sk.workout&&!sk.workout.unset?sk.workout.count:0,sk.meals?sk.meals.count:0,sk.sleep?sk.sleep.count:0);
-  pills.push(`<button type="button" class="hh-pill hh-fire" data-stk>🔥 <b>${best}</b>日連続</button>`); // v2.131.0: 押すと連続記録の詳細
-  if(sk.workout&&!sk.workout.unset){const w=sk.workout,pct=Math.min(100,Math.round(w.thisWeek/w.freq*100));pills.push(`<button type="button" class="hh-pill hh-week${w.metThis?' done':''}" data-stk>今週 <b>${w.thisWeek}</b>/${w.freq}回<i style="--p:${pct}%"></i></button>`);}
+  pills.push(`<button type="button" class="hh-pill hh-fire" data-stk>🔥 <b>${sk.day?sk.day.count:0}</b>日連続</button>`); // v2.131.0: 押すと連続記録の詳細／v2.150.0: 何か1つ記録した日
+  if(sk.workout&&!sk.workout.unset){const w=sk.workout,pct=Math.min(100,Math.round(w.thisWeek/w.freq*100));pills.push(`<button type="button" class="hh-pill hh-week${w.metThis?' done':''}" data-stk>今週 <b>${w.thisWeek}</b>/${w.freq}回${w.weeks?`<small>${w.weeks}週達成</small>`:''}<i style="--p:${pct}%"></i></button>`);}
   else if(sk.workout&&sk.workout.unset)pills.push('<button type="button" class="hh-pill hh-week" data-stk>🎯 週の目標を決める</button>');
   if(typeof lhPromiseKept==='function'){const k=lhPromiseKept((()=>{const d=new Date(t+'T00:00:00');d.setDate(d.getDate()-1);return fmt(d);})());if(k===true)pills.push('<span class="hh-pill hh-prom">🌙 約束 ✓</span>');}
   if(!(typeof lhBuddyOn==='function'&&lhBuddyOn())&&typeof lhUnlocked==='function'&&lhUnlocked('level')&&typeof calcGameStats==='function'){try{const g=calcGameStats();if(g&&g.level)pills.push(`<span class="hh-pill hh-lv">Lv.<b>${g.level}</b></span>`);}catch(e){}}
@@ -13964,20 +14118,71 @@ lhHomeSlot();
 // ── トレーニング → 記録の「今日のメニュー」（v2.110.0） ─────────────
 // db.trainingMenus[日付] のテキスト（1行目にメニュー名、続けて「種目名 セット×回数」）を種目ごとに出す
 // ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない（TDZ回避）
+// v2.150.0: 重さも読む（「ベンチプレス 3×8 60kg」「3×8（60kg。前回…）」「60kg 8回×3セット」）。前回の重さは、今日の重さとして読まない
+function _wmKg(t){
+  const s=String(t||'').replace(/前回(?:[はのも]|まで)?\s*\d+(?:\.\d+)?\s*(?:kg|キロ)(?:\s*[×x]\s*[\d・、〜~\-]+\s*回?)?/gi,' ');
+  const ar=s.match(/\d\s*(?:kg|キロ)?\s*[→➡]\s*(\d+(?:\.\d+)?)\s*(?:kg|キロ)/i);if(ar)return +ar[1];
+  const m=s.match(/(?:^|[^+＋\-−\d.])(\d+(?:\.\d+)?)\s*(?:[〜~\-]\s*\d+(?:\.\d+)?\s*)?(?:kg|キロ)/i);return m?+m[1]:0;
+}
+function _wmLine(l){
+  const x=String(l||'').replace(/^[・\-•\s]+/,'').replace(/ｋｇ|㎏|KG|Kg/g,'kg');
+  let m=x.match(/^(.+?)[\s　]+(\d+)\s*(?:セット)?\s*[×xX]\s*(.+)$/),nm,sets,rest;
+  const r=x.match(/^(.+?)[\s　]+(?:(\d+(?:\.\d+)?)\s*(?:kg|キロ)\s*[×xX]?\s*)?(\d+(?:\s*[-~〜]\s*\d+)?)\s*(回|秒|分)\s*[×xX]\s*(\d+)\s*セット(.*)$/i);
+  if(r){nm=r[1];sets=+r[5];rest=r[3]+(r[4]==='回'?'':r[4])+(r[2]?` ${r[2]}kg`:'')+r[6];}
+  else if(m){nm=m[1];sets=+m[2];rest=m[3];}
+  else return null;
+  let w=0;
+  const nw=nm.match(/^(.*?)[\s　]*[@＠]?\s*(\d+(?:\.\d+)?)\s*(?:kg|キロ)$/i);if(nw&&nw[1]){nm=nw[1];w=+nw[2];}
+  const fw=rest.match(/^(\d+(?:\.\d+)?)\s*(?:kg|キロ)\s*[×xX]\s*(.+)$/i);if(fw){w=+fw[1];rest=fw[2];}
+  const c=rest.search(/[（(@＠]|[\s　]+\d+(?:\.\d+)?\s*(?:kg|キロ)|[\s　]+前回/i),tail=c<0?'':rest.slice(c).trim();
+  let reps=(c<0?rest:rest.slice(0,c)).trim(),note='';
+  if(!w)w=_wmKg(tail);
+  if(tail){
+    const t2=tail.replace(/^[（(]|[）)]$/g,'').trim();
+    if(!/kg|キロ|前回/i.test(t2)&&t2.length<=10)reps+=`（${t2}）`;else note=t2.replace(/^[@＠]?\s*\d+(?:\.\d+)?\s*(?:kg|キロ)[。、，・\s]*/i,'').replace(/^[（(]|[）)]$/g,'').trim();
+  }
+  const o={name:nm.trim(),sets,reps};if(w)o.w=w;if(note)o.note=note;return o;
+}
 function lhParseMenu(text){
   const out={title:'',items:[],notes:[]};
   String(text||'').split('\n').map(l=>l.trim()).filter(Boolean).forEach((l,i)=>{
-    const m=l.replace(/^[・\-•\s]+/,'').match(/^(.+?)[\s　]+(\d+)\s*(?:セット)?\s*[×xX]\s*(.+)$/);
-    if(m)out.items.push({name:m[1].trim(),sets:+m[2],reps:m[3].trim()});
+    const m=_wmLine(l);
+    if(m)out.items.push(m);
     else if(i===0&&!out.title)out.title=l.replace(/^【|】.*$/g,'').trim()||l;
     else out.notes.push(l);
   });
   return out;
 }
+// AI が決めたメニューを保存する形にそろえる: 1行＝「種目名 セット×回数 重さ」。前回の記録や理由は入れない（画面が前回を出す）
+function lhPlanNorm(text){
+  return String(text||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+    const o=_wmLine(l);if(!o)return l;
+    return `${o.name} ${o.sets}×${o.reps}${o.w?` ${o.w}kg`:''}${o.note&&o.note.length<=24&&!/前回|今回|割|そろ|上げ|下げ/.test(o.note)?`（${o.note}）`:''}`;
+  }).join('\n');
+}
+// AI のメニューを今日に入れる。あとから「今日は軽めで」を押した時だけ重さを下げられるように、決めた時に軽めの日だったかを残す
+function lhSaveAiMenu(ds,text){
+  if(!db.trainingMenus)db.trainingMenus={};
+  db.trainingMenus[ds]=lhPlanNorm(text);
+  if(ds===todayStr())db.settings.menuLight={ds,on:typeof lhLightInfo==='function'&&lhLightInfo().on};
+  save(db);
+}
+// 保存したメニューに重さがなく、答えの文には書いてある時、答えの重さを入れる（会話と画面の重さを同じにする）
+function lhMenuFillKg(ds,reply){
+  const cur=(db.trainingMenus||{})[ds];if(!cur)return;
+  const by={};String(reply||'').split('\n').forEach(l=>{const o=/^\s*[・\-•]/.test(l)?_wmLine(l):null;if(o&&o.w)by[o.name]=o.w;});
+  let n=0;const out=cur.split('\n').map(l=>{const o=_wmLine(l);if(!o||o.w||!by[o.name])return l;n++;return `${o.name} ${o.sets}×${o.reps} ${by[o.name]}kg`;}).join('\n');
+  if(n){db.trainingMenus[ds]=out;save(db);if(typeof renderWoMenu==='function')renderWoMenu();if(typeof renderHomeHero==='function')renderHomeHero();}
+}
+// メニューに書いてある重さを、今日の重さとして使う
+function lhMenuKg(w){
+  const m=db.settings.menuLight;
+  return m&&m.ds===todayStr()&&!m.on&&typeof lhLightInfo==='function'&&lhLightInfo().on?lhLightWeight(w):w;
+}
 // v2.149.0: 回数に単位をつける（「8-10」→「8〜10回」。秒・分・限界まで などはそのまま）
 function lhRepsTxt(r){const t=String(r==null?'':r).trim().replace(/(\d)\s*[-~～−–]\s*(\d)/g,(m,a,b)=>a+'〜'+b);return /[回秒分]|限界|max/i.test(t)||!/\d/.test(t)?t:t.replace(/(\d)(?!.*\d)/,(m,a)=>a+'回');}
-// AIの答えの「・スクワット 3×10」を「3セット×10回」に（見せる文だけ）
-function lhUnitTxt(s){return String(s||'').replace(/^(\s*[・\-]\s*.+?[\s　])(\d+)\s*[×x]\s*(\d+(?:\s*[-~〜]\s*\d+)?)(?![\d回秒分.k])/gm,(m,a,n,r)=>`${a}${n}セット×${r}回`);}
+// AIの答えの「3×10」を「3セット×10回」に（見せる文だけ）。v2.150.0: 文の中の「3×8（60kg）」も直す。「60kg×8回」「60×8」は重さなのでそのまま
+function lhUnitTxt(s){return String(s||'').replace(/(^|[^\d.×x])([1-9]|10)\s*[×x]\s*(\d{1,3}(?:\s*[-~〜]\s*\d{1,3})?)(?![\d回秒分.k×x%]|\s*[=＝]|\s*(?:kg|cm|m|セット))/gm,(m,a,n,r)=>`${a}${n}セット×${r}回`);}
 function _wmTool(name){for(const arr of Object.values(MM_LIB||{}))for(const [n,tool] of arr)if(n===name)return tool;return '';}
 function lhAddMenuEx(e,ds,light){
   if(!db.workouts[ds])db.workouts[ds]=[];
@@ -13986,7 +14191,7 @@ function lhAddMenuEx(e,ds,light){
   if(/秒|分/.test(reps)){db.workouts[ds].push({id:uid(),name:e.name,category:'stretch',sets:Array.from({length:sets},()=>({time:null}))});return;}
   if(_wmTool(e.name)==='道具なし'||/腕立て|プッシュアップ|懸垂|チンニング|プランク|クランチ|シットアップ|レッグレイズ|ディップス|自重/.test(e.name)){db.workouts[ds].push({id:uid(),name:e.name,category:'bodyweight',sets:Array.from({length:sets},()=>({r}))});return;}
   const prev=typeof woInitialSet==='function'?woInitialSet(e.name,'weight'):null;
-  const w=prev&&prev.w!=null?prev.w:0;
+  const w=e.w?lhMenuKg(e.w):prev&&prev.w!=null?prev.w:0;
   db.workouts[ds].push({id:uid(),name:e.name,category:'weight',sets:Array.from({length:sets},()=>({w,r}))});
 }
 function renderWoMenu(){
@@ -14006,7 +14211,7 @@ function renderWoMenu(){
     el.className='card wo-menu-card';
     el.innerHTML=`<div class="wm-head"><span class="wm-lbl">${lbl}</span>${p.items.length?`<span class="wm-count"><b>${p.items.length-left}</b>/${p.items.length}</span>`:''}<button type="button" class="wm-edit">直す</button></div>
       ${p.title?`<div class="wm-title">${esc(p.title)}</div>`:''}
-      ${p.items.length?`<ul class="wm-list">${p.items.map((it,i)=>`<li class="wm-row${done(it)?' done':''}">${typeof exPicHtml==='function'?exPicHtml(it.name,40):''}<span class="wm-nm"><b>${esc(it.name)}</b><small>${esc(lhRepsTxt(it.reps))} × ${it.sets}セット${light?'（軽めの日は1セット少なく）':''}</small></span>${done(it)?'<span class="wm-ok" aria-label="記録済み">✓</span>':`<button type="button" class="wm-add" data-i="${i}" aria-label="${esc(it.name)}を記録に入れる">＋</button>`}</li>`).join('')}</ul>`:''}
+      ${p.items.length?`<ul class="wm-list">${p.items.map((it,i)=>`<li class="wm-row${done(it)?' done':''}">${typeof exPicHtml==='function'?exPicHtml(it.name,40):''}<span class="wm-nm"><b>${esc(it.name)}</b><small>${it.w?`${isToday?lhMenuKg(it.w):it.w}kg × `:''}${esc(lhRepsTxt(it.reps))} × ${it.sets}セット${light?'（軽めの日は1セット少なく）':''}${it.note?`<br>${esc(it.note)}`:''}</small></span>${done(it)?'<span class="wm-ok" aria-label="記録済み">✓</span>':`<button type="button" class="wm-add" data-i="${i}" aria-label="${esc(it.name)}を記録に入れる">＋</button>`}</li>`).join('')}</ul>`:''}
       ${p.notes.length?`<p class="wm-note">${p.notes.map(esc).join('<br>')}</p>`:''}
       ${left?`<button type="button" class="wm-all">まだの${left}種目をまとめて記録に入れる</button>`:p.items.length?'<p class="wm-done">メニューの種目はぜんぶ記録しました 💪</p>':''}`;
     const addOne=it=>{lhAddMenuEx(it,ds,light);};
@@ -14046,7 +14251,7 @@ function wsTarget(o){const m=String(o.reps||'').match(/\d+/);return m?+m[0]:null
 function wsInitOrder(){
   const t=_wsDay(),menu=(db.trainingMenus||{})[t]||'';
   const p=menu.trim()&&typeof lhParseMenu==='function'?lhParseMenu(menu):{items:[]};
-  const order=p.items.map(it=>({name:it.name,cat:wsCat(it.name,it.reps),sets:Math.max(1,+it.sets||3),reps:it.reps}));
+  const order=p.items.map(it=>({name:it.name,cat:wsCat(it.name,it.reps),sets:Math.max(1,+it.sets||3),reps:it.reps,w:it.w||0}));
   ((db.workouts||{})[t]||[]).forEach(ex=>{if(!order.some(o=>o.name===ex.name))order.push({name:ex.name,cat:ex.category||'weight',sets:Math.max(3,(ex.sets||[]).length),reps:''});});
   return order;
 }
@@ -14054,7 +14259,7 @@ function wsFirstOpen(s){const i=s.order.findIndex(o=>wsDoneSets(o.name).length<o
 function wsStart(){
   let s=wsGet();
   if(!s){s={date:_wsDay(),order:wsInitOrder(),cur:0,hist:[],heard:[],miss:[],pend:null,edit:null};s.cur=wsFirstOpen(s);}
-  else{wsInitOrder().forEach(o=>{if(!s.order.some(x=>x.name===o.name))s.order.push(o);});}
+  else{wsInitOrder().forEach(o=>{const x=s.order.find(y=>y.name===o.name);if(!x)s.order.push(o);else if(o.w&&x.w!==o.w){x.w=o.w;x.sets=o.sets;x.reps=o.reps;if(s.pend&&s.pend.name===o.name&&!wsDoneSets(o.name).length)s.pend=null;}});}
   wsPut(s);
   clearInterval(_wsTick);_wsTick=setInterval(wsTickRest,300);
   wsRender();
@@ -14066,6 +14271,7 @@ function wsNextSet(o){
   const p=typeof woPrevSession==='function'?woPrevSession(o.name,_wsDay()):null;
   const light=typeof lhLightInfo==='function'&&lhLightInfo().on;
   const ps=p&&(p.ex.sets||[]).filter(x=>x&&(x.w!=null||x.r!=null));
+  if(o.w&&o.cat==='weight'){const w=lhMenuKg(o.w);return {w,r:target||10,why:w===o.w?'今日のメニューの重さ':'今日は軽めの日（メニューの8割）'};} // v2.150.0: AIや自分が決めた重さを先に使う
   if(o.cat==='bodyweight')return {r:(ps&&ps.length&&+ps[0].r)||target||10,why:''};
   if(ps&&ps.length){
     let w=+ps[0].w||0,r=target||+ps[0].r||10,why='';
@@ -14633,7 +14839,7 @@ function openConditionSheet(){
     ${c.score<60&&!c.sick?'<button type="button" class="vl-import-btn primary" id="cond-light">今日は軽めにする</button>':''}
     ${typeof lhSickCondHtml==='function'?lhSickCondHtml():''}`);
   el.querySelector('[data-x]').onclick=()=>el.remove();
-  el.querySelector('#cond-sick')?.addEventListener('click',()=>{lhSetSick(true);el.remove();showToast('今日は休む日にしました。連続記録は途切れません');}); // v2.125.0
+  el.querySelector('#cond-sick')?.addEventListener('click',()=>{lhSickTap();el.remove();}); // v2.125.0
   el.querySelector('#cond-well')?.addEventListener('click',()=>{lhSetSick(false);el.remove();showToast('よくなってよかった！しばらくは軽めからいきましょう');});
   el.querySelector('#cond-light')?.addEventListener('click',()=>{if(typeof lhSetLight==='function')lhSetLight(true);el.remove();showToast('今日は軽めの日にしました');if(typeof renderHomeHero==='function')renderHomeHero();});
 }
@@ -14671,9 +14877,9 @@ function renderSleepPromise(){
   };
 }
 
-// ── 連続記録のお休み（食事・睡眠。月2回まで・自動） ──
+// ── 連続記録のお休み（1日だけ記録を忘れた時。月2回まで・自動） ──
 function lhUseFreeze(kind,ds){
-  if(ds<LH_FREEZE_FROM)return false;
+  if(!LH_FREEZE_FROM||ds<LH_FREEZE_FROM)return false; // 起動中（定義の前）は使わない
   const F=db.settings.freeze||(db.settings.freeze={});
   const list=F[kind]||(F[kind]=[]);
   if(list.includes(ds))return true;
@@ -14941,6 +15147,7 @@ function lhDayRecordsText(ds){
 [食事]${ms?`（点数${ms.score}・合計${ms.kcal}kcal・たんぱく質${ms.p}g）`:''}\n${meals}
 [筋トレ]\n${wo}
 [睡眠] ${sl.bedtime||sl.wakeTime?`就寝${sl.bedtime||'?'} 起床${sl.wakeTime||'?'}${ss?`（点数${ss.score}・${ss.h.toFixed(1)}時間）`:''}`:'記録なし'}
+[体調] ${typeof lhSickRec==='function'&&lhSickRec(ds)?lhSickKindName(lhSickRec(ds).k)+(lhSickRec(ds).n?'（'+lhSickRec(ds).n+'）':''):'記録なし'}${typeof lhIsRest==='function'&&lhIsRest(ds)?'・本人が「今日は休み」と記録':''}
 [体] ${[hl.weight?`体重${hl.weight}kg`:'',hl.bodyFat?`体脂肪${hl.bodyFat}%`:'',hl.steps?`歩数${hl.steps}`:''].filter(Boolean).join(' ')||'記録なし'}
 [予定していたメニュー] トレーニング: ${tm?tm.replace(/\n/g,' / '):'なし'}｜食事: ${Object.keys(ML).filter(k=>mp[k]).map(k=>ML[k]+':'+mp[k]).join(' / ')||'なし'}`;
 }
@@ -14999,7 +15206,7 @@ function lhNudgeSleep(){
 
 // ── トレーニング ──
 function lhNudgeWo(){
-  if(_ndSick())return null; // 体調が悪い日は、トレーニングの画面の「休む日」の帯がある
+  if(_ndSick()||(typeof lhIsRest==='function'&&lhIsRest()))return null; // 体調が悪い日は、トレーニングの画面の「休む日」の帯がある
   const done=Object.keys(db.workouts||{}).some(d=>(db.workouts[d]||[]).length);
   if(!done)return {t:'最初のメニューを AI に組んでもらおう',b:'ジムか家か、使える時間を伝えるだけで、今日のメニューを組みます。最初は軽めの重さで、フォームを覚えるところから',ask:'筋トレ初心者です。今日のメニューを組んで（ジム・45分くらい）',cite:'exercise'};
   if(typeof lhLightInfo==='function'){const li=lhLightInfo();if(li&&li.reason&&!li.on&&!li.dismissed)return null;} // 「今日は軽めがおすすめ」が出ている日は重ねない
@@ -15352,7 +15559,7 @@ function lhOpenBuddy(){
     <div class="bd-lvbox">
       <div class="bd-lvrow"><span class="bd-stage">${BUDDY_STAGE[L.stage]}</span><b>なかよし Lv.${L.lv}</b><span class="bd-today">今日 +${L.today}</span></div>
       <i class="bd-bar"><i style="width:${Math.round(L.cur/L.need*100)}%"></i></i>
-      <div class="bd-next">${L.run>=2?`${L.run}日続いています・`:''}次の Lv まで あと ${L.need-L.cur}${L.stage<3?`・Lv.${L.stage===1?5:10} で「${BUDDY_STAGE[L.stage+1]}」に`:''}</div>
+      <div class="bd-next">${lhDayStreak().count>=2?`${lhDayStreak().count}日続いています・`:''}次の Lv まで あと ${L.need-L.cur}${L.stage<3?`・Lv.${L.stage===1?5:10} で「${BUDDY_STAGE[L.stage+1]}」に`:''}</div>
     </div>
     <div class="bd-sec"><div class="bd-h">なかよし度の上がり方</div>
       <div class="bd-ways"><span>💪 筋トレ <b>+5</b></span><span>🍱 食事 1回 <b>+1</b></span><span>😴 睡眠 <b>+2</b></span><span>🌙 ねむりの約束 <b>+2</b></span><span>⚖️ 体重 <b>+1</b></span><span>📅 記録した日 <b>+2</b></span><span>🔥 7日続くごとに <b>+10</b>（30日ごとにさらに <b>+30</b>）</span><span>📝 基礎情報 1項目 <b>+2</b>・更新した日 <b>+2</b></span></div>
@@ -17116,7 +17323,7 @@ function _hpWeight(name){const p=woPrevSession(name,todayStr()),w=p?Math.max(0,.
 
 // 今日の重さ: トレーニングの画面に最初から入る重さと同じ（wsNextSet）。軽めの日で重さが自動で下がらない時は出さず、前回だけ見せる
 function _hpToday(it,tp){
-  try{const on=lhLightInfo().on;if(tp.intens==='light'&&!on)return 0;const o={name:it.name,cat:wsCat(it.name,it.reps),sets:it.sets,reps:it.reps};return o.cat==='weight'?+wsNextSet(o).w||0:0;}catch(e){return 0;}
+  try{const on=lhLightInfo().on;if(tp.intens==='light'&&!on&&!it.w)return 0;const o={name:it.name,cat:wsCat(it.name,it.reps),sets:it.sets,reps:it.reps,w:it.w||0};return o.cat==='weight'?+wsNextSet(o).w||0:0;}catch(e){return 0;}
 }
 
 // ── カード ──
@@ -17131,14 +17338,14 @@ function lhHomeTrainCard(tp,bodySvg,trainSub){
     if(sug)items=sug.items;
     if(!items.length&&tp.mode!=='swap'&&menu)free=menu.notes.slice(0,3).join('／');
   }
-  const rows=items.slice(0,6).map(it=>{const w=it.txt?'':_hpWeight(it.name),kg=w?_hpToday(it,tp):0;return `<li${it.ok?' class="ok"':''}>${typeof exPicHtml==='function'?exPicHtml(it.name,34):''}<div class="hp-exm"><b>${esc(it.name)}</b><span>${it.txt?esc(it.txt):`${kg?`<em>${kg}kg</em> × `:''}${esc(lhRepsTxt(it.reps))} × ${it.sets}セット`}</span>${w?`<small>前回 ${w}${kg&&kg+'kg'!==w?`（${kg>parseFloat(w)?'前回できたので上げる':'今日は軽め'}）`:''}</small>`:''}</div></li>`;}).join('')+(items.length>6?`<li class="more">ほか${items.length-6}種目</li>`:'');
+  const rows=items.slice(0,6).map(it=>{const w=it.txt?'':_hpWeight(it.name),kg=w||it.w?_hpToday(it,tp):0;return `<li${it.ok?' class="ok"':''}>${typeof exPicHtml==='function'?exPicHtml(it.name,34):''}<div class="hp-exm"><b>${esc(it.name)}</b><span>${it.txt?esc(it.txt):`${kg?`<em>${kg}kg</em> × `:''}${esc(lhRepsTxt(it.reps))} × ${it.sets}セット`}</span>${w?`<small>前回 ${w}${kg&&!it.w&&kg+'kg'!==w?`（${kg>parseFloat(w)?'前回できたので上げる':'今日は軽め'}）`:''}</small>`:''}</div></li>`;}).join('')+(items.length>6?`<li class="more">ほか${items.length-6}種目</li>`:'');
   const sub=tp.mode==='rest'?(tp.sick?'体調を優先':'食事と睡眠で回復'):tp.mode==='done'?'おつかれさまです。あとは食事と睡眠':tp.mode==='swap'?'予定の部位は回復中':`調子${tp.score}・${tp.intens==='light'?tp.intensText:!(items.length?items:Object.values(db.workouts||{}).flat()).some(it=>_hpWeight(it.name))?'10回をきれいにできる強さで':tp.intens==='push'?'重さを上げてもいい日':'いつもの強さで'}`;
   const ask=!items.length&&tp.mode!=='rest'&&tp.mode!=='done',noM=!tp.menu||tp.mode==='swap';
   window._hpSug=sug;
   return `<section class="hp-card hh-today${tp.mode==='rest'?' rest':''}" id="hh-today">
     <div class="hh-td-main" id="hh-ready" role="button" tabindex="0" aria-label="今日の判断の詳しい内容"><span class="hp-lbl">今日の判断・トレーニング</span><span class="hp-big">${esc(tp.head)}</span><span class="hp-sub">${esc(sub)}${lead?`（${esc(lead)}）`:''}</span><span class="hh-blob"></span><span class="hh-body">${bodySvg}</span></div>
     ${rows?`<ul class="hp-ex">${rows}</ul>${sug&&sug.noEq?'<p class="hp-note">道具なしでできる種目です。使える器具を入れると、それに合わせて変わります <button type="button" class="hp-link" id="hp-eq">器具を入れる</button></p>':''}`:ask&&trainSub?`<p class="hp-note">${esc(free||(_hpCareful()&&noM?'けがや健康チェックの記録があるので、種目はAIトレーナーに相談して決めましょう':trainSub))}</p>`:''}
-    <div class="hh-td-btns"><button type="button" class="hh-td-go" id="hh-train">${tp.mode==='done'?'＋ 続けて記録する':tp.mode==='rest'?'それでもトレーニングする':sug?'▶ このメニューで始める':'▶ トレーニング開始'}</button>${ask&&noM?'<button type="button" class="hh-td-more" id="hp-askwo">AIに組んでもらう</button>':''}<button type="button" class="hh-td-more" id="hh-more">詳しく ›</button></div>
+    <div class="hh-td-btns"><button type="button" class="hh-td-go" id="hh-train">${tp.mode==='done'?'＋ 続けて記録する':tp.mode==='rest'?'それでもトレーニングする':sug?'▶ このメニューで始める':'▶ トレーニング開始'}</button>${ask&&noM?'<button type="button" class="hh-td-more" id="hp-askwo">AIに組んでもらう</button>':''}${tp.mode==='done'||tp.sick?'':lhIsRest()?'<button type="button" class="hh-td-more" id="hp-rest">休みを取り消す</button>':'<button type="button" class="hh-td-more" id="hp-rest">今日は休み</button>'}<button type="button" class="hh-td-more" id="hh-more">詳しく ›</button></div>
   </section>`;
 }
 function lhHomeMealCard(tp){
@@ -17172,6 +17379,7 @@ function lhHomeCards(f,tp,o){
 }
 function lhHomeCardsBind(el){
   el.querySelector('#hp-askwo')?.addEventListener('click',()=>lhAskRan('今日の判断に合わせて今日のトレーニングメニューを組んで。今日のメニューに入れて'));
+  el.querySelector('#hp-rest')?.addEventListener('click',()=>{if(lhIsRest())lhSetRest(false);else lhRestTap();});
   el.querySelector('#hp-askml')?.addEventListener('click',()=>lhAskRan('今日のこれからの食事メニューを考えて、決まったら食事メニューに保存して'+(lhFridgeList().length?'。冷蔵庫の食材を優先して':'')));
   el.querySelector('#hp-eq')?.addEventListener('click',()=>{if(typeof onbReopen==='function')onbReopen();});
   el.querySelector('#hp-body')?.addEventListener('click',()=>{if(typeof onbReopen==='function')onbReopen();});
