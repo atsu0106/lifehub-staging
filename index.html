@@ -2412,8 +2412,20 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 #ms-bedok{flex:none;}
 .ms-bedr{display:flex;gap:8px;align-items:stretch;}
 .ms-bedr .ms-time{flex:1;min-width:0;}
-#ms-sheet>*>*{flex-shrink:0;}
+#ms-sheet>*>*,#nu-sheet>*>*{flex-shrink:0;}
+#nu-sheet #nu-ok{position:sticky;bottom:0;z-index:1;box-shadow:0 24px 0 14px var(--bg);}
 .ai-msg .sb-box{margin-top:10px;}
+
+/* v2.147.0 気にする栄養素（nutrients.js） */
+.nu-g{font-size:12px;font-weight:700;color:var(--fg2);margin:12px 0 6px;}
+.nu-g small{font-weight:400;color:var(--fg3);margin-left:6px;}
+.nu-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+.nu-c{min-height:52px;padding:8px 10px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--fg);font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;}
+.nu-c b{font-size:14px;}
+.nu-c small{font-size:11px;color:var(--fg3);line-height:1.35;}
+.nu-c.on{border-color:var(--accent);background:var(--accent);color:#fff;}
+.nu-c.on small{color:#fff;opacity:.85;}
+.nut-cands{margin:4px 0 8px;}
 </style>
 </head>
 <body>
@@ -3741,8 +3753,10 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 <div class="overlay" id="mo-nutrients" hidden>
   <div class="modal" style="max-height:90vh;overflow-y:auto;">
     <h3>栄養素の設定</h3>
-    <p style="font-size:12px;color:var(--fg2);margin-bottom:12px;">カロリー以外に記録したい成分を追加できます。</p>
+    <p style="font-size:12px;color:var(--fg2);margin-bottom:12px;">登録した栄養素は、毎食カロリーと一緒に記録します（分からない分は、AIが料理の名前から目安を入れます）。</p>
     <div id="nut-def-list" class="nut-def-list"></div>
+    <div id="nut-cands" class="nut-cands"></div>
+    <div class="nu-g">候補にないものを追加</div>
     <div style="display:flex;gap:6px;align-items:center;">
       <input id="nut-name-in" placeholder="名前 (例: タンパク質)"
         style="flex:1;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r-s);padding:9px 10px;font-size:13px;font-family:inherit;color:var(--fg);outline:none;">
@@ -3988,7 +4002,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='a9035e55e9'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='9a193b78e3'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -4571,6 +4585,157 @@ function sbChatRate(msg,ds){
   const d=document.createElement('div');msg.appendChild(d);
   sbMount(d,_sbRec(ds),['feel'],()=>{_sbSaved();});
   return d;
+}
+// ── 気にする栄養素（v2.147.0・2026-12-11） ──
+// オーナー:「最初の設定で食事で気にする栄養素をきこう。そのあと自由に追加できるように」「既存のテスターにも最初のアップデートの際に聞こう」
+//          「気になる栄養素として登録されたものについては全て毎食カロリーなどと共に記録しておいて」
+// 候補の選び方:
+//  ・食品表示基準（栄養成分表示）: 義務＝熱量・たんぱく質・脂質・炭水化物・食塩相当量／推奨＝飽和脂肪酸・食物繊維／任意＝糖質・糖類・コレステロール・n-3系脂肪酸・ビタミン・ミネラル
+//  ・日本人の食事摂取基準（2025年版）: 不足しやすい＝カルシウム・鉄・ビタミンD・食物繊維・カリウム・マグネシウム・亜鉛・葉酸など／とりすぎ＝食塩・飽和脂肪酸
+//  ・筋トレ・減量のアプリでよく使う: PFC（たんぱく質・脂質・炭水化物）・糖質。ほかにカフェイン・アルコール
+// 保存は今までどおり db.nutrients=[{id,name,unit,key?}]。食事は item.nutrients[id]。key は下の候補から入れたもの
+// 記録の入口（AIとの会話・写真・手入力・レシピ・量だけ・取り込み・献立）は、登録した栄養素を全部入れる。分からない分は AI が名前から推定して埋める（item.nutEst）
+// ※起動中の描画から使うので、index.html では core.js のすぐ後に置く／トップレベルに const/let を置かない
+var LH_NUT_CAT=[
+  {k:'protein',n:'たんぱく質',u:'g',g:'基本',d:'筋肉の材料',re:/たんぱく|タンパク|蛋白|protein/i},
+  {k:'fat',n:'脂質',u:'g',g:'基本',d:'減量・増量のカロリー管理',re:/^脂質|^fat$/i},
+  {k:'carbs',n:'炭水化物',u:'g',g:'基本',d:'トレーニングのエネルギー',re:/炭水化物|carb/i},
+  {k:'salt',n:'食塩相当量',u:'g',g:'基本',d:'血圧。とりすぎやすい',re:/食塩|塩分|ナトリウム/},
+  {k:'sugar',n:'糖質',u:'g',g:'炭水化物・脂質の中身',d:'糖質を控える食事',re:/^糖質/},
+  {k:'fiber',n:'食物繊維',u:'g',g:'炭水化物・脂質の中身',d:'おなか。不足しやすい',re:/食物繊維|繊維/},
+  {k:'sugars',n:'糖類（砂糖など）',u:'g',g:'炭水化物・脂質の中身',d:'甘いもの・飲み物',re:/糖類|砂糖/},
+  {k:'satfat',n:'飽和脂肪酸',u:'g',g:'炭水化物・脂質の中身',d:'脂の多い肉・乳製品',re:/飽和脂肪/},
+  {k:'omega3',n:'オメガ3脂肪酸',u:'g',g:'炭水化物・脂質の中身',d:'青魚・えごま油（n-3系）',re:/n-?3|オメガ|omega/i},
+  {k:'chol',n:'コレステロール',u:'mg',g:'炭水化物・脂質の中身',d:'卵・内臓',re:/コレステロール/},
+  {k:'ca',n:'カルシウム',u:'mg',g:'ミネラル',d:'骨。不足しやすい',re:/カルシウム/},
+  {k:'fe',n:'鉄',u:'mg',g:'ミネラル',d:'貧血。特に月経のある人',re:/^鉄/},
+  {k:'k',n:'カリウム',u:'mg',g:'ミネラル',d:'塩分を外に出す',re:/カリウム/},
+  {k:'mg',n:'マグネシウム',u:'mg',g:'ミネラル',d:'筋肉・神経の働き',re:/マグネシウム/},
+  {k:'zn',n:'亜鉛',u:'mg',g:'ミネラル',d:'味覚・回復',re:/亜鉛/},
+  {k:'vd',n:'ビタミンD',u:'µg',g:'ビタミン',d:'骨・筋肉。不足しやすい',re:/ビタミン\s*D/i},
+  {k:'vc',n:'ビタミンC',u:'mg',g:'ビタミン',d:'野菜・果物',re:/ビタミン\s*C/i},
+  {k:'va',n:'ビタミンA',u:'µg',g:'ビタミン',d:'目・皮ふ',re:/ビタミン\s*A/i},
+  {k:'vb1',n:'ビタミンB1',u:'mg',g:'ビタミン',d:'糖質をエネルギーに',re:/ビタミン\s*B1(?!\d)/i},
+  {k:'vb12',n:'ビタミンB12',u:'µg',g:'ビタミン',d:'植物中心の食事で不足',re:/ビタミン\s*B12/i},
+  {k:'folate',n:'葉酸',u:'µg',g:'ビタミン',d:'妊娠を考える人は特に',re:/葉酸/},
+  {k:'caf',n:'カフェイン',u:'mg',g:'そのほか',d:'コーヒー。睡眠に影響',re:/カフェイン/},
+  {k:'alc',n:'アルコール',u:'g',g:'そのほか',d:'飲み会・晩酌',re:/アルコール/,adult:true}
+];
+var LH_NUT_DEFAULT=['protein','fat','carbs'];
+function lhNutList(){return Array.isArray(db.nutrients)?db.nutrients:(db.nutrients=[]);}
+function lhNutCatOf(n){if(!n)return null;return LH_NUT_CAT.find(c=>c.k===n.key)||LH_NUT_CAT.find(c=>c.re.test(n.name||''))||null;}
+function _nuNorm(s){return String(s||'').normalize('NFKC').toLowerCase().replace(/[\s（）()・]/g,'');}
+// 今登録している候補の key
+function lhNutKeys(){return lhNutList().map(n=>(lhNutCatOf(n)||{}).k).filter(Boolean);}
+// 候補の key の並びに合わせる（候補から入れた物だけ足し引きする。自分で足した物は残す）
+function lhNutSetKeys(keys){
+  const L=lhNutList(),want=new Set(keys);
+  for(let i=L.length-1;i>=0;i--){const c=lhNutCatOf(L[i]);if(c&&!want.has(c.k))L.splice(i,1);else if(c&&!L[i].key)L[i].key=c.k;}
+  const have=new Set(lhNutKeys());
+  LH_NUT_CAT.forEach(c=>{if(want.has(c.k)&&!have.has(c.k))L.push({id:uid(),name:c.n,unit:c.u,key:c.k});});
+  if(!db.settings)db.settings={};db.settings.nutAsked=1;save(db);
+}
+// 選ぶ部品
+function lhNutPickHtml(sel){
+  const age=+((db.settings||{}).healthProfile||{}).age||0,G=[];
+  LH_NUT_CAT.filter(c=>!c.adult||!age||age>=20).forEach(c=>{let g=G.find(x=>x.g===c.g);if(!g)G.push(g={g:c.g,L:[]});g.L.push(c);});
+  return G.map(g=>`<div class="nu-g">${esc(g.g)}${g.g==='基本'?'<small>食品の栄養成分表示に必ずのっている項目</small>':''}</div><div class="nu-chips">${g.L.map(c=>`<button type="button" class="nu-c${sel.includes(c.k)?' on':''}" data-nu="${c.k}" aria-pressed="${sel.includes(c.k)}"><b>${esc(c.n)}</b><small>${esc(c.d)}</small></button>`).join('')}</div>`).join('');
+}
+function lhNutPickBind(el,sel,onChange){
+  el.querySelectorAll('[data-nu]').forEach(b=>b.onclick=()=>{const k=b.dataset.nu,i=sel.indexOf(k);if(i>=0)sel.splice(i,1);else sel.push(k);b.classList.toggle('on',i<0);b.setAttribute('aria-pressed',i<0);if(onChange)onChange(sel);});
+}
+function lhNutInitialSel(){const k=lhNutKeys();return k.length?k:LH_NUT_DEFAULT.slice();}
+// すでに使っている人に1回だけ聞く（このアップデートで追加した質問）
+function lhNutAsk(force){
+  if(!force){
+    if(!db||!db.userProfile||!db.userProfile.setupAt||(db.settings||{}).nutAsked||localStorage.getItem('lh_nut_asked'))return false; // lh_nut_asked: e2e で他のテストをふさがないため
+    if(typeof _msBusy==='function'&&_msBusy())return false;
+    if(document.getElementById('nu-sheet')||document.getElementById('ms-sheet')||document.getElementById('mu-pop')||document.getElementById('oc-pop'))return false;
+    if(typeof lhMorningShouldAsk==='function'&&lhMorningShouldAsk())return false;
+  }
+  const sel=lhNutInitialSel();
+  const el=_vlSheet('nu-sheet',`<div class="training-sheet-title">食事で気にする栄養素は？<button class="training-sheet-close" data-x aria-label="閉じる">✕</button></div>
+    <p class="fr-lead">選んだ栄養素は、毎食カロリーと一緒に記録します（写真・AIとの会話・量だけの記録でも、目安を入れます）。あとから食事の画面の「栄養素」でいつでも変えられます</p>
+    <div class="nu-pick">${lhNutPickHtml(sel)}</div>
+    <button type="button" class="vl-import-btn primary" id="nu-ok">この栄養素を記録する</button>`);
+  lhNutPickBind(el,sel);
+  const done=()=>{el.remove();if(typeof renderMeals==='function')try{renderMeals();}catch(e){}};
+  el.querySelector('[data-x]').onclick=()=>{if(!db.settings)db.settings={};db.settings.nutAsked=1;save(db);done();};
+  el.addEventListener('click',e=>{if(e.target===el){db.settings.nutAsked=1;save(db);}});
+  el.querySelector('#nu-ok').onclick=()=>{lhNutSetKeys(sel);done();showToast(sel.length?`${sel.length}つの栄養素を記録します`:'カロリーだけ記録します');};
+  return true;
+}
+function _nuTry(n){try{if(lhNutAsk())return;}catch(e){}if(n>0&&db&&db.userProfile&&!(db.settings||{}).nutAsked)setTimeout(()=>_nuTry(n-1),4000);}
+setTimeout(()=>_nuTry(20),7000);
+
+// ── AI から来た値を、登録した栄養素に入れる ──
+// item: {protein,carbs,fat, nut:[{name,value}] | {名前:値}}
+function lhNutFromAi(item){
+  const out={},L=lhNutList();if(!item)return out;
+  let arr=item.nut||item.nutrients||[];if(!Array.isArray(arr))arr=Object.entries(arr).map(([name,value])=>({name,value}));
+  L.forEach(n=>{
+    const c=lhNutCatOf(n),nn=_nuNorm(n.name);
+    let v=null;const hit=arr.find(x=>x&&(_nuNorm(x.name)===nn||(c&&(c.re.test(x.name||'')||x.name===c.k))));
+    if(hit&&isFinite(+hit.value))v=+hit.value;
+    else if(c&&c.k==='protein'&&item.protein!=null)v=+item.protein;
+    else if(c&&c.k==='carbs'&&item.carbs!=null)v=+item.carbs;
+    else if(c&&c.k==='fat'&&item.fat!=null)v=+item.fat;
+    if(v!=null&&isFinite(v))out[n.id]=Math.round(v*10)/10;
+  });
+  return out;
+}
+// AI への頼み方（登録した栄養素を全部）
+function lhNutAskText(){const L=lhNutList();return L.length?L.map(n=>`${n.name}(${n.unit||'g'})`).join('、'):'';}
+function lhNutJsonHint(){const L=lhNutList();return L.length?`,"nut":[${L.map(n=>`{"name":"${n.name}","value":数値(${n.unit||'g'})}`).join(',')}]`:'';}
+function lhNutSchema(){return {type:'array',description:'登録している栄養素を全部、推定値で: '+(lhNutAskText()||'なし'),items:{type:'object',additionalProperties:false,required:['name','value'],properties:{name:{type:'string'},value:{type:'number'}}}};}
+// 足りない栄養素（登録しているのに値がない）
+function lhNutMissing(it){return lhNutList().filter(n=>!it.nutrients||it.nutrients[n.id]==null||it.nutrients[n.id]==='');}
+
+// ── 値がない栄養素を、料理の名前から AI で推定して埋める（同意済みの人だけ・1食分をまとめて1回・聞き直さない） ──
+// 枠の名前は nutfill（AI との会話の回数には数えない。Worker に枠がない間は、Worker の既定の枠で数えられる）
+var _nuFillQ=[],_nuFillBusy=false;
+function _nuFind(ds,k,id){return (((db.meals||{})[ds]||{})[k]||[]).find(x=>x.id===id);}
+function lhNutFillDay(ds,k){
+  if(typeof aiConsented!=='function'||!aiConsented()||window._DEV_MODE)return;
+  const L=(((db.meals||{})[ds]||{})[k]||[]).filter(it=>!it.rough&&it.name&&!it.nutTried&&(lhNutMissing(it).length||!it.kcal));
+  if(!L.length)return;
+  L.forEach(it=>{it.nutTried=1;});
+  _nuFillQ.push([ds,k,L.map(it=>it.id)]);if(!_nuFillBusy)_nuFillNext();
+}
+async function _nuFillNext(){
+  const j=_nuFillQ.shift();if(!j){_nuFillBusy=false;return;}_nuFillBusy=true;
+  try{
+    const L=j[2].map(id=>_nuFind(j[0],j[1],id)).filter(Boolean),N=lhNutList();
+    if(L.length){
+      const r=await lhAiJson('nutfill','あなたは管理栄養士です。食べたものの名前から、日本食品標準成分表をもとに栄養の量を推定します。',
+        `食べたもの（この順番で全部）:\n${L.map((it,i)=>`${i+1}. ${it.name}${it.kcal?`（${it.kcal}kcal）`:''}`).join('\n')}\n量が書いていなければ、ふつうの1人前として推定する。カロリーが書いてあれば、その量に合わせる。ほとんど含まないものは0と書く。\n形式: {"items":[{"kcal":数値${N.map(n=>`,"${n.name}":数値(${n.unit||'g'})`).join('')}}]}`,Math.min(2000,300+L.length*(60+N.length*25)),true);
+      const R=r.data&&Array.isArray(r.data.items)?r.data.items:[];let ch=false;
+      if(R.length===L.length)L.forEach((x,i)=>{ // 数が合わない時は、ちがう料理に入れないように使わない
+        const it=_nuFind(j[0],j[1],x.id),g=R[i];if(!it||!g)return;
+        const got=lhNutFromAi({nut:g}),est=new Set(it.nutEst||[]);it.nutrients=it.nutrients||{};
+        lhNutMissing(it).forEach(n=>{if(got[n.id]!=null){it.nutrients[n.id]=got[n.id];est.add(n.id);}});
+        if(!it.kcal&&+g.kcal>0){it.kcal=Math.round(+g.kcal);est.add('kcal');}
+        if(est.size){it.nutEst=[...est];ch=true;}
+      });
+      if(ch){save(db);try{if(typeof renderMeals==='function')renderMeals();}catch(e){}}
+    }
+  }catch(e){}
+  _nuFillNext();
+}
+
+// ── 食事の画面の「栄養素の設定」に候補を出す ──
+function lhNutDefCands(){
+  const box=document.getElementById('nut-cands');if(!box)return;
+  const sel=lhNutKeys();
+  box.innerHTML=`<div class="nu-g">候補から追加・はずす</div><div class="nu-pick">${lhNutPickHtml(sel)}</div>`;
+  lhNutPickBind(box,sel,s=>{lhNutSetKeys(s);if(typeof renderNutDefs==='function')renderNutDefs();});
+}
+// AI に渡す: 登録した栄養素と、今日・昨日の合計
+function lhNutText(){
+  const L=lhNutList();if(!L.length)return '【記録する栄養素】なし（カロリーだけ）\n';
+  const sum=ds=>L.map(n=>{let t=0,c=0;['breakfast','lunch','dinner','snack'].forEach(k=>(((db.meals||{})[ds]||{})[k]||[]).forEach(it=>{const v=it.nutrients&&it.nutrients[n.id];if(v!=null&&v!==''){t+=+v||0;c++;}}));return c?`${n.name}${Math.round(t*10)/10}${n.unit||''}`:null;}).filter(Boolean).join('・');
+  const t=sum(todayStr()),y=sum(_atAdd(todayStr(),-1));
+  return `【記録する栄養素（本人が気にしているもの。log_meal では、すべての料理の nut にこの全部を入れる。ほとんど含まないものも 0 と書いて、省かない）】${L.map(n=>n.name+'('+(n.unit||'g')+')').join('、')}\n${t?`・今日ここまで: ${t}\n`:''}${y?`・昨日: ${y}\n`:''}`;
 }
 // ── キーボードと入力欄が重ならないようにする（v2.123.1 → v2.129.0 → v2.139.0） ─────────────────
 // キーボードの高さを CSS の --kb に入れ、lhKbHeight() で AI の画面にも渡す。
@@ -7180,6 +7345,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.147.0',d:'食事で気にする栄養素を選べるようになりました（たんぱく質・食塩・食物繊維・鉄・カルシウム・ビタミンDなど23種類から）。選んだ栄養素は、AIとの会話・写真・手入力・レシピ・量だけの記録のどれでも、毎食カロリーと一緒に記録します。分からない分は、AIが料理の名前から目安を入れます（「約」がつきます）。あとから食事の画面の「栄養素」で追加・変更できます'},
   {v:'v2.146.1',d:'朝のお知らせが届かないことがあったのを直しました（iPhoneアプリ版）。通知の許可を聞いていなかったためです。朝の「おはようございます」で記録したときに、1回だけ許可を聞きます。設定の「通知」にも、許可の状態と［通知を許可する］を出しました'},
   {v:'v2.146.0',d:'あなたに合う睡眠の長さを出せるようになりました。朝の「おはようございます」や睡眠の画面で目覚めを5段階で、夕方からはホームで日中の眠気を3段階で、1タップで記録できます。7日分で仮の目安、14日分で「あなたに合う長さ」が出て、寝る時刻の提案・睡眠の点数・AIトレーナーの答えにも使います。計算はアプリの中だけで行います'},
   {v:'v2.145.0',d:'AIトレーナーの会話を見直しました。今の時刻に合わせて答え、聞いたことから話がそれないようにしました。「今から寝る」「今起きた」と送ると、その時刻で睡眠をすぐ記録します（元に戻すこともできます）。日が変わると新しい会話になり、睡眠の記録は「何日の夜のことか」を確かめてから保存します'},
@@ -8771,8 +8937,8 @@ function renderMeals(){
     totalKcal+=mk;
     const sec=document.createElement('div');sec.className='card meal-sec';
     const ihtml=items.map(item=>{
-      const nutParts=nuts.filter(n=>item.nutrients&&item.nutrients[n.id]!=null&&item.nutrients[n.id]!=='');
-      const nutHtml=nutParts.length?`<div class="meal-row-nuts">${nutParts.map(n=>`<span class="meal-row-nut">${n.name}: ${item.nutrients[n.id]}${n.unit}</span>`).join('')}</div>`:'';
+      const nutParts=nuts.filter(n=>item.nutrients&&item.nutrients[n.id]!=null&&item.nutrients[n.id]!==''&&+item.nutrients[n.id]!==0); // v2.147.0: 0 は記録には残し、行には出さない
+      const nutHtml=nutParts.length?`<div class="meal-row-nuts">${nutParts.map(n=>`<span class="meal-row-nut">${n.name}: ${(item.nutEst||[]).includes(n.id)?'約':''}${item.nutrients[n.id]}${n.unit}</span>`).join('')}</div>`:'';
       return `<div class="meal-row-wrap">
         <div class="meal-row">
           <span class="meal-row-name">${esc(item.name)}</span>
@@ -9248,9 +9414,9 @@ async function analyzePhotoMeal(){
   statusEl.textContent='📷 分析中...';btn.disabled=true;
   try{
     const {data:base64,mediaType:mimeType}=await fileToAIImage(file);
-    const prompt='この料理・食事の写真を見て、含まれている食品と栄養成分を推定してください。複数の食品が見える場合は全体でまとめて推定してください。\n\n以下のJSON形式のみで返してください（コードブロック不要）:\n{"name":"料理名 (量の目安)","kcal":カロリー数値,"protein":タンパク質g数,"carbs":炭水化物g数,"fat":脂質g数,"note":"推定根拠や注意点（20字以内）"}';
+    const prompt='この料理・食事の写真を見て、含まれている食品と栄養成分を推定してください。複数の食品が見える場合は全体でまとめて推定してください。\n\n以下のJSON形式のみで返してください（コードブロック不要）:\n{"name":"料理名 (量の目安)","kcal":カロリー数値,"protein":タンパク質g数,"carbs":炭水化物g数,"fat":脂質g数'+lhNutJsonHint()+',"note":"推定根拠や注意点（20字以内）"}'; // v2.147.0 登録した栄養素を全部
     const res=await fetch(WORKER_URL,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({
-      lh_feature:'photo',model:'claude-haiku-5-5',max_tokens:400,thinking:{type:'disabled'},
+      lh_feature:'photo',model:'claude-haiku-5-5',max_tokens:900,thinking:{type:'disabled'},
       messages:[{role:'user',content:[
         {type:'image',source:{type:'base64',media_type:mimeType,data:base64}},
         {type:'text',text:prompt}
@@ -9265,14 +9431,8 @@ async function analyzePhotoMeal(){
     const r=JSON.parse(m[0]);
     if(r.name)document.getElementById('mla-name').value=r.name;
     if(r.kcal!=null)document.getElementById('mla-kcal').value=String(Math.round(r.kcal));
-    const nuts=db.nutrients||[];
-    nuts.forEach(n=>{
-      const field=document.getElementById('mla-nut-'+n.id);if(!field)return;
-      const nm=(n.name||'').toLowerCase();
-      if(nm.includes('タンパク')||nm.includes('たんぱく')||nm.includes('protein'))field.value=r.protein!=null?String(r.protein):'';
-      else if(nm.includes('炭水化物')||nm.includes('carb'))field.value=r.carbs!=null?String(r.carbs):'';
-      else if(nm.includes('脂質')||nm.includes('fat'))field.value=r.fat!=null?String(r.fat):'';
-    });
+    const got=lhNutFromAi(r); // v2.147.0
+    (db.nutrients||[]).forEach(n=>{const field=document.getElementById('mla-nut-'+n.id);if(field)field.value=got[n.id]!=null?String(got[n.id]):'';});
     statusEl.textContent=r.note?`✓ ${r.note}`:'✓ 推定完了（内容を確認してから追加してください）';
   }catch(e){
     statusEl.textContent=aiErrorText(e)?'⚠ '+aiErrorText(e):'⚠ 分析に失敗しました。もう一度撮るか、手動で入力してください。('+(e.message||'err')+')';
@@ -9296,6 +9456,7 @@ document.getElementById('mla-ok').onclick=()=>{
     if(item){item.name=name;item.kcal=parseInt(document.getElementById('mla-kcal').value)||0;item.nutrients=nutVals;}
   } else {
     dm[addingMealK].push({id:uid(),name,kcal:parseInt(document.getElementById('mla-kcal').value)||0,nutrients:nutVals});
+    if(typeof lhNutFillDay==='function')setTimeout(()=>lhNutFillDay(st.mlDate,addingMealK),0); // v2.147.0 空いている栄養素は AI が目安を入れる
     window._mlFbPending=true; // v2.115.0 記録直後の反応
     const pf=window._mlaFile,pd=st.mlDate,pk=addingMealK;window._mlaFile=null;
     if(pf)processFiles([pf],p=>{if(!db.mlPhotos[pd])db.mlPhotos[pd]={breakfast:[],lunch:[],dinner:[],snack:[]};(db.mlPhotos[pd][pk]=db.mlPhotos[pd][pk]||[]).push(p);save(db);renderMeals();});
@@ -9320,11 +9481,11 @@ function renderNutDefs(){
     const row=document.createElement('div');row.className='nut-def-row';
     row.innerHTML=`<span class="nut-def-name">${esc(n.name)}</span><span class="nut-def-unit">${esc(n.unit)}</span>
       <button class="del-btn" data-ni="${i}">×</button>`;
-    row.querySelector('.del-btn').onclick=()=>{db.nutrients.splice(i,1);save(db);renderNutDefs();};
+    row.querySelector('.del-btn').onclick=()=>{db.nutrients.splice(i,1);save(db);renderNutDefs();if(typeof lhNutDefCands==='function')lhNutDefCands();};
     list.appendChild(row);
   });
 }
-document.getElementById('ml-nut-btn').onclick=()=>{renderNutDefs();document.getElementById('mo-nutrients').hidden=false;};
+document.getElementById('ml-nut-btn').onclick=()=>{renderNutDefs();if(typeof lhNutDefCands==='function')lhNutDefCands();document.getElementById('mo-nutrients').hidden=false;};
 document.getElementById('nut-close').onclick=()=>{document.getElementById('mo-nutrients').hidden=true;renderMeals();};
 document.getElementById('mo-nutrients').onclick=e=>{if(e.target===e.currentTarget){e.currentTarget.hidden=true;renderMeals();}};
 document.getElementById('nut-add').onclick=()=>{
@@ -9333,7 +9494,7 @@ document.getElementById('nut-add').onclick=()=>{
   if(!name)return;
   if(!db.nutrients)db.nutrients=[];
   db.nutrients.push({id:uid(),name,unit});
-  save(db);
+  save(db);if(typeof lhNutDefCands==='function')lhNutDefCands();
   document.getElementById('nut-name-in').value='';
   document.getElementById('nut-unit-in').value='';
   renderNutDefs();
@@ -10209,7 +10370,7 @@ function lhAiFinish(pre,fin,names,text){
     {name:'edit_goal',description:'目標を編集する。変更したいフィールドだけ指定する',input_schema:{type:'object',properties:{goal_id:{type:'string',description:'目標のID（コンテキストの[id:...]）'},title:{type:'string'},level:{type:'string',enum:['high','mid','low'],description:'重要度'},due:{type:'string',description:'YYYY-MM-DD、期限を消すなら空文字'}},required:['goal_id']}},
     {name:'set_sick_days',description:'体調が悪かった日（熱・かぜ・インフルエンザ・胃腸炎などで休んだ日）を記録する。その日は連続記録が途切れない。ユーザーが「インフルエンザだった」「熱で3日寝てた」「昨日まで風邪だった」のように、体調不良で休んだ日を話したら、その期間を必ず記録する。今日から60日前まで。治ったと言われたら sick:false で今日を外す',input_schema:{type:'object',properties:{from:{type:'string',description:'最初の日（YYYY-MM-DD）'},to:{type:'string',description:'最後の日（YYYY-MM-DD）。1日だけなら from と同じ'},sick:{type:'boolean',description:'true=体調が悪い日にする（ふつうはこれ）／false=外す'}},required:['from','to']}},
     {name:'log_sleep',description:'睡眠を記録する。寝た時刻・起きた時刻を話した時、「今から寝る」と言った時に使う。まちがいを直す時も使う（同じ夜の記録を書きかえる）',input_schema:{type:'object',properties:{date:{type:'string',description:'寝た夜の日付（YYYY-MM-DD）。12/10の夜に寝て12/11の朝に起きたら12/10。夜中の1時に寝た時も前の日'},bedtime:{type:'string',description:'就寝時刻（HH:MM）省略可'},wake_time:{type:'string',description:'起床時刻（HH:MM）省略可'}},required:['date']}},
-    {name:'log_meal',description:'食事を記録する。朝食・昼食・夕食・間食を記録できる。ユーザーが食べたものを教えてくれた時に使う。カロリーや栄養素は推定値でOK',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},meal_type:{type:'string',enum:['breakfast','lunch','dinner','snack'],description:'朝食=breakfast, 昼食=lunch, 夕食=dinner, 間食=snack'},items:{type:'array',description:'食事アイテムの配列',items:{type:'object',properties:{name:{type:'string',description:'食べたものの名前'},kcal:{type:'number',description:'カロリー（kcal）推定値でOK'},protein:{type:'number',description:'タンパク質（g）推定値でOK'},carbs:{type:'number',description:'炭水化物（g）推定値でOK'},fat:{type:'number',description:'脂質（g）推定値でOK'}}}}},required:['meal_type','items']}},
+    {name:'log_meal',description:'食事を記録する。朝食・昼食・夕食・間食を記録できる。ユーザーが食べたものを教えてくれた時に使う。カロリーや栄養素は推定値でOK',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},meal_type:{type:'string',enum:['breakfast','lunch','dinner','snack'],description:'朝食=breakfast, 昼食=lunch, 夕食=dinner, 間食=snack'},items:{type:'array',description:'食事アイテムの配列',items:{type:'object',properties:{name:{type:'string',description:'食べたものの名前'},kcal:{type:'number',description:'カロリー（kcal）推定値でOK'},protein:{type:'number',description:'タンパク質（g）推定値でOK'},carbs:{type:'number',description:'炭水化物（g）推定値でOK'},fat:{type:'number',description:'脂質（g）推定値でOK'},nut:{type:'array',description:'【記録する栄養素】に書いた栄養素を全部、推定値で（v2.147.0）',items:{type:'object',properties:{name:{type:'string',description:'栄養素の名前（【記録する栄養素】のとおり）'},value:{type:'number',description:'その単位での量'}},required:['name','value']}}},required:['name','kcal','nut']}}},required:['meal_type','items']}},
     {name:'log_health',description:'健康データを記録する。体重・体脂肪率・歩数・心拍数・水分摂取量など。ユーザーが測定値を話してくれた時に使う',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},weight:{type:'number',description:'体重(kg)'},body_fat:{type:'number',description:'体脂肪率(%)'},steps:{type:'number',description:'歩数'},heart_rate:{type:'number',description:'心拍数(bpm)'},systolic:{type:'number',description:'血圧 収縮期(mmHg)'},diastolic:{type:'number',description:'血圧 拡張期(mmHg)'},water:{type:'number',description:'水分摂取量(ml)'}},required:['date']}},
     {name:'suggest_recipes',description:'手元の食材からおすすめのメニューを3つ提案し、レシピ動画も表示する。ユーザーが冷蔵庫にある食材・余っている食材を伝えて、何を作るか迷っている時に使う。アレルギーと苦手な食材は自動で除外される',input_schema:{type:'object',properties:{ingredients:{type:'string',description:'手元の食材（例: "鶏むね肉、卵、ブロッコリー"）'},max_minutes:{type:'number',description:'調理時間の上限（分）。指定がなければ省略'}},required:['ingredients']}},
     {name:'search_videos',description:'筋トレ・トレーニング関連のYouTube動画を検索する。ユーザーが種目のやり方・フォーム・メニューを知りたい時や、動画を見たい時に使う',input_schema:{type:'object',properties:{query:{type:'string',description:'検索キーワード（例: "ベンチプレス フォーム", "スクワット 初心者"）'},max_results:{type:'number',description:'取得件数（1〜5、デフォルト3）'}},required:['query']}},
@@ -10496,7 +10657,7 @@ function lhAiFinish(pre,fin,names,text){
     const mealTypeLabel={breakfast:'朝食',lunch:'昼食',dinner:'夕食',snack:'間食'};
     const mealDayLines=[];
     for(let i=0;i<7;i++){const d=new Date(todayD);d.setDate(d.getDate()-i);const ds=fmt(d);const dm=db.meals?.[ds]||{};const lines=Object.entries(mealTypeLabel).map(([k,label])=>{const items=(dm[k]||[]);if(!items.length)return null;const totalKcal=items.reduce((s,it)=>s+(it.kcal||0),0);return `  ${label}: ${items.map(it=>it.name+(it.kcal?`(${it.kcal}kcal)`:'')).join('、')}${totalKcal?' 合計'+totalKcal+'kcal':''}`;}).filter(Boolean);if(lines.length){const _sc=typeof lhMealScore==='function'?lhMealScore(ds):null;mealDayLines.push(`[${ds}（${['日','月','火','水','木','金','土'][d.getDay()]}${i===0?'・今日':i===1?'・昨日':''}）${_sc?` 点数${_sc.score}`:''}]\n${lines.join('\n')}`);}}
-    const mealStats=mealDayLines.length?mealDayLines.join('\n'):'記録なし';
+    const mealStats=(mealDayLines.length?mealDayLines.join('\n'):'記録なし')+'\n'+lhNutText(); // v2.147.0 気にする栄養素
     // 健康データ（今日）
     const todayHealth=db.health?.[today]||{};
     const healthParts=[];
@@ -10660,17 +10821,11 @@ function lhAiFinish(pre,fin,names,text){
       if(!db.meals[date])db.meals[date]={breakfast:[],lunch:[],dinner:[],snack:[]};
       ['breakfast','lunch','dinner','snack'].forEach(k=>{if(!db.meals[date][k])db.meals[date][k]=[];});
       const items=(input.items||[]).map(item=>{
-        const nutVals={};
-        (db.nutrients||[]).forEach(n=>{
-          const nm=(n.name||'').toLowerCase();
-          if(nm.includes('タンパク')||nm.includes('たんぱく')||nm.includes('protein')){if(item.protein!=null)nutVals[n.id]=item.protein;}
-          else if(nm.includes('炭水化物')||nm.includes('carb')){if(item.carbs!=null)nutVals[n.id]=item.carbs;}
-          else if(nm.includes('脂質')||nm.includes('fat')){if(item.fat!=null)nutVals[n.id]=item.fat;}
-        });
+        const nutVals=lhNutFromAi(item); // v2.147.0 登録した栄養素を全部
         return {id:UID(),name:item.name,kcal:item.kcal||0,nutrients:nutVals};
       });
       db.meals[date][mt].push(...items);
-      save(db);
+      save(db);lhNutFillDay(date,mt); // v2.147.0 AI が入れ忘れた栄養素を埋める
       if(typeof renderMeals==='function')renderMeals();
       const tl={breakfast:'朝食',lunch:'昼食',dinner:'夕食',snack:'間食'};
       const totalKcal=items.reduce((s,i)=>s+(i.kcal||0),0);
@@ -11832,8 +11987,8 @@ function rcpSchema(){
   return {type:'object',additionalProperties:false,required:['comment','menus'],properties:{
     comment:{type:'string'},
     menus:{type:'array',items:{type:'object',additionalProperties:false,
-      required:['name','minutes','kcal','protein','fat','carbs','uses','extra','steps','reason','query'],
-      properties:{name:{type:'string'},minutes:{type:'integer'},kcal:{type:'integer'},protein:{type:'integer'},fat:{type:'integer'},carbs:{type:'integer'},
+      required:['name','minutes','kcal','protein','fat','carbs','nut','uses','extra','steps','reason','query'],
+      properties:{name:{type:'string'},minutes:{type:'integer'},kcal:{type:'integer'},protein:{type:'integer'},fat:{type:'integer'},carbs:{type:'integer'},nut:lhNutSchema(),
         uses:{type:'array',items:{type:'string'}},extra:{type:'array',items:{type:'string'}},steps:{type:'array',items:{type:'string'}},
         reason:{type:'string'},query:{type:'string'}}}}}};
 }
@@ -11892,6 +12047,7 @@ ${rcpContext()}
 - uses は使う手元の食材、extra は追加で必要な材料
 - steps は手順を3〜5個、各30字以内
 - kcal・protein・fat・carbs は1人前の推定値
+- nut は次の栄養素を全部、1人前の推定値で（name はこのとおり）: ${lhNutAskText()||'なし（空の配列）'}
 - reason はこの人の目標・今日の状況に合う理由を、丁寧な口調（です・ます調）で40字以内
 - query はこの料理のレシピ動画を YouTube で探すための日本語の検索語（料理名＋主な食材）
 - comment はAIトレーナーとして3つ全体へのひとこと。丁寧な口調（です・ます調）で30字以内`;
@@ -11941,14 +12097,9 @@ function rcpLogMenu(m,mt){
   const ds=todayStr();
   if(!db.meals[ds])db.meals[ds]={breakfast:[],lunch:[],dinner:[],snack:[]};
   if(!db.meals[ds][mt])db.meals[ds][mt]=[];
-  const nut={};
-  (db.nutrients||[]).forEach(n=>{
-    const nm=(n.name||'').toLowerCase();
-    if(/タンパク|たんぱく|蛋白|protein/.test(nm))nut[n.id]=m.protein|0;
-    else if(/炭水化物|carb/.test(nm))nut[n.id]=m.carbs|0;
-    else if(/脂質|fat/.test(nm))nut[n.id]=m.fat|0;
-  });
+  const nut=lhNutFromAi(m); // v2.147.0 登録した栄養素を全部
   db.meals[ds][mt].push({id:uid(),name:m.name,kcal:m.kcal|0,nutrients:nut});
+  setTimeout(()=>lhNutFillDay(ds,mt),0);
   save(db);
   if(typeof renderMeals==='function'&&document.getElementById('ml-list'))renderMeals();
 }
@@ -13097,7 +13248,7 @@ function onbPlanText(day){return day.label+'\n'+day.exercises.map(e=>`${e.name} 
 
 // ── 質問の画面 ──
 window._onb=window._onb||{i:0,h:{}};
-var ONB_STEPS=['purpose','body','place','equip','freq','exp','parq','plan'];
+var ONB_STEPS=['purpose','body','nut','place','equip','freq','exp','parq','plan']; // v2.147.0 nut: 気にする栄養素
 function onbStart(done,reopen){
   window._onb={i:0,h:Object.assign({purposes:[],sex:'',equipment:null,parq:[]},JSON.parse(JSON.stringify(db.settings.healthProfile||{}))),done,reopen:!!reopen};
   document.getElementById('ob-step1').hidden=true;
@@ -13116,6 +13267,7 @@ function onbRender(){
     <div class="ow-lbl">性別</div><div class="ob-chips">${[['m','男性'],['f','女性'],['x','答えない']].map(([v,l])=>_chip(h.sex===v,`data-sex="${v}"`,l)).join('')}</div>
     <div class="ow-lbl">ふだんの動き</div><div class="ob-chips">${LH_ACT_LEVELS.map(([v,l])=>_chip(lhActLevel(h)===v&&!!h.activity,`data-act="${v}"`,l)).join('')}</div>
     <div class="ow-grid"><label>年齢<input class="ob-input" id="ow-age" type="number" inputmode="numeric" min="10" max="100" value="${h.age||''}"></label><label>身長 cm<input class="ob-input" id="ow-height" type="number" inputmode="decimal" min="100" max="230" value="${h.height||''}"></label><label>体重 kg<input class="ob-input" id="ow-weight" type="number" inputmode="decimal" min="25" max="250" step="0.1" value="${h.weight||''}"></label></div>`;
+  else if(k==='nut'){if(!S.nut)S.nut=lhNutInitialSel();body=`<h2 class="ow-q">食事で気にする栄養素は？</h2><p class="ow-hint">選んだものを、毎食カロリーと一緒に記録します。あとから食事の画面でいつでも変えられます</p><div class="nu-pick">${lhNutPickHtml(S.nut)}</div>`;}
   else if(k==='place')body=onbPlaceHtml(h);
   else if(k==='equip')body=onbEquipHtml(h);
   else if(k==='freq')body=`<h2 class="ow-q">週に何日、1回どれくらい？</h2><div class="ow-lbl">週の日数</div><div class="ob-chips">${[1,2,3,4,5,6,7].map(n=>_chip(+h.gymFreq===n,`data-freq="${n}"`,n+'日')).join('')}</div><div class="ow-lbl">1回の時間</div><div class="ob-chips">${[30,45,60,90].map(n=>_chip(+h.minutes===n,`data-min="${n}"`,n+'分')).join('')}</div>`;
@@ -13160,6 +13312,7 @@ function _onbReadInputs(k){
 function onbBind(w,k){
   const S=window._onb,h=S.h,re=()=>{_onbReadInputs(k);onbRender();};
   w.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=b.dataset.p,a=h.purposes||(h.purposes=[]);a.includes(p)?a.splice(a.indexOf(p),1):a.push(p);re();});
+  if(k==='nut')lhNutPickBind(w,S.nut);
   w.querySelectorAll('[data-sex]').forEach(b=>b.onclick=()=>{h.sex=b.dataset.sex;re();});
   w.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{h.activity=b.dataset.act;re();}); // v2.126.0 身体活動レベル
   w.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>{h.place=b.dataset.place;if(h.place==='gym'||h.place==='both'){h.gym=h.gym||{};}else delete h.gym;h.equipment=null;re();});
@@ -13183,6 +13336,7 @@ function onbFinish(trial){
   h.goal=onbGoalOf(h.purposes);
   if(!Array.isArray(h.equipment))h.equipment=onbDefaultEquip(h);
   db.settings.healthProfile=Object.assign(db.settings.healthProfile||{},h);
+  if(S.nut)lhNutSetKeys(S.nut);else if(!S.reopen&&!(db.nutrients||[]).length)lhNutSetKeys(LH_NUT_DEFAULT.slice()); // v2.147.0
   const pl=onbPlan(h);
   if(!db.trainingMenus)db.trainingMenus={};
   pl.days.forEach(x=>{if(x.day&&!db.trainingMenus[x.ds])db.trainingMenus[x.ds]=onbPlanText(x.day);});
@@ -14168,7 +14322,8 @@ function renderMlPlan(){
       const k=b.dataset.k,t=plan[k];
       if(!db.meals[ds])db.meals[ds]={breakfast:[],lunch:[],dinner:[],snack:[]};
       (db.meals[ds][k]=db.meals[ds][k]||[]).push({id:uid(),name:_mpName(t)||t.slice(0,60),kcal:_mpKcal(t),nutrients:{},fromPlan:true});
-      save(db);renderMeals();if(typeof lhMealFeedback==='function')lhMealFeedback(ds);else showToast('記録に入れました');
+      save(db);renderMeals();if(typeof lhNutFillDay==='function')lhNutFillDay(ds,k); // v2.147.0 献立の名前から栄養素の目安
+      if(typeof lhMealFeedback==='function')lhMealFeedback(ds);else showToast('記録に入れました');
     });
   }
   el.querySelector('.mp-plan')?.addEventListener('click',()=>{if(typeof openTrainingSchedule==='function')openTrainingSchedule();});
@@ -15787,7 +15942,7 @@ function lhShotSave(kind,rows){
       const d=db.meals[r.ds]||(db.meals[r.ds]={breakfast:[],lunch:[],dinner:[],snack:[]});
       const arr=d[r.slot]||(d[r.slot]=[]);
       if(arr.some(x=>x.name===r.name&&(+x.kcal||0)===(+r.kcal||0)))return; // 同じ物は二重に入れない
-      arr.push(Object.assign({id:(typeof uid==='function'?uid():Math.random().toString(36).slice(2)),name:r.name,src:'shot'},r.kcal!=null?{kcal:r.kcal}:{},r.protein!=null?{protein:r.protein}:{}));n++;
+      arr.push(Object.assign({id:(typeof uid==='function'?uid():Math.random().toString(36).slice(2)),name:r.name,src:'shot'},r.kcal!=null?{kcal:r.kcal}:{},r.protein!=null?{protein:r.protein,nutrients:lhNutFromAi({protein:r.protein})}:{}));n++;if(typeof lhNutFillDay==='function')setTimeout(()=>lhNutFillDay(r.ds,r.slot),0); // v2.147.0
     });
   }else{
     rows.forEach(r=>{
@@ -16161,13 +16316,15 @@ function _muSkipSet(k,dismissed){const o=_muSkip(),x=o[k]||{n:0,until:''};if(dis
 // 量だけの目安 {kcal,p,src}
 function lhRoughEstimate(k,size){
   const f=(LH_MU_SIZE.find(x=>x[0]===size)||LH_MU_SIZE[1])[2],sh=LH_MU_SHARE[k]||LH_MU_SHARE.lunch;
-  const pid=typeof _pmProtId==='function'?_pmProtId():null,K=[],P=[];
-  for(let i=1;i<=30;i++){const its=(((db.meals||{})[_egDs(-i)]||{})[k]||[]).filter(it=>!it.rough);const kc=its.reduce((a,it)=>a+(+it.kcal||0),0);if(!its.length||!kc)continue;K.push(kc);P.push(its.reduce((a,it)=>a+(+(it.protein!=null?it.protein:pid&&it.nutrients?it.nutrients[pid]:0)||0),0));}
+  const pid=typeof _pmProtId==='function'?_pmProtId():null,K=[],P=[],NU={};
+  for(let i=1;i<=30;i++){const its=(((db.meals||{})[_egDs(-i)]||{})[k]||[]).filter(it=>!it.rough);const kc=its.reduce((a,it)=>a+(+it.kcal||0),0);if(!its.length||!kc)continue;K.push(kc);
+    (db.nutrients||[]).forEach(n=>{if(n.id===pid)return;const vs=its.map(it=>it.nutrients&&it.nutrients[n.id]).filter(v=>v!=null&&v!=='');if(vs.length)(NU[n.id]||(NU[n.id]=[])).push(vs.reduce((a,v)=>a+(+v||0),0));}); /* v2.147.0 ほかの栄養素も、ふだんの量から */P.push(its.reduce((a,it)=>a+(+(it.protein!=null?it.protein:pid&&it.nutrients?it.nutrients[pid]:0)||0),0));}
   let kcal,p,src;
   const med=a=>{const b=[...a].sort((x,y)=>x-y);return b[Math.floor(b.length/2)];};
   if(K.length>=3){kcal=med(K);p=med(P);src='ふだんの量';}
   else{const tg=typeof _pmTarget==='function'?_pmTarget():null;if(tg&&tg.kcal){kcal=tg.kcal*sh[0];p=(tg.protein||0)*sh[0];src='1日の目標から';}else{kcal=sh[1];p=sh[2];src='一般的な目安';}}
-  return {kcal:Math.round(kcal*f/10)*10,p:Math.round(p*f),src};
+  const nu={};if(K.length>=3)Object.keys(NU).forEach(id=>{if(NU[id].length>=3)nu[id]=Math.round(med(NU[id])*f*10)/10;});
+  return {kcal:Math.round(kcal*f/10)*10,p:Math.round(p*f),src,nu};
 }
 function lhRoughRecord(ds,k,size){
   const e=lhRoughEstimate(k,size),lbl=(LH_MU_SIZE.find(x=>x[0]===size)||LH_MU_SIZE[1])[1];
@@ -16175,7 +16332,7 @@ function lhRoughRecord(ds,k,size){
   if(!db.meals)db.meals={};
   if(!db.meals[ds])db.meals[ds]={breakfast:[],lunch:[],dinner:[],snack:[]};
   if(!db.meals[ds][k])db.meals[ds][k]=[];
-  const it={id:uid(),name:`${LH_MU_WIN[k]?LH_MU_WIN[k][2]:'食事'}（${lbl}・目安）`,kcal:e.kcal,protein:e.p,rough:size,nutrients:pid?{[pid]:e.p}:{}};
+  const it={id:uid(),name:`${LH_MU_WIN[k]?LH_MU_WIN[k][2]:'食事'}（${lbl}・目安）`,kcal:e.kcal,protein:e.p,rough:size,nutrients:Object.assign({},e.nu||{},pid?{[pid]:e.p}:{}),nutEst:(db.nutrients||[]).map(n=>n.id)};
   db.meals[ds][k].push(it);save(db);
   if(ds===todayStr()){_muMark(k);_muSkipSet(k,false);}
   try{if(typeof renderMeals==='function')renderMeals();if(typeof renderHomeHero==='function')renderHomeHero();}catch(x){}
