@@ -2423,9 +2423,12 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 .hp-ex{position:relative;z-index:1;list-style:none;margin:12px 0 0;padding:2px 12px;border-radius:14px;background:var(--surface);}
 .hp-ex li{display:flex;align-items:center;gap:10px;min-height:46px;border-bottom:1px solid var(--border);}
 .hp-ex li:last-child{border-bottom:0;}
-.hp-ex li b{flex:1;min-width:0;font-size:16px;font-weight:700;line-height:1.3;}
-.hp-ex li span:last-child{flex:none;text-align:right;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;}
-.hp-ex li span small{display:block;font-size:12px;font-weight:600;color:var(--fg2);}
+.hp-ex li{padding:8px 0;}
+.hp-exm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.hp-exm b{font-size:15px;font-weight:700;line-height:1.3;}
+.hp-exm span{font-size:17px;font-weight:800;line-height:1.35;font-variant-numeric:tabular-nums;}
+.hp-exm em{font-style:normal;font-size:20px;color:var(--accent);}
+.hp-exm small{font-size:12px;font-weight:600;color:var(--fg2);}
 .hp-ex li.more{min-height:34px;font-size:13px;color:var(--fg2);}
 .hp-time{margin-right:10px;font-variant-numeric:tabular-nums;}
 .hp-menu{margin-top:4px;font-size:17px;font-weight:700;line-height:1.45;}
@@ -2459,6 +2462,37 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 .hp-link{border:0;background:none;padding:6px 2px;font:inherit;font-weight:700;color:var(--accent);text-decoration:underline;cursor:pointer;}
 .hp-card .hh-td-btns button,.hp-btns button{white-space:nowrap;}
 @media (max-width:350px){.hp-slp{gap:8px;}.hp-slp b{font-size:33px;}.hp-slp i{font-size:18px;}.hp-meals button{gap:6px;padding:6px 10px;}.hp-mt{width:40px;font-size:14px;}.hp-mv{font-size:12px;}}
+.hp-mv{text-align:right;}
+.hp-mv small{display:block;font-size:11px;font-weight:600;text-align:right;color:var(--fg2);}
+/* v2.149.0 有酸素のおすすめ */
+.wo-cardio{padding:14px;text-align:left;}
+.cd-h{font-size:16px;font-weight:800;}
+.cd-pl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;}
+.cd-pl button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--fg2);font:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+.cd-pl button.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.cd-why{margin:0 0 10px;font-size:13px;line-height:1.6;color:var(--fg2);}
+.cd-card{border:1px solid var(--border);border-radius:14px;margin-bottom:8px;padding:0 12px;}
+.cd-card[open]{padding-bottom:12px;}
+.cd-card summary{display:flex;align-items:center;gap:10px;min-height:54px;cursor:pointer;list-style:none;}
+.cd-card summary::-webkit-details-marker{display:none;}
+.cd-t{flex:1;min-width:0;}.cd-t b{display:block;font-size:16px;}.cd-t small{font-size:12px;color:var(--fg2);}
+.cd-min{flex:none;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;}
+.cd-min::after{content:'';display:inline-block;width:7px;height:7px;margin-left:10px;border-right:2px solid var(--fg3);border-bottom:2px solid var(--fg3);transform:translateY(-3px) rotate(45deg);}
+.cd-card[open] .cd-min::after{transform:translateY(1px) rotate(225deg);}
+.cd-steps,.cd-steps ol{list-style:none;margin:0;padding:0;}
+.cd-steps li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:8px 0;border-top:1px solid var(--border);}
+.cd-steps li>b{flex:1 1 40%;font-size:14px;}
+.cd-v{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;}
+.cd-v em{font-style:normal;margin-left:8px;color:var(--accent);}
+.cd-steps li>small{flex:1 1 100%;font-size:12px;color:var(--fg2);}
+.cd-steps .cd-rep{display:block;margin:4px 0;padding:10px 12px 2px;border:0;border-radius:12px;background:var(--surface2);}
+.cd-rep>div{font-size:14px;font-weight:700;padding-bottom:6px;}.cd-rep>div b{font-size:18px;color:var(--accent);}
+.cd-steps .cd-rep+li{border-top:0;}
+.cd-how{margin:8px 0 12px;font-size:13px;line-height:1.6;}
+.cd-how ul{margin:2px 0 0;padding-left:1.2em;color:var(--fg2);}
+.cd-add{width:100%;min-height:48px;border:0;border-radius:14px;background:var(--accent);color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer;}
+.cd-note{margin:10px 0 0;font-size:12px;line-height:1.6;color:var(--fg2);}
+.cardio-tbl .cd-lrow td{text-align:left;padding-top:8px;font-size:13px;font-weight:700;color:var(--fg);}
 </style>
 </head>
 <body>
@@ -2657,6 +2691,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
             <button id="ex-add">追加</button>
           </div>
         </div>
+        <div id="wo-cardio" class="card wo-cardio" hidden></div><!-- v2.149.0 有酸素のおすすめ -->
         <button id="wo-timer-btn" class="wo-timer-fab">⏱ タイマー</button>
         <div id="wo-list"></div>
       </div>
@@ -3343,6 +3378,11 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
           <span class="st-label">エクスポート（バックアップ）</span>
           <span class="st-arrow">›</span>
         </div>
+        <div class="st-row" id="st-store-row"><!-- v2.149.0 -->
+          <span class="st-ic" style="background:#64748b;">💽</span>
+          <div style="flex:1;"><div class="st-label">使っている容量</div><div id="st-store-sub" style="font-size:11px;color:var(--fg3);margin-top:1px;"></div></div>
+          <span class="st-val" id="st-store-val" style="font-size:12px;color:var(--fg3);margin-left:8px;white-space:nowrap;"></span>
+        </div>
         <div class="st-row" id="st-cloud-row" style="cursor:pointer;display:none;"><!-- v2.135.0 アプリ版だけ -->
           <span class="st-ic" style="background:#3b82f6;">☁️</span>
           <span class="st-label">iCloudの控え</span>
@@ -4023,7 +4063,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='6f4137da32'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='e1ab114577'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -4182,11 +4222,14 @@ document.addEventListener('scroll',function(){window.scrollTo(0,0);},{passive:tr
 const KEY='lifehub2_'+window._LH_PID;
 function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null;}catch(e){return null;}}
 function save(d){
-  try{localStorage.setItem(KEY,JSON.stringify(d));}
+  const put=()=>localStorage.setItem(KEY,JSON.stringify(d));
+  try{put();return true;}
   catch(e){
-    if(e.name==='QuotaExceededError'||e.name==='NS_ERROR_DOM_QUOTA_REACHED'){
-      alert('ストレージがいっぱいです。設定→データのリセットで写真を含むデータを削除できます。');
-    }
+    if(e.name!=='QuotaExceededError'&&e.name!=='NS_ERROR_DOM_QUOTA_REACHED')return false;
+    // v2.149.0: 入りきらない時は、会話の写真・取り直せるもの・古い会話の順に場所を空けてやり直す（記録は消さない。storage.js）
+    for(let i=0;i<3;i++){try{lhSaveFree(i,d);put();return true;}catch(x){}}
+    if(!window._lhFullTold){window._lhFullTold=true;alert('保存する場所がいっぱいで、新しい記録を保存できませんでした。設定の「サポート・お問い合わせ」から教えてください。今までの記録は残っています。');}
+    return false;
   }
 }
 // ── IndexedDB photo store (写真はlocalStorageではなくIDBに保存) ──────
@@ -4437,6 +4480,87 @@ const DOW=['日','月','火','水','木','金','土'];
 document.getElementById('hdr-date').textContent=
   `${NOW.getMonth()+1}月${NOW.getDate()}日（${DOW[NOW.getDay()]}）`;
 
+// ── 保存の容量（v2.149.0・2026-12-11） ──
+// オーナーの実機で「ストレージがいっぱいです」。原因: AIとの会話で送った写真（1枚で数百KB）が、会話の履歴としてそのまま localStorage（上限 約5MB）に入っていた
+//  ・会話の写真は IndexedDB（_photoDB）へ。履歴には「写真を送った」の文と写真のIDだけ残す。開き直せば写真も出る
+//  ・今までの分は起動時に1回移す。記録の文字が増えて 3.2MB を超えたら、古い会話から IndexedDB へ移す（履歴から今までどおり開ける）
+//  ・それでも入らない時は save() が自分で空けてやり直す。記録は消さない
+// ※save は core.js の起動中にも呼ばれるので、関数の中だけで完結させる。トップレベルに const/let を置かない
+function lhChatNote(c){
+  if(typeof c==='string')return c;
+  const L=Array.isArray(c)?c:[],im=L.filter(p=>p&&p.type==='image').length,dc=L.filter(p=>p&&p.type==='document'),tx=L.filter(p=>p&&p.type==='text').map(p=>p.text).join('\n');
+  return [im?`（写真を${im}枚送った）`:'',...dc.map(d=>`（ファイル${d.title?'「'+d.title+'」':''}を送った）`),tx].filter(Boolean).join('\n')||'（添付）';
+}
+function _chatImgs(c){return Array.isArray(c)?c.filter(p=>p&&p.type==='image'&&p.source&&p.source.data).map(p=>`data:${p.source.media_type||'image/jpeg'};base64,${p.source.data}`):[];}
+// 履歴に残す形（写真の中身を持たない）
+function lhChatSlim(m){
+  if(!m||!Array.isArray(m.content))return m;
+  const o={role:m.role,content:lhChatNote(m.content)};if(m.t)o.t=m.t;if(m.photos&&m.photos.length)o.photos=m.photos;return o;
+}
+// 送った時: 写真を IndexedDB へ入れて、IDを持たせる
+function lhChatKeepPhotos(m){
+  const im=_chatImgs(m&&m.content);if(!im.length)return;
+  m.photos=im.map(d=>{const id='ch'+uid();_photoDB.save(id,d).catch(()=>{});return id;});
+}
+// 今までの会話に入っている写真を移す。IndexedDB に入ったのを確かめてから、元を消す
+async function lhChatMigrate(){
+  let n=0;
+  for(const s of (db.aiChats||[]))for(let i=0;i<(s.messages||[]).length;i++){
+    const m=s.messages[i];if(!m||!Array.isArray(m.content))continue;
+    const ids=[];let ok=true;
+    for(const d of _chatImgs(m.content)){const id='ch'+uid();try{await _photoDB.save(id,d);ids.push(id);}catch(e){ok=false;break;}}
+    if(!ok)continue;
+    if(ids.length)m.photos=ids;
+    s.messages[i]=lhChatSlim(m);n++;
+    if(typeof s.title!=='string'||/^\[object/.test(s.title)||Array.isArray(s.title))s.title=lhChatTitle(s.messages);
+  }
+  if(n)save(db);
+  return n;
+}
+function lhChatTitle(ms){const f=(ms||[]).find(m=>m.role==='user'),t=f?lhChatNote(f.content).replace(/\s+/g,' ').trim():'';return t?t.slice(0,40)+(t.length>40?'…':''):'新しいチャット';}
+// 文字が多くなったら、古い会話を IndexedDB へ（新しい10件は残す）
+async function lhChatArchive(limit){
+  const size=()=>JSON.stringify(db).length*2;
+  let n=0,now=size();if(now<=limit)return 0;
+  const L=(db.aiChats||[]).filter(s=>s&&!s.arch&&(s.messages||[]).length).sort((a,b)=>String(a.updatedAt).localeCompare(String(b.updatedAt)));
+  while(L.length>10&&now>limit){
+    const s=L.shift(),b=JSON.stringify(s.messages);
+    try{await _photoDB.save('chat:'+s.id,b);}catch(e){break;}
+    if(JSON.stringify(s.messages)!==b)continue; // 移している間に書き足された会話は残す
+    s.messages=[];s.arch=1;n++;now-=b.length*2;
+  }
+  if(n)save(db);
+  return n;
+}
+async function lhChatMessages(s){
+  if(!s.arch||(s.messages||[]).length)return s.messages||[];
+  try{const t=await _photoDB.get('chat:'+s.id);return t?JSON.parse(t):[];}catch(e){return [];}
+}
+// save() が入りきらなかった時に空ける。上から順に試す
+function lhSaveFree(step,d){
+  if(step===0){ // 会話の写真（その場で履歴から外し、IndexedDB へ）
+    (d.aiChats||[]).forEach(s=>{s.messages=(s.messages||[]).map(m=>{if(m&&Array.isArray(m.content)){if(!m.photos)lhChatKeepPhotos(m);return lhChatSlim(m);}return m;});});
+  }else if(step===1){ // 取り直せるもの・引っ越し前の古い写し
+    ['lh_trend_v1'].forEach(k=>localStorage.removeItem(k));
+    if(localStorage.getItem('lifehub2')&&localStorage.getItem(KEY))localStorage.removeItem('lifehub2');
+  }else if(step===2){ // 古い会話
+    const L=(d.aiChats||[]).filter(s=>s&&!s.arch&&(s.messages||[]).length).sort((a,b)=>String(a.updatedAt).localeCompare(String(b.updatedAt)));
+    L.slice(0,Math.max(0,L.length-5)).forEach(s=>{const ms=s.messages;s.messages=[];s.arch=1;_photoDB.save('chat:'+s.id,JSON.stringify(ms)).catch(()=>{s.messages=ms;delete s.arch;});});
+  }
+}
+// 使っている量（バイトの目安。localStorage は1文字2バイトで数える）
+function lhStorageUse(){
+  let all=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);all+=(k.length+(localStorage.getItem(k)||'').length)*2;}
+  return {all,chat:JSON.stringify(db.aiChats||[]).length*2,max:5*1024*1024};
+}
+function renderStorageRow(){
+  const v=document.getElementById('st-store-val');if(!v)return;
+  const u=lhStorageUse(),mb=b=>(b/1048576).toFixed(1);
+  v.textContent=`${mb(u.all)} / 約5MB`;
+  const s=document.getElementById('st-store-sub');if(s)s.textContent=`記録の文字に使う場所です（うちAIとの会話 ${mb(u.chat)}MB）。写真は別の場所に保存していて、ここには入りません`;
+}
+setTimeout(async()=>{try{await lhChatMigrate();await lhChatArchive(3.2*1048576);renderStorageRow();}catch(e){console.error('storage',e);}},1200);
+document.getElementById('hdr-settings')?.addEventListener('click',()=>{try{renderStorageRow();}catch(e){}});
 // ── 目覚め・日中の眠気の記録と「あなたに合う睡眠」（v2.146.0・2026-12-11） ──
 // オーナー:「最適な睡眠時間などを睡眠の画面で記録できるようにしてほしい。毎日の睡眠の感想を記録できたらそれを導き出せる」→ 案B＋低評価の日だけタグ
 //  db.sleep[寝た夜] に足す: feel 1〜5（目覚め）／ day 1 強い・2 少し・3 なし（次の日の日中の眠気）／ tags（低い日だけ・任意）
@@ -7365,6 +7489,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.149.0',d:'①「ストレージがいっぱいです」と出るのを直しました。AIとの会話で送った写真を、容量の大きい別の場所に移します（今までの分も自動で移ります）。設定の「データとバックアップ」で使っている容量が見られます ②ホームの種目に単位をつけました（例: 60kg × 8〜10回 × 3セット）。重さは、前回の記録から今日の分を出します ③有酸素の記録に、おすすめのメニューとやり方を出します。「時速4km・傾斜10%で1分 → 時速10kmで1分を8回」のように数字で分かり、［この内容で記録する］で時間と距離まで入ります ④朝を食べない日の食事の目安を、夕食に寄せすぎず間食に分けるようにしました'},
   {v:'v2.148.0',d:'ホームのいちばん上を「今日のおすすめ」の大きな3枚にしました。①トレーニング: 今日の種目・セット・回数と前回の重さ。予定がない日は、回復している部位と使える器具から種目を組みます ②食事: 次の食事の時刻・献立・カロリーとたんぱく質の目安と、1日の時間割 ③睡眠: 今夜布団に入る時刻と起きる時刻。夜9時からは睡眠が先頭に来ます。キャラ・連続記録・体重・近道は、その下に移りました。ストイックモードはなくしました（使っていた人は、ふつうの画面に戻ります。記録はそのままです）'},
   {v:'v2.147.0',d:'食事で気にする栄養素を選べるようになりました（たんぱく質・食塩・食物繊維・鉄・カルシウム・ビタミンDなど23種類から）。選んだ栄養素は、AIとの会話・写真・手入力・レシピ・量だけの記録のどれでも、毎食カロリーと一緒に記録します。分からない分は、AIが料理の名前から目安を入れます（「約」がつきます）。あとから食事の画面の「栄養素」で追加・変更できます'},
   {v:'v2.146.1',d:'朝のお知らせが届かないことがあったのを直しました（iPhoneアプリ版）。通知の許可を聞いていなかったためです。朝の「おはようございます」で記録したときに、1回だけ許可を聞きます。設定の「通知」にも、許可の状態と［通知を許可する］を出しました'},
@@ -8261,15 +8386,15 @@ function buildExCard(ex,xi,ds){
     </tr>`).join('');
     tableHTML=`<table class="set-tbl"><thead><tr><th>セット</th><th>回数</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
   } else if(cat==='cardio'){
-    const rows=ex.sets.map((s,si)=>`<tr>
+    const rows=ex.sets.map((s,si)=>`${s.l?`<tr class="cd-lrow"><td colspan="6">${esc(s.l)}</td></tr>`:''}<tr>
       <td><span class="set-num">${si+1}</span></td>
-      <td>${s.time!=null?fmtTime(s.time):'--'}</td>
+      <td><input type="number" inputmode="decimal" value="${s.time!=null?Math.round(lhCdSec(s)/6)/10:''}" min="0" step="0.5" class="cardio-in" data-xi="${xi}" data-si="${si}" data-f="time" aria-label="時間（分）" placeholder="--"></td>
       <td><input type="number" value="${s.distance??''}" min="0" step="0.1" class="cardio-in" data-xi="${xi}" data-si="${si}" data-f="distance" placeholder="--"></td>
       <td><input type="number" value="${s.speed??''}" min="0" step="0.1" class="cardio-in" data-xi="${xi}" data-si="${si}" data-f="speed" placeholder="--"></td>
       <td><input type="number" value="${s.incline??''}" min="0" step="0.5" class="cardio-in" data-xi="${xi}" data-si="${si}" data-f="incline" placeholder="--"></td>
       <td><button class="del-btn del-set" data-xi="${xi}" data-si="${si}">×</button></td>
     </tr>`).join('');
-    tableHTML=`<table class="cardio-tbl"><thead><tr><th>セット</th><th>時間</th><th>km</th><th>km/h</th><th>傾斜%</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+    tableHTML=`<table class="cardio-tbl"><thead><tr><th>セット</th><th>時間<br>分</th><th>距離<br>km</th><th>時速<br>km</th><th>傾斜<br>%</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
   } else if(cat==='stretch'){
     const rows=ex.sets.map((s,si)=>`<tr>
       <td><span class="set-num">${si+1}</span></td>
@@ -8321,7 +8446,7 @@ function renderWo(){
       inp.onchange=()=>{const ex=db.workouts[ds][+inp.dataset.xi];ex.sets[+inp.dataset.si][inp.dataset.f]=parseFloat(inp.value)||0;save(db);if(typeof woCheckPR==='function')woCheckPR(ex,+inp.dataset.si,ds);renderWo();};
     });
     list.querySelectorAll('.cardio-in').forEach(inp=>{
-      inp.onchange=()=>{const ex=db.workouts[ds][+inp.dataset.xi];const s=ex.sets[+inp.dataset.si];s[inp.dataset.f]=inp.value===''?null:parseFloat(inp.value);save(db);};
+      inp.onchange=()=>{const ex=db.workouts[ds][+inp.dataset.xi];const s=ex.sets[+inp.dataset.si];const v=inp.value===''?null:parseFloat(inp.value);if(inp.dataset.f==='time'){s.time=v==null?null:Math.round(v*60);s.u='s';}else s[inp.dataset.f]=v;save(db);};
     });
     list.querySelectorAll('.del-set').forEach(btn=>{
       btn.onclick=()=>{
@@ -8338,7 +8463,7 @@ function renderWo(){
         const last=ex.sets[ex.sets.length-1]||{};
         if(cat==='weight') ex.sets.push({w:last.w??0,r:last.r??10});
         else if(cat==='bodyweight') ex.sets.push({r:last.r??10});
-        else if(cat==='cardio') ex.sets.push({time:null,distance:null,speed:null,incline:null});
+        else if(cat==='cardio') ex.sets.push({u:'s',time:null,distance:null,speed:null,incline:null});
         else ex.sets.push({time:null});
         save(db);renderWo();
         if((cat==='weight'||cat==='bodyweight')&&typeof startRestTimer==='function')startRestTimer();
@@ -8402,7 +8527,7 @@ function exAddAndClose(name){
   if(prevInit) initSet=prevInit;
   else if(cat==='weight') initSet={w:0,r:10};
   else if(cat==='bodyweight') initSet={r:10};
-  else if(cat==='cardio') initSet={time:null,distance:null,speed:null,incline:null};
+  else if(cat==='cardio') initSet={u:'s',time:null,distance:null,speed:null,incline:null};
   else initSet={time:null};
   db.workouts[st.woDate].push({id:uid(),name,category:cat,sets:[initSet]});
   save(db);inp.value='';exHideSug();renderWo();
@@ -8525,7 +8650,7 @@ document.getElementById('tmr-done').onclick=()=>{
   let ex=db.workouts[ds].find(e=>e.name===name);
   if(!ex){ex={id:uid(),name,category:cat,sets:[]};db.workouts[ds].push(ex);}
   const sec=tmrState.type==='sw'?tmrState.elapsed:tmrState.target;
-  if(cat==='cardio') ex.sets.push({time:sec,distance:null,speed:null,incline:null});
+  if(cat==='cardio') ex.sets.push({u:'s',time:sec,distance:null,speed:null,incline:null});
   else if(cat==='stretch') ex.sets.push({time:sec});
   else ex.sets.push({r:0,w:0});
   save(db);tmrReset();
@@ -8914,7 +9039,7 @@ function renderAIPlanPreview(plan){
     ${plan.days.map(d=>`<div class="aip-day ${d.type}">
       <div class="aip-date">${dl(d.date)}</div>
       <div class="aip-main"><b>${d.type==='training'?'💪 ':'😴 '}${esc(d.title)}</b><span>${esc(d.reason||'')}</span>
-      ${d.type==='training'?`<div class="aip-ex">${d.exercises.map(e=>`${esc(e.name)} ${e.sets}×${esc(e.reps)}`).join(' / ')}</div>`:''}</div>
+      ${d.type==='training'?`<div class="aip-ex">${d.exercises.map(e=>`${esc(e.name)} ${esc(lhRepsTxt(e.reps))}×${e.sets}セット`).join(' / ')}</div>`:''}</div>
     </div>`).join('')}
     <div class="aip-note">保存すると、この7日間のトレーニング予定を置き換えます</div>
     <div class="aip-btns"><button class="aip-save">この内容で保存</button><button class="aip-retry">作り直す</button></div>`;
@@ -9694,7 +9819,7 @@ function lhMenuTitle(menu){
 function _tpMenuParts(menu){
   const set=[];
   String(menu||'').split('\n').slice(1).forEach(l=>{
-    const n=l.replace(/^[・\-\s]+/,'').replace(/[\s　]+\d+\s*[×x].*$/,'').trim();
+    const n=l.replace(/^[・\-\s]+/,'').replace(/[\s　]+\d+\s*(?:セット)?\s*[×x].*$/,'').trim();
     if(n&&typeof mmMusclesOf==='function')mmMusclesOf(n).main.forEach(k=>{if(!set.includes(k))set.push(k);});
   });
   return set;
@@ -9968,7 +10093,7 @@ ${stoic?'・事実と数字だけを短く。励まし・絵文字・感嘆符�
 ・栄養（ISSN）: たんぱく質は体重1kgあたり1日1.4〜2.0g、1回20〜40gを3〜4回に分ける。減量は週に体重の0.5〜1%まで。増量は少しずつ
 ・サプリ: クレアチンは1日3〜5g。サプリは食事の代わりにしない
 ・睡眠（厚生労働省の睡眠ガイド2023）: 大人は6時間以上が目安（必要な長さには個人差がある）。寝る・起きる時刻をそろえる。寝る前のスマホ・カフェインを控える
-・有酸素: 週150分ほどの中くらいの運動が健康の目安
+・有酸素（WHO 2020）: 息がはずむくらいの運動を週150分ほどが健康の目安。メニューをすすめる時は「何分・時速何km・傾斜何%・何回くり返す」まで数字で書く（例: 時速4km・傾斜10%で1分 → 時速10km・傾斜1%で1分を8回）。はじめての人は歩くものから。ランニングマシンの数字が分からない時は、会話できるかどうかで強さを伝える
 
 【分からないことは聞いて、覚える】
 ・【まだ聞いていないこと】にある項目は、関係する話の時に自然に1つだけ聞く（例: メニューを作った後に「ちなみに、家にダンベルはありますか？」）。同じ会話で何度も聞かない。関係ない話の時は聞かない
@@ -10172,7 +10297,7 @@ function lhPlanFromText(t){
   const m=String(t||'').match(/【([^】]{1,30})】/);if(!m)return '';
   const rows=[];
   String(t).slice(m.index+m[0].length).split('\n').forEach(l=>{
-    const r=l.match(/^\s*[・\-]\s*(.+?)\s+(\d+)\s*[×x]\s*(\d+)/);if(r)rows.push(r[1].replace(/[（(].*$/,'').trim()+' '+r[2]+'×'+r[3]);
+    const r=l.match(/^\s*[・\-]\s*(.+?)\s+(\d+)\s*(?:セット)?\s*[×x]\s*(\d+)/);if(r)rows.push(r[1].replace(/[（(].*$/,'').trim()+' '+r[2]+'×'+r[3]);
   });
   return rows.length>=2?m[1].trim()+'\n'+rows.join('\n'):'';
 }
@@ -10386,7 +10511,7 @@ function lhAiFinish(pre,fin,names,text){
     {name:'delete_event',description:'予定を削除する',input_schema:{type:'object',properties:{event_id:{type:'string',description:'予定のID（コンテキストの[id:...]）'}},required:['event_id']}},
     {name:'edit_task',description:'既存のタスクを編集する。変更したいフィールドだけ指定する',input_schema:{type:'object',properties:{task_id:{type:'string',description:'タスクのID（コンテキストの[id:...]）'},title:{type:'string'},priority:{type:'string',enum:['high','mid','low']},due:{type:'string',description:'YYYY-MM-DD、期限を消すなら空文字'},memo:{type:'string'}},required:['task_id']}},
     {name:'delete_task',description:'タスクを削除する',input_schema:{type:'object',properties:{task_id:{type:'string',description:'タスクのID（コンテキストの[id:...]）'}},required:['task_id']}},
-    {name:'log_workout',description:'筋トレ・運動を記録する。ユーザーが今日やったトレーニングを報告・口頭で教えてくれた時に代わりに記録する',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},name:{type:'string',description:'種目名（例: ベンチプレス、スクワット、ランニング）'},category:{type:'string',enum:['weight','bodyweight','cardio','stretch'],description:'weight=ウエイト, bodyweight=自重, cardio=有酸素, stretch=ストレッチ'},sets:{type:'array',description:'セット情報の配列',items:{type:'object',properties:{w:{type:'number',description:'重量(kg) ウエイト種目のみ'},r:{type:'number',description:'回数 ウエイト・自重種目のみ'},time:{type:'number',description:'時間(分) 有酸素のみ'},distance:{type:'number',description:'距離(km) 有酸素のみ'}}}}},required:['name','category','sets']}},
+    {name:'log_workout',description:'筋トレ・運動を記録する。ユーザーが今日やったトレーニングを報告・口頭で教えてくれた時に代わりに記録する',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},name:{type:'string',description:'種目名（例: ベンチプレス、スクワット、ランニング）'},category:{type:'string',enum:['weight','bodyweight','cardio','stretch'],description:'weight=ウエイト, bodyweight=自重, cardio=有酸素, stretch=ストレッチ'},sets:{type:'array',description:'セット情報の配列',items:{type:'object',properties:{w:{type:'number',description:'重量(kg) ウエイト種目のみ'},r:{type:'number',description:'回数 ウエイト・自重種目のみ'},time:{type:'number',description:'時間(分) 有酸素のみ'},distance:{type:'number',description:'距離(km) 有酸素のみ'},speed:{type:'number',description:'時速(km/h) 有酸素のみ'},incline:{type:'number',description:'傾斜(%) ランニングマシンのみ'}}}}},required:['name','category','sets']}},
     {name:'update_goal_progress',description:'目標の進捗（達成率）を更新する',input_schema:{type:'object',properties:{goal_id:{type:'string',description:'目標のID（コンテキストの[id:...]）'},progress:{type:'number',description:'進捗 0〜100(%)'}},required:['goal_id','progress']}},
     {name:'achieve_goal',description:'目標を達成済みにする',input_schema:{type:'object',properties:{goal_id:{type:'string',description:'目標のID（コンテキストの[id:...]）'}},required:['goal_id']}},
     {name:'edit_goal',description:'目標を編集する。変更したいフィールドだけ指定する',input_schema:{type:'object',properties:{goal_id:{type:'string',description:'目標のID（コンテキストの[id:...]）'},title:{type:'string'},level:{type:'string',enum:['high','mid','low'],description:'重要度'},due:{type:'string',description:'YYYY-MM-DD、期限を消すなら空文字'}},required:['goal_id']}},
@@ -10407,8 +10532,8 @@ function lhAiFinish(pre,fin,names,text){
     if(!currentSessionId||!aiHistory.length)return;
     const idx=db.aiChats.findIndex(c=>c.id===currentSessionId);
     const firstUser=aiHistory.find(m=>m.role==='user');
-    const title=firstUser?firstUser.content.slice(0,40)+(firstUser.content.length>40?'…':''):'新しいチャット';
-    const sess={id:currentSessionId,title,updatedAt:idx>=0&&db.aiChats[idx].messages?.length===aiHistory.length?db.aiChats[idx].updatedAt:new Date().toISOString(),messages:[...aiHistory]}; // v2.145.0: 開いて閉じただけなら時刻を変えない
+    const title=lhChatTitle(aiHistory);void firstUser;
+    const sess={id:currentSessionId,title,updatedAt:idx>=0&&db.aiChats[idx].messages?.length===aiHistory.length?db.aiChats[idx].updatedAt:new Date().toISOString(),messages:aiHistory.map(lhChatSlim)}; // v2.145.0: 開いて閉じただけなら時刻を変えない
     if(idx>=0)db.aiChats[idx]=sess;
     else db.aiChats.unshift(sess);
     save(db);
@@ -10431,7 +10556,8 @@ function lhAiFinish(pre,fin,names,text){
     for(const m of aiHistory){
       const div=document.createElement('div');
       div.className='ai-msg '+(m.role==='user'?'user':'ai');
-      div.innerHTML=safeHtml(m.content);
+      (m.photos||[]).forEach(id=>{const img=document.createElement('img');img.className='ai-msg-img';img.alt='送った写真';div.appendChild(img);_photoDB.get(id).then(d=>{if(d)img.src=d;else img.remove();}).catch(()=>img.remove());}); // v2.149.0
+      const t=document.createElement('div');t.innerHTML=safeHtml(lhChatNote(m.content).replace(/^（写真を\d+枚送った）\n?/,x=>m.photos&&m.photos.length?'':x));div.appendChild(t);
       wrap.appendChild(div);
     }
     wrap.scrollTop=wrap.scrollHeight;
@@ -10452,7 +10578,8 @@ function lhAiFinish(pre,fin,names,text){
       const d=new Date(sess.updatedAt);
       const dateStr=`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
       item.innerHTML=`<div class="ai-hist-item-title">${safeHtml(sess.title)}</div><div class="ai-hist-item-date">${dateStr}</div>`;
-      item.onclick=()=>{
+      item.onclick=async()=>{
+        if(sess.arch&&!(sess.messages||[]).length){const ms=await lhChatMessages(sess);if(!ms.length){showToast('この会話は開けませんでした');return;}sess.messages=ms;delete sess.arch;} // v2.149.0
         loadSession(sess);
         closeHistPanel();
       };
@@ -10570,7 +10697,7 @@ function lhAiFinish(pre,fin,names,text){
     const text=typeof content==='string'?content:content.text||'';
     const attachments=typeof content==='object'&&content.attachments?content.attachments:[];
     const histContent=typeof content==='string'?text:buildApiContent(text,attachments);
-    aiHistory.push({role,content:histContent,t:Date.now()});
+    aiHistory.push({role,content:histContent,t:Date.now()});if(role==='user')lhChatKeepPhotos(aiHistory[aiHistory.length-1]); // v2.149.0: 写真は IndexedDB へ
     const wrap=document.getElementById('ai-messages');
     const empty=wrap.querySelector('.ai-empty');
     if(empty)empty.remove();
@@ -10664,7 +10791,7 @@ function lhAiFinish(pre,fin,names,text){
       const recent=woDates.slice(0,7).map(d=>{
         const exs=db.workouts[d]||[];
         const exDetail=exs.map(e=>{
-          const setDesc=(e.sets||[]).map(s=>{const p=[];if(s.w!=null)p.push(s.w+'kg');if(s.r!=null)p.push(s.r+'回');if(s.time!=null)p.push(s.time+'分');if(s.distance!=null)p.push(s.distance+'km');if(s.speed!=null)p.push(s.speed+'km/h');return p.join('×');}).filter(Boolean).join(', ');
+          const setDesc=(e.sets||[]).map(s=>{const p=[];if(s.w!=null)p.push(s.w+'kg');if(s.r!=null)p.push(s.r+'回');if(s.time!=null)p.push((e.category==='cardio'?lhCdMinTxt(lhCdSec(s)):s.time+'分'));if(s.incline!=null)p.push('傾斜'+s.incline+'%');if(s.l)p.push(s.l);if(s.distance!=null)p.push(s.distance+'km');if(s.speed!=null)p.push(s.speed+'km/h');return p.join('×');}).filter(Boolean).join(', ');
           return e.name+(setDesc?`[${setDesc}]`:'');
         }).join(' / ');
         return `${d}: ${exDetail}`;
@@ -10783,15 +10910,15 @@ function lhAiFinish(pre,fin,names,text){
         const set={};
         if(s.w!=null)set.w=s.w;
         if(s.r!=null)set.r=s.r;
-        if(s.time!=null)set.time=s.time;
+        if(s.time!=null){if((input.category||'')==='cardio'){set.time=Math.round(s.time*60);set.u='s';}else set.time=s.time;} // v2.149.0: 有酸素の時間は秒で持つ
         if(s.distance!=null)set.distance=s.distance;
-        if(s.speed!=null)set.speed=s.speed;
+        if(s.speed!=null)set.speed=s.speed;if(s.incline!=null)set.incline=s.incline;
         return set;
       });
       addWorkoutSets(date,input.name,input.category||'weight',sets);
       save(db);checkLevelUp();
       window._afterWorkoutLogged?.();
-      const setDesc=sets.map((s,i)=>`${i+1}セット:${s.w!=null?s.w+'kg×':''}${s.r!=null?s.r+'回':''}${s.time!=null?s.time+'分':''}${s.distance!=null?s.distance+'km':''}`).join(' / ');
+      const setDesc=sets.map((s,i)=>`${i+1}セット:${s.w!=null?s.w+'kg×':''}${s.r!=null?s.r+'回':''}${s.time!=null?(s.u==='s'?lhCdMinTxt(s.time):s.time+'分'):''}${s.distance!=null?s.distance+'km':''}`).join(' / ');
       return `「${input.name}」を記録しました（${date}）。${setDesc}`;
     }
     if(name==='update_goal_progress'){
@@ -11110,7 +11237,7 @@ function lhAiFinish(pre,fin,names,text){
       thinkingEl.innerHTML='<div class="ran-inline-state"><img class="ran-inline-img" src="assets/characters/Ran_responding.png" onerror="this.style.display=\'none\'"><span class="ran-inline-label">返答中！</span></div>';
       thinkingEl.className='ai-msg ai';
       await new Promise(r=>setTimeout(r,350));
-      let _pg=null;if(typeof lhPlanGuard==='function'){_pg=lhPlanGuard(reply,!!window._lhSavedPlan);reply=_pg.reply;}
+      let _pg=null;if(typeof lhPlanGuard==='function'){_pg=lhPlanGuard(reply,!!window._lhSavedPlan);reply=_pg.reply;}reply=lhUnitTxt(reply); // v2.149.0: 「3×10」は「3セット×10回」と見せる
       thinkingEl.innerHTML=safeHtml(reply);
       if(_pg&&_pg.plan&&typeof lhAttachPlanBtn==='function')lhAttachPlanBtn(thinkingEl,_pg.plan);
       if(typeof lhAttachRating==='function'&&!window._DEV_MODE)lhAttachRating(thinkingEl,{feature:useThinking?'think':'chat'}); // v2.133.0
@@ -12224,7 +12351,7 @@ function openExerciseHistory(name){
     let sets='';
     if(cat==='weight') sets=ex.sets.map((s,i)=>`${i+1}. ${s.w??'-'}kg×${s.r??'-'}回`).join('　');
     else if(cat==='bodyweight') sets=ex.sets.map((s,i)=>`${i+1}. ${s.r??'-'}回`).join('　');
-    else if(cat==='cardio') sets=ex.sets.map((s,i)=>`${i+1}. ${s.distance??'-'}km`).join('　');
+    else if(cat==='cardio') sets=ex.sets.map((s,i)=>`${i+1}. ${[s.l||'',s.time!=null?lhCdMinTxt(lhCdSec(s)):'',s.distance!=null?s.distance+'km':'',s.speed!=null?'時速'+s.speed+'km':'',s.incline?'傾斜'+s.incline+'%':''].filter(Boolean).join(' ')||'-'}`).join('　');
     else if(cat==='stretch') sets=ex.sets.map((s,i)=>`${i+1}. ${s.time!=null?fmtTime(s.time):'-'}`).join('　');
     const vol=calcExVol(ex);
     return {date:jpDate(date),sets:sets+(vol>0?' — '+Math.round(vol)+'kg':''),memo:''};
@@ -12750,7 +12877,7 @@ var MM_RULES=[
   [/シュラッグ/,['traps'],[]],
   [/ショルダープレス|オーバーヘッドプレス|ミリタリー|サイドレイズ|フロントレイズ|アップライトロー|アーノルド/,['shoulder'],['triceps','traps']],
   [/ヒップスラスト|グルートブリッジ|ヒップリフト|グルートキックバック/,['glutes'],['hams']],
-  [/トライセプス|プッシュダウン|フレンチプレス|スカルクラッシャー|キックバック|ライイングエクステンション|オーバーヘッドエクステンション/,['triceps'],[]],
+  [/トライセプス|プッシュダウン|プレスダウン|フレンチプレス|スカルクラッシャー|キックバック|ライイングエクステンション|オーバーヘッドエクステンション/,['triceps'],[]],
   [/ルーマニアン|RDL|スティッフ|グッドモーニング/i,['hams','glutes'],['lowback']],
   [/デッドリフト|deadlift/i,['back','lowback','glutes','hams'],['traps','forearm']],
   [/ラットプル|懸垂|チンニング|プルアップ|チンアップ|ローイング|ベントオーバー|シーテッドロー|ワンハンドロー|ケーブルロー|Tバー|プルオーバー|ロー$/,['back'],['biceps','traps']],
@@ -12964,7 +13091,7 @@ var EX_PICS={
   'ファーマーズウォーク':'<circle cx="32" cy="9" r="4.5" fill="#374151"/><g stroke="#374151" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M32 14V34M32 34L24 56M32 34L40 56M31 18L28 30M34 18L36 30"/></g><path d="M28 30V37M36 30V37" stroke="#E11D48" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="24" y="37" width="7" height="9" rx="1.5" fill="#374151"/><rect x="33" y="37" width="7" height="9" rx="1.5" fill="#374151"/><path d="M9 57H55" stroke="#9CA3AF" stroke-width="2.5" stroke-linecap="round"/>'
 };
 // 名前の言い換え（絵を共通にする）
-var EX_PIC_ALIAS=[[/腕立て|プッシュアップ/,'腕立て伏せ'],[/フェイスプル|リアレイズ|リアデルト|リバースフライ/,'フェイスプル'],[/フライ|ペックデック|ケーブルクロス/,'チェストフライ'],[/ディップス/,'ディップス'],[/ベンチ|チェストプレス|ダンベルプレス/,'ベンチプレス'],[/ラットプル|懸垂|チンニング|プルアップ|チンアップ/,'ラットプルダウン'],[/シーテッドロー|ケーブルロー|ローイングマシン/,'シーテッドロー'],[/ワンハンドロー|ベントオーバー|ダンベルロー|Tバー/,'ワンハンドロー'],[/ブルガリアン/,'ブルガリアンスクワット'],[/レッグプレス/,'レッグプレス'],[/ランジ|ステップアップ/,'ランジ'],[/スクワット/,'スクワット'],[/デッドリフト|ルーマニアン/,'デッドリフト'],[/ショルダープレス|オーバーヘッドプレス|ミリタリー|アーノルド/,'ショルダープレス'],[/サイドレイズ|フロントレイズ|ラテラル/,'サイドレイズ'],[/シュラッグ/,'シュラッグ'],[/プッシュダウン|トライセプス/,'プッシュダウン'],[/フレンチプレス|オーバーヘッドエクステンション|スカルクラッシャー|ライイングエクステンション/,'フレンチプレス'],[/ヒップスラスト/,'ヒップスラスト'],[/グルートブリッジ|ヒップリフト/,'グルートブリッジ'],[/レッグエクステンション/,'レッグエクステンション'],[/レッグカール/,'レッグカール'],[/アブローラー|腹筋ローラー/,'アブローラー'],[/サイドライイング/,''],[/レッグレイズ|ハンギング/,'レッグレイズ'],[/クランチ|シットアップ|腹筋/,'クランチ'],[/プランク/,'プランク'],[/カーフ|かかと上げ/,'カーフレイズ'],[/バックエクステンション|ハイパーエクステンション|背筋/,'バックエクステンション'],[/ファーマーズ/,'ファーマーズウォーク'],[/リストカール|リバースカール/,''],[/カール/,'アームカール']];
+var EX_PIC_ALIAS=[[/腕立て|プッシュアップ/,'腕立て伏せ'],[/フェイスプル|リアレイズ|リアデルト|リバースフライ/,'フェイスプル'],[/フライ|ペックデック|ケーブルクロス/,'チェストフライ'],[/ディップス/,'ディップス'],[/ベンチ|チェストプレス|ダンベルプレス/,'ベンチプレス'],[/ラットプル|懸垂|チンニング|プルアップ|チンアップ/,'ラットプルダウン'],[/シーテッドロー|ケーブルロー|ローイングマシン/,'シーテッドロー'],[/ワンハンドロー|ベントオーバー|ダンベルロー|Tバー/,'ワンハンドロー'],[/ブルガリアン/,'ブルガリアンスクワット'],[/レッグプレス/,'レッグプレス'],[/ランジ|ステップアップ/,'ランジ'],[/スクワット/,'スクワット'],[/デッドリフト|ルーマニアン/,'デッドリフト'],[/ショルダープレス|オーバーヘッドプレス|ミリタリー|アーノルド/,'ショルダープレス'],[/サイドレイズ|フロントレイズ|ラテラル/,'サイドレイズ'],[/シュラッグ/,'シュラッグ'],[/プッシュダウン|プレスダウン|トライセプス/,'プッシュダウン'],[/フレンチプレス|オーバーヘッドエクステンション|スカルクラッシャー|ライイングエクステンション/,'フレンチプレス'],[/ヒップスラスト/,'ヒップスラスト'],[/グルートブリッジ|ヒップリフト/,'グルートブリッジ'],[/レッグエクステンション/,'レッグエクステンション'],[/レッグカール/,'レッグカール'],[/アブローラー|腹筋ローラー/,'アブローラー'],[/サイドライイング/,''],[/レッグレイズ|ハンギング/,'レッグレイズ'],[/クランチ|シットアップ|腹筋/,'クランチ'],[/プランク/,'プランク'],[/カーフ|かかと上げ/,'カーフレイズ'],[/バックエクステンション|ハイパーエクステンション|背筋/,'バックエクステンション'],[/ファーマーズ/,'ファーマーズウォーク'],[/リストカール|リバースカール/,''],[/カール/,'アームカール']];
 function exPicKey(name){if(EX_PICS[name])return name;const a=EX_PIC_ALIAS.find(([re])=>re.test(name));return a&&a[1]?a[1]:null;}
 // 種目の絵。絵がない種目は、小さな体の図で効く部位を示す
 function exPicHtml(name,size){
@@ -13510,7 +13637,7 @@ function lhRecoveryPrompt(){
     const ds=_pmDate(-i);
     ((db.workouts&&db.workouts[ds])||[]).forEach(e=>{
       const m=mmMusclesOf(e.name),sets=e.sets||[];
-      const desc=sets.map(s=>s.w!=null?`${s.w}kg×${s.r==null?'?':s.r}`:s.r!=null?`${s.r}回`:s.time!=null?`${s.time}分`:'').filter(Boolean).join(',');
+      const desc=sets.map(s=>s.w!=null?`${s.w}kg×${s.r==null?'?':s.r}`:s.r!=null?`${s.r}回`:s.time!=null?(e.category==='cardio'?lhCdMinTxt(lhCdSec(s)):`${s.time}分`):'').filter(Boolean).join(',');
       m.main.forEach(k=>{if(parts[k])parts[k].push(`${i}日前 ${e.name} ${sets.length}セット${desc?'('+desc+')':''}`);});
       m.sub.forEach(k=>{if(parts[k])parts[k].push(`${i}日前 ${e.name}（補助で使用） ${sets.length}セット`);});
     });
@@ -13840,13 +13967,17 @@ lhHomeSlot();
 function lhParseMenu(text){
   const out={title:'',items:[],notes:[]};
   String(text||'').split('\n').map(l=>l.trim()).filter(Boolean).forEach((l,i)=>{
-    const m=l.replace(/^[・\-•\s]+/,'').match(/^(.+?)[\s　]+(\d+)\s*[×xX]\s*(.+)$/);
+    const m=l.replace(/^[・\-•\s]+/,'').match(/^(.+?)[\s　]+(\d+)\s*(?:セット)?\s*[×xX]\s*(.+)$/);
     if(m)out.items.push({name:m[1].trim(),sets:+m[2],reps:m[3].trim()});
     else if(i===0&&!out.title)out.title=l.replace(/^【|】.*$/g,'').trim()||l;
     else out.notes.push(l);
   });
   return out;
 }
+// v2.149.0: 回数に単位をつける（「8-10」→「8〜10回」。秒・分・限界まで などはそのまま）
+function lhRepsTxt(r){const t=String(r==null?'':r).trim().replace(/(\d)\s*[-~～−–]\s*(\d)/g,(m,a,b)=>a+'〜'+b);return /[回秒分]|限界|max/i.test(t)||!/\d/.test(t)?t:t.replace(/(\d)(?!.*\d)/,(m,a)=>a+'回');}
+// AIの答えの「・スクワット 3×10」を「3セット×10回」に（見せる文だけ）
+function lhUnitTxt(s){return String(s||'').replace(/^(\s*[・\-]\s*.+?[\s　])(\d+)\s*[×x]\s*(\d+(?:\s*[-~〜]\s*\d+)?)(?![\d回秒分.k])/gm,(m,a,n,r)=>`${a}${n}セット×${r}回`);}
 function _wmTool(name){for(const arr of Object.values(MM_LIB||{}))for(const [n,tool] of arr)if(n===name)return tool;return '';}
 function lhAddMenuEx(e,ds,light){
   if(!db.workouts[ds])db.workouts[ds]=[];
@@ -13875,7 +14006,7 @@ function renderWoMenu(){
     el.className='card wo-menu-card';
     el.innerHTML=`<div class="wm-head"><span class="wm-lbl">${lbl}</span>${p.items.length?`<span class="wm-count"><b>${p.items.length-left}</b>/${p.items.length}</span>`:''}<button type="button" class="wm-edit">直す</button></div>
       ${p.title?`<div class="wm-title">${esc(p.title)}</div>`:''}
-      ${p.items.length?`<ul class="wm-list">${p.items.map((it,i)=>`<li class="wm-row${done(it)?' done':''}">${typeof exPicHtml==='function'?exPicHtml(it.name,40):''}<span class="wm-nm"><b>${esc(it.name)}</b><small>${it.sets}セット × ${esc(it.reps)}${light?'（軽めの日は1セット少なく）':''}</small></span>${done(it)?'<span class="wm-ok" aria-label="記録済み">✓</span>':`<button type="button" class="wm-add" data-i="${i}" aria-label="${esc(it.name)}を記録に入れる">＋</button>`}</li>`).join('')}</ul>`:''}
+      ${p.items.length?`<ul class="wm-list">${p.items.map((it,i)=>`<li class="wm-row${done(it)?' done':''}">${typeof exPicHtml==='function'?exPicHtml(it.name,40):''}<span class="wm-nm"><b>${esc(it.name)}</b><small>${esc(lhRepsTxt(it.reps))} × ${it.sets}セット${light?'（軽めの日は1セット少なく）':''}</small></span>${done(it)?'<span class="wm-ok" aria-label="記録済み">✓</span>':`<button type="button" class="wm-add" data-i="${i}" aria-label="${esc(it.name)}を記録に入れる">＋</button>`}</li>`).join('')}</ul>`:''}
       ${p.notes.length?`<p class="wm-note">${p.notes.map(esc).join('<br>')}</p>`:''}
       ${left?`<button type="button" class="wm-all">まだの${left}種目をまとめて記録に入れる</button>`:p.items.length?'<p class="wm-done">メニューの種目はぜんぶ記録しました 💪</p>':''}`;
     const addOne=it=>{lhAddMenuEx(it,ds,light);};
@@ -14181,7 +14312,7 @@ function wsRender(){
   // v2.132.1: よく押すもの（種目の切り替え・±・できた）は下半分に。上は見るだけ
   const quick=o.cat==='weight'&&!(+p.w>0)?`<div class="ws-quick">${[20,30,40,50,60,80].map(v=>`<button type="button" data-qw="${v}">${v}</button>`).join('')}<span>kg</span></div>`:'';
   root.innerHTML=`<div class="ws-top">
-      <div class="ws-head">${typeof exPicHtml==='function'?exPicHtml(o.name,44):''}<div class="ws-title"><b>${esc(o.name)}</b><small>${o.sets}セット${o.reps?` × ${esc(o.reps)}`:''}</small></div></div>
+      <div class="ws-head">${typeof exPicHtml==='function'?exPicHtml(o.name,44):''}<div class="ws-title"><b>${esc(o.name)}</b><small>${o.reps?`${esc(lhRepsTxt(o.reps))} × `:''}${o.sets}セット</small></div></div>
       ${prev}
       ${rows?`<ol class="ws-sets">${rows}</ol>`:''}
       ${left<=0?`<div class="ws-clear">${esc(o.name)} クリア！${hasNext?'<button type="button" class="ws-next" data-act="next">次の種目へ ›</button>':''}</div>`:''}
@@ -14802,7 +14933,7 @@ function lhDayRecordsText(ds){
   const dm=(db.meals||{})[ds]||{};
   const meals=Object.keys(ML).map(k=>{const it=dm[k]||[];if(!it.length)return `${ML[k]}: 記録なし`;return `${ML[k]}: `+it.map(i=>`${i.name}${i.kcal?`(${i.kcal}kcal${pid&&i.nutrients&&i.nutrients[pid]!=null?`・たんぱく質${i.nutrients[pid]}g`:''})`:''}`).join('、');}).join('\n');
   const ms=lhMealScore(ds);
-  const wo=((db.workouts||{})[ds]||[]).map(e=>`${e.name} `+(e.sets||[]).map(s=>[s.w!=null?s.w+'kg':'',s.r!=null?s.r+'回':'',s.time!=null?s.time+'分':''].filter(Boolean).join('×')).join(', ')).join('\n')||'記録なし';
+  const wo=((db.workouts||{})[ds]||[]).map(e=>`${e.name} `+(e.sets||[]).map(s=>[s.w!=null?s.w+'kg':'',s.r!=null?s.r+'回':'',s.time!=null?(e.category==='cardio'?lhCdMinTxt(lhCdSec(s)):s.time+'分'):''].filter(Boolean).join('×')).join(', ')).join('\n')||'記録なし';
   const sl=(db.sleep||{})[ds]||{},ss=lhSleepScore(ds);
   const hl=(db.health||{})[ds]||{};
   const mp=(db.mealPlans||{})[ds]||{},tm=(db.trainingMenus||{})[ds];
@@ -16807,6 +16938,99 @@ function lhArtApply(){
 }
 (function(){var cb=document.getElementById('lh-art-ck');if(cb)cb.addEventListener('change',function(){lhArtSet(this.checked);});})();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',lhArtApply);else lhArtApply();
+// ── 有酸素のおすすめメニューとやり方（v2.149.0・2026-12-11） ──
+// オーナー:「有酸素を保存する際も、おすすめのメニューややり方を表示してほしい。『時速4km 傾斜10で1分、時速10km…』」
+//  ・記録の「🏃有酸素」を選ぶと、マシン（場所）ごとのおすすめを、速さ・傾斜・時間・くり返しの数字で出す。［この内容で記録］で時間と距離まで入る
+//  ・強さは、経験（healthProfile.exp）・今日の判断・体調・けがの記録で選ぶ
+// 保存の形: {u:'s', time:秒, distance, speed, incline, l:'何をしたか'}。u:'s' は時間が秒で入っている印（前は AI が分で入れていた）
+// ※トップレベルに const/let を置かない
+var LH_CD_PLACE=[['tm','ランニングマシン'],['out','外を走る・歩く'],['bike','バイク'],['etc','そのほか']];
+// steps: [名前, 分, 時速km|null, 傾斜%|null, 強さの言葉]。rep がある時は、その間のステップを rep 回くり返す
+// v: 経験ごとの数字（0=はじめて・1=半年以上・2=2年以上）
+var LH_CD=[
+  {id:'hill',p:'tm',t:'坂道ウォーク＋ラン',tag:'短い時間でしっかり',lv:1,
+    b:v=>({pre:[['ウォームアップ',5,5,1,'楽に話せる']],rep:[6,8,10][v],in:[['坂道を歩く',1,4,[6,10,10][v],'息が少しはずむ'],['平らで走る',1,[7,10,12][v],1,'短い言葉なら話せる']],post:[['クールダウン',4,4,0,'息を整える']]}),
+    how:['手すりは、つかまらずに軽く触れるくらいに','傾斜が変わり終わってから、速さを変える','きつい時は、走る速さを時速1km下げる。回数はそのまま']},
+  {id:'incline',p:'tm',t:'傾斜ウォーク',tag:'走らずに脂肪を使う',lv:0,
+    b:v=>({pre:[['平らで歩く',3,4.5,1,'楽に話せる']],in:[['傾斜をつけて歩く',[20,25,30][v],[4.5,4.8,4.8][v],[5,8,12][v],'息がはずむが話せる']],post:[['クールダウン',3,4,0,'息を整える']]}),
+    how:['手すりを持つと楽になりすぎるので、腕を振る','かかとから着いて、お尻で押す','ふくらはぎが張る時は傾斜を2下げる']},
+  {id:'easyrun',p:'tm',t:'ゆっくり長く',tag:'体力の土台',lv:0,
+    b:v=>({pre:[['歩く',3,5,1,'楽に話せる']],in:[[['速歩き','ゆっくり走る','ゆっくり走る'][v],[25,30,40][v],[5.8,7.5,9][v],1,'会話できる']],post:[['歩く',3,4.5,0,'息を整える']]}),
+    how:['「会話できる速さ」を守る。息が切れたら時速0.5km下げる','傾斜1%にすると、外を走るのに近くなる']},
+  {id:'4x4t',p:'tm',t:'4分×4本',tag:'持久力を伸ばす',lv:2,hard:1,
+    b:v=>({pre:[['ゆっくり走る',8,[6,8,9][v],1,'会話できる']],rep:4,in:[['速く走る',4,[8,10.5,12.5][v],1,'話すのがきつい'],['軽く流す',3,[5,6,7][v],1,'息を整える']],post:[['歩く',3,4.5,0,'息を整える']]}),
+    how:['速い4分は「最後まで同じ速さで走りきれる」上限で','週1〜2回まで。脚の日の前日は避ける']},
+  {id:'walkrun',p:'out',t:'走る・歩くの交互',tag:'はじめての人に',lv:0,
+    b:v=>({pre:[['歩く',5,null,null,'楽に話せる']],rep:8,in:[['ゆっくり走る',[1,2,3][v],null,null,'会話できる'],['歩く',[2,1,1][v],null,null,'息を整える']],post:[['歩く',3,null,null,'息を整える']]}),
+    how:['走る速さは、早歩きより少し速いくらいで十分','楽になったら、走る時間を1分ずつのばす']},
+  {id:'jog',p:'out',t:'ゆっくりジョグ',tag:'体力の土台',lv:1,
+    b:v=>({pre:[['歩く',3,null,null,'楽に話せる']],in:[['ジョグ',[20,30,40][v],null,null,'会話できる']],post:[['歩く',3,null,null,'息を整える']]}),
+    how:['歩幅は小さく、足は体の真下に着く','会話できる速さを守る']},
+  {id:'fastwalk',p:'out',t:'速歩き',tag:'ひざにやさしい',lv:0,easy:1,
+    b:v=>({in:[['速歩き',[20,30,40][v],null,null,'息がはずむが話せる']]}),
+    how:['いつもより大また・腕を振って歩く','10分ずつに分けてもよい']},
+  {id:'bikeez',p:'bike',t:'軽い負荷で長く',tag:'脚の疲れを残しにくい',lv:0,easy:1,
+    b:v=>({pre:[['軽くこぐ',3,null,null,'楽に話せる']],in:[['1分80〜90回転でこぐ',[20,30,40][v],null,null,'会話できる']],post:[['軽くこぐ',3,null,null,'息を整える']]}),
+    how:['サドルは、ペダルがいちばん下の時にひざが少し曲がる高さ','回転が落ちるなら負荷を1つ下げる']},
+  {id:'bikehi',p:'bike',t:'30秒ダッシュ',tag:'短い時間でしっかり',lv:1,hard:1,
+    b:v=>({pre:[['軽くこぐ',5,null,null,'楽に話せる']],rep:[6,8,10][v],in:[['負荷を上げて速くこぐ',.5,null,null,'話せない'],['軽くこぐ',1.5,null,null,'息を整える']],post:[['軽くこぐ',5,null,null,'息を整える']]}),
+    how:['1本目は8割の力で。最後の2本で出しきる','週1〜2回まで。脚の日の前日は避ける']},
+  {id:'ellip',p:'etc',t:'クロストレーナー',tag:'ひざにやさしい',lv:0,easy:1,
+    b:v=>({pre:[['軽く',3,null,null,'楽に話せる']],in:[['一定の速さで',[15,25,30][v],null,null,'息がはずむが話せる']],post:[['軽く',3,null,null,'息を整える']]}),
+    how:['かかとを浮かせない','腕でも押し引きすると全身を使える']},
+  {id:'row',p:'etc',t:'ローイング',tag:'背中と脚も使う',lv:1,
+    b:v=>({pre:[['軽くこぐ',5,null,null,'楽に話せる']],rep:[4,5,6][v],in:[['しっかりこぐ',2,null,null,'短い言葉なら話せる'],['軽くこぐ',1,null,null,'息を整える']],post:[['軽くこぐ',3,null,null,'息を整える']]}),
+    how:['脚で押す → 体を起こす → 腕で引く の順','背中を丸めない。1分に22〜26回の速さ']},
+  {id:'stair',p:'etc',t:'階段マシン',tag:'お尻と脚に効く',lv:1,
+    b:v=>({pre:[['ゆっくり',3,null,null,'楽に話せる']],in:[['一定の速さで上る',[10,15,20][v],null,null,'息がはずむが話せる']],post:[['ゆっくり',2,null,null,'息を整える']]}),
+    how:['手すりに体重をかけない','足の裏全体で踏む']}
+];
+function lhCdLevel(){const e=((db.settings||{}).healthProfile||{}).exp;return e==='gt2y'?2:e==='6m2y'?1:0;}
+// 時間を秒で（前に AI が分で入れた分は、3分未満の数字で見分ける）
+function lhCdSec(s){const t=s&&s.time;if(t==null||t==='')return null;return s.u==='s'||t>=180?+t:+t*60;}
+function lhCdMinTxt(sec){const m=sec/60;return m<1?`${Math.round(sec)}秒`:`${Math.round(m*10)/10}分`;}
+function _cdSpec(x){return [x[2]!=null?`時速${x[2]}km`:'',x[3]!=null?`傾斜${x[3]}%`:''].filter(Boolean).join('・');}
+function lhCdMin(b){return Math.round((b.pre||[]).concat(b.post||[]).reduce((a,x)=>a+x[1],0)+b.in.reduce((a,x)=>a+x[1],0)*(b.rep||1));}
+// おすすめの順に並べる。強いものは、体調・けが・寝不足・脚の疲れがある日には出さない
+function lhCardioPicks(place){
+  const lv=lhCdLevel();let tp=null;try{tp=lhTodayPlan();}catch(e){}
+  const careful=typeof _hpCareful==='function'&&_hpCareful(),weak=!!(tp&&(tp.sick||tp.intens==='light')),legs=!!(tp&&tp.recov.includes('脚')),goal=((db.settings||{}).healthProfile||{}).purposes||[];
+  const L=LH_CD.filter(c=>c.p===place&&c.lv<=lv+1&&!((careful||weak||legs)&&c.hard)&&!(careful&&!c.easy&&c.id!=='incline'&&c.id!=='walkrun'));
+  const sc=c=>(c.lv===lv?2:0)+((weak||legs||careful)?(c.easy?4:c.lv===0?2:0):0)+(goal.includes('lose')&&(c.id==='incline'||c.id==='hill')?2:0)+(lv>0&&c.id==='hill'&&!weak&&!legs?2:0);
+  const why=careful?'けがや健康チェックの記録があるので、軽いものだけ出しています。痛みがある時はやめて、医師に相談してください':weak?'今日は軽めがおすすめの日なので、軽いものを先に出しています':legs?'脚が回復中なので、軽いものを先に出しています':'';
+  return {L:L.sort((a,b)=>sc(b)-sc(a)),lv:careful||weak?0:lv,why};
+}
+function lhCardioSets(b){
+  const one=(x,n)=>{const sec=Math.round(x[1]*60*n);return {u:'s',time:sec,distance:x[2]!=null?Math.round(x[2]*sec/36)/100:null,speed:x[2],incline:x[3],l:x[0]+(n>1?`（${lhCdMinTxt(x[1]*60)}×${n}回）`:'')};};
+  return [...(b.pre||[]).map(x=>one(x,1)),...b.in.map(x=>one(x,b.rep||1)),...(b.post||[]).map(x=>one(x,1))];
+}
+function lhCardioAdd(id,lv){
+  const c=LH_CD.find(x=>x.id===id);if(!c)return;
+  const ds=st.woDate||todayStr(),pl=LH_CD_PLACE.find(x=>x[0]===c.p)[1];
+  addWorkoutSets(ds,c.p==='etc'?c.t:`${pl}：${c.t}`,'cardio',lhCardioSets(c.b(lv)));
+  save(db);renderWo();window._missionHook?.('log_workout');checkLevelUp();
+  showToast('記録に入れました。ちがうところは数字を直してね');
+  setTimeout(()=>{const a=document.querySelectorAll('#wo-list .ex-card');a[a.length-1]?.scrollIntoView({behavior:'smooth',block:'center'});},100);
+}
+function _cdStepsHtml(b){
+  const row=x=>`<li><b>${esc(x[0])}</b><span class="cd-v">${lhCdMinTxt(x[1]*60)}${_cdSpec(x)?`<em>${_cdSpec(x)}</em>`:''}</span><small>${esc(x[4])}</small></li>`;
+  return `<ol class="cd-steps">${(b.pre||[]).map(row).join('')}${b.rep?`<li class="cd-rep"><div>下の${b.in.length}つを <b>${b.rep}回</b> くり返す</div><ol>${b.in.map(row).join('')}</ol></li>`:b.in.map(row).join('')}${(b.post||[]).map(row).join('')}</ol>`;
+}
+function renderCardioPanel(){
+  const el=document.getElementById('wo-cardio');if(!el)return;
+  const on=woCatSel==='cardio';el.hidden=!on;if(!on){el.innerHTML='';return;}
+  const pl=window._cdPlace||(db.settings||{}).cardioPlace||(((db.settings||{}).healthProfile||{}).place==='home'?'out':'tm'),P=lhCardioPicks(pl);
+  el.innerHTML=`<div class="cd-h">おすすめの有酸素メニュー</div>
+    <div class="cd-pl">${LH_CD_PLACE.map(([k,n])=>`<button type="button" class="${k===pl?'on':''}" data-pl="${k}">${n}</button>`).join('')}</div>
+    ${P.why?`<p class="cd-why">${esc(P.why)}</p>`:''}
+    ${P.L.map((c,i)=>{const b=c.b(P.lv);return `<details class="cd-card"${i===0?' open':''}><summary><span class="cd-t"><b>${esc(c.t)}</b><small>${esc(c.tag)}</small></span><span class="cd-min">${lhCdMin(b)}分</span></summary>
+      ${_cdStepsHtml(b)}<div class="cd-how"><b>やり方</b><ul>${c.how.map(h=>`<li>${esc(h)}</li>`).join('')}</ul></div>
+      <button type="button" class="cd-add" data-cd="${c.id}">この内容で記録する</button></details>`;}).join('')}
+    <p class="cd-note">${pl==='tm'?'傾斜はマシンの表示の数字（%）です。':''}健康のための目安は、息がはずむくらいの運動を週150分（WHO 2020）。筋トレと同じ日は、筋トレのあとに。胸の痛み・めまいが出たらすぐやめてください</p>`;
+  el.querySelectorAll('[data-pl]').forEach(x=>x.onclick=()=>{window._cdPlace=x.dataset.pl;db.settings.cardioPlace=x.dataset.pl;save(db);renderCardioPanel();});
+  el.querySelectorAll('[data-cd]').forEach(x=>x.onclick=()=>lhCardioAdd(x.dataset.cd,P.lv));
+}
+document.querySelectorAll('.wo-cat-btn').forEach(b=>b.addEventListener('click',()=>{try{renderCardioPanel();}catch(e){console.error('cardio',e);}}));
 // ── ホームの主役「今日のおすすめ」（v2.148.0・2026-12-11） ──
 // オーナー:「今日の筋トレメニュー、食事メニューやタイミング、睡眠時間のおすすめなどの情報は大きく表示したい。これがこのアプリの最大の特徴」
 //  ・3枚の大きなカード: トレーニング（種目・回数・前回の重さまで）／食事（次の1食を大きく・3食の時刻と量）／睡眠（布団に入る時刻 → 起きる時刻）
@@ -16837,7 +17061,8 @@ function lhMealSchedule(){
   const di=Math.max(lu+240,Math.min(r15(lu+390),r15(bed-180)));
   const n=typeof lhNotifySettings==='function'?lhNotifySettings():{},gym=n.gym?_tpMin(n.gymTime):null;
   const tg=typeof _pmTarget==='function'?_pmTarget():null,plan=(db.mealPlans||{})[ds]||{},dm=(db.meals||{})[ds]||{},pid=_pmProtId();
-  const base=noBf?{lunch:.45,dinner:.55}:{breakfast:.25,lunch:.35,dinner:.4};
+  // v2.149.0: 朝を食べない人は2食に寄せすぎず、間食に分ける（夕食だけで2,200kcalのような出し方をしない）
+  const base=noBf?{lunch:.38,dinner:.42}:{breakfast:.25,lunch:.35,dinner:.4};let snack=null;
   const L=[['breakfast','朝食',bf],['lunch','昼食',lu],['dinner','夕食',di]].filter(([k])=>base[k]||(dm[k]||[]).length).map(([k,n2,t])=>{
     const its=dm[k]||[],done=its.length>0;
     return {k,n:n2,t,done,kcal:its.reduce((a,i)=>a+(+i.kcal||0),0),p:Math.round(its.reduce((a,i)=>a+(+(i.protein!=null?i.protein:pid&&i.nutrients?i.nutrients[pid]:0)||0),0)),missed:!done&&cur>t+150,menu:plan[k]?_mpName(plan[k]):'',share:base[k]||0};
@@ -16847,11 +17072,15 @@ function lhMealSchedule(){
   if(tg){
     const todo=L.filter(x=>!x.done&&!x.missed),sum=todo.reduce((a,x)=>a+x.share,0);
     const used=(f,tot)=>L.reduce((a,x)=>a+(x.done?x[f]:x.missed?tot*x.share:0),0);
-    const lk=Math.max(0,tg.kcal-snK-used('kcal',tg.kcal)),lp=Math.max(0,tg.protein-snP-used('p',tg.protein)),cap=(v,b)=>Math.max(b*.6,Math.min(b*1.3,v));
+    const lk=Math.max(0,tg.kcal-snK-used('kcal',tg.kcal)),lp=Math.max(0,tg.protein-snP-used('p',tg.protein)),cap=(v,b)=>Math.max(b*.6,Math.min(b*1.15,v));
     todo.forEach(x=>{x.tk=Math.round(cap(lk*x.share/sum,tg.kcal*x.share)/50)*50;x.tp=Math.round(cap(lp*x.share/sum,tg.protein*x.share)/5)*5;});
+    // 3食に入りきらない分は間食に（1日の目標の2割まで）。時刻は昼と夕の間、過ぎていれば夕食の2時間後（寝る1時間前まで）
+    const rk=lk-todo.reduce((a,x)=>a+x.tk,0),rp=lp-todo.reduce((a,x)=>a+x.tp,0),a1=lu+195;
+    const at=cur<=a1+60&&a1<=di-90?a1:di+120<=bed-60&&cur<=di+180?di+120:null;
+    if(rk>=150&&at!=null)snack={k:'snack',n:'間食',t:at,done:false,missed:false,menu:plan.snack?_mpName(plan.snack):'',kcal:0,p:0,tk:Math.round(Math.min(rk,tg.kcal*.2)/50)*50,tp:Math.round(Math.max(0,Math.min(rp,tg.protein*.25))/5)*5};
   }
-  const next=L.find(x=>!x.done&&!x.missed)||null;
-  return {ds,L,next,tg,gym,cur,total:{kcal:L.reduce((a,x)=>a+x.kcal,0)+snK,p:Math.round(L.reduce((a,x)=>a+x.p,0)+snP)}};
+  const R=(snack?L.concat(snack):L.slice()).sort((a,b)=>a.t-b.t),next=R.find(x=>!x.done&&!x.missed)||null;
+  return {ds,L,R,snack,next,tg,gym,cur,total:{kcal:L.reduce((a,x)=>a+x.kcal,0)+snK,p:Math.round(L.reduce((a,x)=>a+x.p,0)+snP)}};
 }
 // トレーニングと食事の間の話（時刻を決めている日だけ時刻で言う）
 function lhMealTrainNote(m,tp){
@@ -16885,6 +17114,11 @@ function lhSuggestMenu(areas){
 function lhMenuTextOf(s){return `【${s.title}】\n`+s.items.map(e=>`${e.name} ${e.sets}×${e.reps}`).join('\n');}
 function _hpWeight(name){const p=woPrevSession(name,todayStr()),w=p?Math.max(0,...(p.ex.sets||[]).map(s=>+s.w||0)):0;return w?w+'kg':'';}
 
+// 今日の重さ: トレーニングの画面に最初から入る重さと同じ（wsNextSet）。軽めの日で重さが自動で下がらない時は出さず、前回だけ見せる
+function _hpToday(it,tp){
+  try{const on=lhLightInfo().on;if(tp.intens==='light'&&!on)return 0;const o={name:it.name,cat:wsCat(it.name,it.reps),sets:it.sets,reps:it.reps};return o.cat==='weight'?+wsNextSet(o).w||0:0;}catch(e){return 0;}
+}
+
 // ── カード ──
 function lhHomeTrainCard(tp,bodySvg,trainSub){
   const t=todayStr(),recs=(db.workouts||{})[t]||[],menu=tp.menu?lhParseMenu(tp.menu):null;
@@ -16897,8 +17131,8 @@ function lhHomeTrainCard(tp,bodySvg,trainSub){
     if(sug)items=sug.items;
     if(!items.length&&tp.mode!=='swap'&&menu)free=menu.notes.slice(0,3).join('／');
   }
-  const rows=items.slice(0,6).map(it=>{const w=it.txt?'':_hpWeight(it.name);return `<li${it.ok?' class="ok"':''}>${typeof exPicHtml==='function'?exPicHtml(it.name,34):''}<b>${esc(it.name)}</b><span>${it.txt?esc(it.txt):`${it.sets}×${esc(it.reps)}${w?`<small>前回 ${w}</small>`:''}`}</span></li>`;}).join('')+(items.length>6?`<li class="more">ほか${items.length-6}種目</li>`:'');
-  const sub=tp.mode==='rest'?(tp.sick?'体調を優先':'食事と睡眠で回復'):tp.mode==='done'?'おつかれさまです。あとは食事と睡眠':tp.mode==='swap'?'予定の部位は回復中':`調子${tp.score}・${tp.intens==='light'?tp.intensText:!(items.length?items:Object.values(db.workouts||{}).flat()).some(it=>_hpWeight(it.name))?'10回をきれいにできる強さで':tp.intens==='push'?'前回すべてできた種目は重さを上げる':'前回と同じ重さで'}`;
+  const rows=items.slice(0,6).map(it=>{const w=it.txt?'':_hpWeight(it.name),kg=w?_hpToday(it,tp):0;return `<li${it.ok?' class="ok"':''}>${typeof exPicHtml==='function'?exPicHtml(it.name,34):''}<div class="hp-exm"><b>${esc(it.name)}</b><span>${it.txt?esc(it.txt):`${kg?`<em>${kg}kg</em> × `:''}${esc(lhRepsTxt(it.reps))} × ${it.sets}セット`}</span>${w?`<small>前回 ${w}${kg&&kg+'kg'!==w?`（${kg>parseFloat(w)?'前回できたので上げる':'今日は軽め'}）`:''}</small>`:''}</div></li>`;}).join('')+(items.length>6?`<li class="more">ほか${items.length-6}種目</li>`:'');
+  const sub=tp.mode==='rest'?(tp.sick?'体調を優先':'食事と睡眠で回復'):tp.mode==='done'?'おつかれさまです。あとは食事と睡眠':tp.mode==='swap'?'予定の部位は回復中':`調子${tp.score}・${tp.intens==='light'?tp.intensText:!(items.length?items:Object.values(db.workouts||{}).flat()).some(it=>_hpWeight(it.name))?'10回をきれいにできる強さで':tp.intens==='push'?'重さを上げてもいい日':'いつもの強さで'}`;
   const ask=!items.length&&tp.mode!=='rest'&&tp.mode!=='done',noM=!tp.menu||tp.mode==='swap';
   window._hpSug=sug;
   return `<section class="hp-card hh-today${tp.mode==='rest'?' rest':''}" id="hh-today">
@@ -16908,12 +17142,12 @@ function lhHomeTrainCard(tp,bodySvg,trainSub){
   </section>`;
 }
 function lhHomeMealCard(tp){
-  const m=lhMealSchedule(),n=m.next,tg=m.tg,pct=(a,b)=>Math.min(100,Math.round(a/b*100)),us=n?lhUsualMeals(n.k)[0]:null,note=lhMealTrainNote(m,tp),any=m.L.some(x=>x.menu);
+  const m=lhMealSchedule(),n=m.next,tg=m.tg,pct=(a,b)=>Math.min(100,Math.round(a/b*100)),us=n&&n.k!=='snack'?lhUsualMeals(n.k)[0]:null,note=lhMealTrainNote(m,tp),any=m.L.some(x=>x.menu);
   const late=n&&m.cur>n.t+20;
   return `<section class="hp-card hh-meal" id="hp-meal">
     <div class="hp-lbl">今日の食事とタイミング</div>
     ${n?`<div class="hp-big"><span class="hp-time">${late?'今から':_tpHM(n.t)}</span>${n.n}</div>${n.menu?`<div class="hp-menu">${esc(n.menu)}</div>`:us?`<div class="hp-menu">いつもの：${esc(us.label)}</div>`:''}${n.tk?`<div class="hp-sub">目安 <b>${n.tk.toLocaleString()}kcal</b>・たんぱく質 <b>${n.tp}g</b></div>`:''}`:`<div class="hp-big">${m.L.every(x=>x.done)?'今日の食事は記録済み':'食事はここまで'}</div><div class="hp-sub">${m.cur>=1260?'寝る前の3時間は、食べるなら軽めに':'足りない分は間食で'}</div>`}
-    <ul class="hp-meals">${m.L.map(x=>`<li class="${x.done?'ok':x===n?'next':''}"><button type="button" data-ml="${x.k}"><span class="hp-mt">${_tpHM(x.t)}</span><b>${x.n}</b><span class="hp-mm">${x.done?'':esc(x.menu)||''}</span><span class="hp-mv">${x.done?`✓ ${x.kcal?x.kcal.toLocaleString()+'kcal':'記録済み'}`:x.missed?'未記録':x.tk?`${x.tk.toLocaleString()}kcal・P${x.tp}g`:'記録する'}</span></button></li>`).join('')}</ul>
+    <ul class="hp-meals">${m.R.map(x=>`<li class="${x.done?'ok':x===n?'next':''}"><button type="button" data-ml="${x.k}"><span class="hp-mt">${_tpHM(x.t)}</span><b>${x.n}</b><span class="hp-mm">${x.done?'':esc(x.menu)||''}</span><span class="hp-mv">${x.done?`✓ ${x.kcal?x.kcal.toLocaleString()+'kcal':'記録済み'}`:x.missed?'未記録':x.tk?`${x.tk.toLocaleString()}kcal<small>たんぱく質 ${x.tp}g</small>`:'記録する'}</span></button></li>`).join('')}</ul>
     ${tg?`<div class="hp-bars"><div><span>カロリー</span><i><em style="width:${pct(m.total.kcal,tg.kcal)}%"></em></i><b>${m.total.kcal.toLocaleString()}<small>/${tg.kcal.toLocaleString()}kcal</small></b></div><div><span>たんぱく質</span><i><em style="width:${pct(m.total.p,tg.protein)}%"></em></i><b>${m.total.p}<small>/${tg.protein}g</small></b></div></div>`:''}
     ${note?`<p class="hp-note">${esc(note)}</p>`:''}
     <div class="hp-btns">${any?'':'<button type="button" class="hh-td-more" id="hp-askml">AIに献立を考えてもらう</button>'}${tg?'':'<button type="button" class="hh-td-more" id="hp-body">体のことを入れて目安を出す</button>'}<button type="button" class="hh-td-more" data-go="meals">食事の記録 ›</button></div>
