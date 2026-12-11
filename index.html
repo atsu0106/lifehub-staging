@@ -1399,19 +1399,6 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 
 /* ── v2.100.0 ストイックモード（赤と黒） ── */
 /* v2.102.0: ライト（白・黒・赤）とナイト（黒・白・赤）。設定のテーマに従う */
-:root[data-stoic]{--bg:#F5F5F5;--surface:#FFFFFF;--surface2:#EDEDED;--fg:#0A0A0A;--fg2:#525252;--fg3:#A3A3A3;--accent:#D90F1F;--accent-bg:#FDE8EA;--accent-fg:#B00C19;--border:#E5E5E5;--ok:#D90F1F;--shadow:0 1px 2px rgba(0,0,0,.06);color-scheme:light;}
-@media (prefers-color-scheme:dark){:root[data-stoic]:not([data-theme="light"]){--bg:#000;--surface:#0c0c0c;--surface2:#171717;--fg:#F2F2F2;--fg2:#A3A3A3;--fg3:#5C5C5C;--accent:#E11D2E;--accent-bg:#2A070B;--accent-fg:#FF5A66;--border:#262626;--ok:#E11D2E;--shadow:none;color-scheme:dark;}}
-:root[data-stoic][data-theme="dark"]{--bg:#000;--surface:#0c0c0c;--surface2:#171717;--fg:#F2F2F2;--fg2:#A3A3A3;--fg3:#5C5C5C;--accent:#E11D2E;--accent-bg:#2A070B;--accent-fg:#FF5A66;--border:#262626;--ok:#E11D2E;--shadow:none;color-scheme:dark;}
-:root[data-stoic] body{background:var(--bg);}
-:root[data-stoic] #tab-cal.on{display:flex;flex-direction:column;}
-:root[data-stoic] #tab-cal>*{order:1;}
-:root[data-stoic] #stoic-today{order:0;}
-:root[data-stoic] #ai-brief-card{order:3;background:transparent;border:0;border-top:1px solid var(--border);border-radius:0;box-shadow:none;}
-:root[data-stoic] #ai-brief-card img,:root[data-stoic] #ai-fab img,:root[data-stoic] .ai-empty img,:root[data-stoic] .ran-inline-img,:root[data-stoic] #ai-chat-title img,:root[data-stoic] .aic-head img{display:none!important;}
-:root[data-stoic] #daily-mission-card,:root[data-stoic] #streak-card,:root[data-stoic] #goal-card,:root[data-stoic] #health-advice-card,:root[data-stoic] #trend-card,:root[data-stoic] #training-start-btn,:root[data-stoic] .training-schedule-btn,:root[data-stoic] #home-tasks-card,:root[data-stoic] #ml-video-card,:root[data-stoic] #sl-video-card,
-:root[data-stoic] #tab-cal .cal-toolbar,:root[data-stoic] #tab-cal .cal-search-row,:root[data-stoic] #cal-filter-row,:root[data-stoic] #cal-grid,:root[data-stoic] #week-view,:root[data-stoic] #search-results,:root[data-stoic] #day-lbl,:root[data-stoic] #ev-list,:root[data-stoic] #clarify-view,:root[data-stoic] #clarify-tasks,:root[data-stoic] #fab-float{display:none!important;}
-:root[data-stoic] .ai-fab{background:#E11D2E;box-shadow:none;}
-:root[data-stoic] .hdr-logo{color:var(--fg);}
 .stoic-today{padding:18px 16px 8px;}
 .sk-head{display:flex;justify-content:space-between;align-items:baseline;}
 .sk-title{font-size:20px;font-weight:800;letter-spacing:.02em;color:var(--fg);}
@@ -1703,8 +1690,7 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 :root[data-theme="dark"]{--hh-train:#3B2418;--hh-train-b:#9A3412;--hh-ready:#25234A;--hh-ready-b:#4338CA;--hh-meal:#3A3217;--hh-sleep:#2B2550;--hh-weight:#15321F;}
 .home-hero{margin:10px 12px 4px;display:flex;flex-direction:column;gap:10px;}
 .home-hero[hidden]{display:none;}
-:root[data-stoic] #home-hero{display:none!important;}
-:root:not([data-stoic]) body.has-hero #mm-home-card,:root:not([data-stoic]) body.has-hero #training-start-btn,:root:not([data-stoic]) body.has-hero .training-schedule-btn{display:none!important;}
+body.has-hero #mm-home-card,body.has-hero #training-start-btn,body.has-hero .training-schedule-btn{display:none!important;}
 .hh-status{display:flex;gap:6px;flex-wrap:wrap;}
 .hh-pill{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:12px;font-weight:700;color:var(--fg2);position:relative;overflow:hidden;}
 .hh-pill b{font-size:15px;color:var(--fg);}
@@ -1881,7 +1867,6 @@ body.no-profiles #prof-btn,body.no-profiles #dr-acct,body.no-profiles #st-sec-se
 :root{--bd-tint:#FFF6EC;--bd-tint-b:#FBD9B5;}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bd-tint:#2A2233;--bd-tint-b:#4B3B5C;}}
 :root[data-theme="dark"]{--bd-tint:#2A2233;--bd-tint-b:#4B3B5C;}
-:root[data-stoic] #hh-buddy,:root[data-stoic] .lh-bd-pop,:root[data-stoic] .fb-bd,:root[data-stoic] .bd-te,:root[data-stoic] #mo-buddy{display:none!important;}
 .bd-face{position:relative;display:inline-flex;align-items:flex-end;justify-content:center;flex:none;}
 .bd-face img{width:100%;height:100%;object-fit:contain;object-position:bottom;display:block;}
 .bd-mk{position:absolute;top:-2px;right:-4px;font-style:normal;font-size:16px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.15));}
@@ -2127,7 +2112,7 @@ html.kb-open body{padding-bottom:var(--kb,0px);}
 .ai-sg{flex:0 0 auto;max-width:78%;white-space:normal;text-align:left;padding:8px 12px;border-radius:14px;border:1px solid var(--border);background:var(--card,#fff);color:var(--fg);font-size:12.5px;line-height:1.45;cursor:pointer;}
 
 /* ── v2.131.0 ホームの整理: 今日のことだけ・ほぼ1画面 ── */
-:root:not([data-stoic]) body.has-hero #stoic-today,:root:not([data-stoic]) body.has-hero #streak-home{display:none!important;}
+body.has-hero #stoic-today,body.has-hero #streak-home{display:none!important;}
 .slot-wait{display:none!important;}
 .home-ai{margin:10px 12px 0;background:var(--surface);border-radius:14px;border-left:3px solid var(--accent);overflow:hidden;}
 .home-ai:not(:has(>:not([hidden]))){display:none;}
@@ -2136,7 +2121,6 @@ html.kb-open body{padding-bottom:var(--kb,0px);}
 .home-ai>.ai-suggest-card .ais-head{display:none;}
 .home-ai>.ai-suggest-card.teaser{border-top:1px solid var(--border);}
 .home-ai .ais-main b{font-size:14px;}
-:root[data-stoic] #home-ai{order:3;background:transparent;border-left:0;border-top:1px solid var(--border);border-radius:0;}
 button.hh-pill{font:inherit;font-size:12px;font-weight:700;cursor:pointer;}
 .hh-small.ok{box-shadow:inset 0 0 0 2px var(--ok,#22c55e);}
 .hh-ok{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-left:2px;border-radius:50%;background:var(--ok,#22c55e);color:#fff;font-size:11px;vertical-align:1px;}
@@ -2429,7 +2413,6 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 
 /* v2.148.0 ホームの主役「今日のおすすめ」（トレーニング・食事・睡眠の大きな3枚） */
 #tab-cal>.sl-ask{margin:10px 12px 0;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:14px;background:var(--surface);}
-:root[data-stoic] #tab-cal>.sl-ask{order:3;}
 .hp-card{position:relative;overflow:hidden;border-radius:22px;padding:16px;color:var(--fg);text-align:left;}
 .hp-lbl{display:block;font-size:13px;font-weight:800;color:var(--fg2);position:relative;z-index:1;}
 .hp-big{display:block;position:relative;z-index:1;margin-top:4px;font-size:clamp(23px,6.8vw,30px);font-weight:800;line-height:1.28;overflow-wrap:anywhere;}
@@ -3110,18 +3093,6 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
       <div class="st-sec">外観</div>
       <div class="st-card">
         <div class="st-row st-row-toggle">
-          <span class="st-ic" style="background:#111;">⬛</span>
-          <div style="flex:1;">
-            <div class="st-label">ストイックモード</div>
-            <div style="font-size:11px;color:var(--fg3);margin-top:1px;">赤・黒・白のシンプルな画面で「今日やること」だけ。キャラ・連続記録・おすすめ動画を隠す（昼/夜は上のテーマで切り替え）</div>
-          </div>
-          <label class="st-toggle">
-            <input type="checkbox" id="st-stoic-toggle" style="opacity:0;width:0;height:0;">
-            <span id="st-stoic-track" class="st-toggle-track" style="background:var(--border);"></span>
-            <span id="st-stoic-thumb" class="st-toggle-thumb" style="left:3px;"></span>
-          </label>
-        </div>
-        <div class="st-row st-row-toggle">
           <span class="st-ic" style="background:#6366f1;">🎨</span>
           <span class="st-label">テーマ</span>
           <div class="st-opts" style="gap:4px;">
@@ -3146,7 +3117,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
           <span class="st-ic" style="background:#f59e0b;" data-noart>🦊</span>
           <div style="flex:1;">
             <div class="st-label">キャラの絵で表示</div>
-            <div style="font-size:11px;color:var(--fg3);margin-top:1px;">画面の絵文字を LifeWith のキャラの絵にする（オフで絵文字に戻す。ストイックモードの間は絵文字）</div>
+            <div style="font-size:11px;color:var(--fg3);margin-top:1px;">画面の絵文字を LifeWith のキャラの絵にする（オフで絵文字に戻す）</div>
           </div>
           <label class="st-toggle">
             <input type="checkbox" id="lh-art-ck" style="opacity:0;width:0;height:0;">
@@ -4052,7 +4023,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='dbc505239b'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='6f4137da32'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -4419,8 +4390,7 @@ function applyFeatureVisibility(){
   document.body.classList.toggle('no-tasks',!tasksOn);
   document.body.classList.toggle('no-health-extra',f.healthExtra!==true);
   document.body.classList.toggle('no-profiles',f.profiles===false);
-  const calLbl=calOn&&!db.settings.stoic; // v2.100.0: ストイックではカレンダーを出さない
-  void calLbl; // v2.104.0: 下のタブは常に「ホーム」（カレンダーはホームの中）
+  // v2.104.0: 下のタブは常に「ホーム」（カレンダーはホームの中）
   const tkRow=document.querySelector('.me-row[data-me="tasks"]');if(tkRow)tkRow.hidden=f.tasks===false;
   if(window._hlReady){ // ui.js・calendar.js の読込後だけ（const の初期化前に触らない）
     applyAddBtnPos();
@@ -7395,7 +7365,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
-  {v:'v2.148.0',d:'ホームのいちばん上を「今日のおすすめ」の大きな3枚にしました。①トレーニング: 今日の種目・セット・回数と前回の重さ。予定がない日は、回復している部位と使える器具から種目を組みます ②食事: 次の食事の時刻・献立・カロリーとたんぱく質の目安と、1日の時間割 ③睡眠: 今夜布団に入る時刻と起きる時刻。夜9時からは睡眠が先頭に来ます。キャラ・連続記録・体重・近道は、その下に移りました'},
+  {v:'v2.148.0',d:'ホームのいちばん上を「今日のおすすめ」の大きな3枚にしました。①トレーニング: 今日の種目・セット・回数と前回の重さ。予定がない日は、回復している部位と使える器具から種目を組みます ②食事: 次の食事の時刻・献立・カロリーとたんぱく質の目安と、1日の時間割 ③睡眠: 今夜布団に入る時刻と起きる時刻。夜9時からは睡眠が先頭に来ます。キャラ・連続記録・体重・近道は、その下に移りました。ストイックモードはなくしました（使っていた人は、ふつうの画面に戻ります。記録はそのままです）'},
   {v:'v2.147.0',d:'食事で気にする栄養素を選べるようになりました（たんぱく質・食塩・食物繊維・鉄・カルシウム・ビタミンDなど23種類から）。選んだ栄養素は、AIとの会話・写真・手入力・レシピ・量だけの記録のどれでも、毎食カロリーと一緒に記録します。分からない分は、AIが料理の名前から目安を入れます（「約」がつきます）。あとから食事の画面の「栄養素」で追加・変更できます'},
   {v:'v2.146.1',d:'朝のお知らせが届かないことがあったのを直しました（iPhoneアプリ版）。通知の許可を聞いていなかったためです。朝の「おはようございます」で記録したときに、1回だけ許可を聞きます。設定の「通知」にも、許可の状態と［通知を許可する］を出しました'},
   {v:'v2.146.0',d:'あなたに合う睡眠の長さを出せるようになりました。朝の「おはようございます」や睡眠の画面で目覚めを5段階で、夕方からはホームで日中の眠気を3段階で、1タップで記録できます。7日分で仮の目安、14日分で「あなたに合う長さ」が出て、寝る時刻の提案・睡眠の点数・AIトレーナーの答えにも使います。計算はアプリの中だけで行います'},
@@ -11281,7 +11251,6 @@ function lhAiFinish(pre,fin,names,text){
       card.querySelector('.ai-brief-refresh').onclick=()=>{generateBrief(true);if(window._aisFailed&&typeof renderAiSuggest==='function')renderAiSuggest(true);};
     }
     document.addEventListener('lh-ai-consent',()=>{try{generateBrief(false);}catch(e){}});
-    document.addEventListener('lh-stoic',()=>{try{generateBrief(false);}catch(e){}});
     async function generateBrief(force){
       const today=todayStr();
       if(!force){
@@ -12696,9 +12665,10 @@ function lhCheckUnlocks(){
 }
 lhApplyUnlocks();
 setTimeout(lhCheckUnlocks,2500);
-// ── ストイックモード（v2.100.0） ──
-// db.settings.stoic=true で、赤・黒・白だけの画面（v2.102.0: ライト/ナイトはテーマ設定に従う）・「今日やること」が主役・キャラとゲーム要素を隠す
-function lhStoic(){return !!(db.settings&&db.settings.stoic);}
+// ── 今日やることの一覧 ──
+// v2.148.0: ストイックモード（v2.100.0〜）は廃止。オーナー「画面バグが多い。いらない気がする」。
+// lhStoic は、呼んでいる所が多いので常に false を返す形で残す。オンにしていた人の設定は消して、ふつうの画面に戻す
+function lhStoic(){return false;}
 function _skYesterday(){const d=new Date(todayStr()+'T00:00:00');d.setDate(d.getDate()-1);return fmt(d);}
 function _skGo(sub,after){st.otherSub=sub;switchToTab('other');if(after)setTimeout(after,250);}
 // 今日やること（記録の有無で自動チェック）
@@ -12743,21 +12713,10 @@ function renderStoicToday(){
     ${items.map((i,n)=>`<button class="sk-item${i.done?' done':''}" data-i="${n}" type="button"><span class="sk-dot"></span><span class="sk-txt">${esc(i.label)}</span>${i.sub?`<span class="sk-sub">${esc(i.sub)}</span>`:''}</button>`).join('')}`;
   el.querySelectorAll('.sk-item').forEach(b=>b.onclick=()=>items[+b.dataset.i].go());
 }
-function lhApplyStoic(){
-  const on=lhStoic();
-  document.documentElement.toggleAttribute('data-stoic',on);
-  if(typeof applyTheme==='function')applyTheme(db.settings.theme||'system');
-  if(typeof applyFeatureVisibility==='function')applyFeatureVisibility();
-  const cb=document.getElementById('st-stoic-toggle'),tr=document.getElementById('st-stoic-track'),th=document.getElementById('st-stoic-thumb');
-  if(cb)cb.checked=on;if(tr)tr.style.background=on?'var(--accent)':'var(--border)';if(th)th.style.left=on?'23px':'3px';
-  renderStoicToday();
-}
-document.getElementById('st-stoic-toggle')?.addEventListener('change',function(){
-  db.settings.stoic=this.checked;save(db);lhApplyStoic();
-  try{document.dispatchEvent(new Event('lh-stoic'));}catch(e){}
-  if(!this.checked&&typeof renderTrendCard==='function'){renderTrendCard();}
-});
-lhApplyStoic();
+if(db.settings&&'stoic' in db.settings){delete db.settings.stoic;save(db);}
+if(typeof applyTheme==='function')applyTheme(db.settings.theme||'system');
+if(typeof applyFeatureVisibility==='function')applyFeatureVisibility();
+renderStoicToday();
 // ── 筋肉マップ（v2.104.0） ─────────────────────────────
 // 種目名 → 部位（メイン/補助）を判定し、最後に鍛えてからの日数で 15 部位を色分けする
 // ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない（TDZ回避）
@@ -13481,7 +13440,7 @@ function renderTutorial(){
   el.querySelector('.tut-close').onclick=()=>{t.closed=true;save(db);renderTutorial();};
   el.querySelectorAll('.tut-item').forEach(b=>b.onclick=()=>{
     const k=b.dataset.tut;t[k]=true;save(db);
-    if(k==='rec'){const st0=document.querySelector('#home-hero .hh-grid3')||document.getElementById('stoic-today');st0?.scrollIntoView({behavior:'smooth',block:'start'});st0?.classList.add('tut-flash');setTimeout(()=>st0?.classList.remove('tut-flash'),1600);renderTutorial();}
+    if(k==='rec'){const st0=document.querySelector('#home-hero .hp-card')||document.getElementById('stoic-today');st0?.scrollIntoView({behavior:'smooth',block:'start'});st0?.classList.add('tut-flash');setTimeout(()=>st0?.classList.remove('tut-flash'),1600);renderTutorial();}
     else if(k==='map')switchToTab('ana');
     else if(k==='ai'){switchToTab('ai');const inp=document.getElementById('ai-input');if(inp){inp.value='今日なにやればいい？';inp.dispatchEvent(new Event('input'));}}
   });
@@ -16770,8 +16729,7 @@ var LH_ART_MAP={
 var LH_ART_SKIP='textarea,input,select,option,script,style,noscript,svg,title,[contenteditable],[data-noart],.ai-msg,#league-card,.lg-card,.lg-ov,.lh-art';
 var _lhArtRe=null,_lhArtObs=null,_lhArtBad={}; // _lhArtBad: 読めなかった絵（絵文字のままにする）
 function lhArtPref(){try{return localStorage.getItem('lh_art_off')!=='1';}catch(e){return true;}}
-// ストイックモードの間は絵文字のまま
-function lhArtOn(){return lhArtPref()&&!document.documentElement.hasAttribute('data-stoic');}
+function lhArtOn(){return lhArtPref();}
 function _lhArtRegex(){
   if(_lhArtRe)return _lhArtRe;
   var ks=Object.keys(LH_ART_MAP).sort(function(a,b){return b.length-a.length;});
@@ -16847,7 +16805,6 @@ function lhArtApply(){
   var on=lhArtPref(),cb=document.getElementById('lh-art-ck'),tr=document.getElementById('lh-art-track'),th=document.getElementById('lh-art-thumb');
   if(cb)cb.checked=on;if(tr)tr.style.background=on?'var(--accent)':'var(--border)';if(th)th.style.left=on?'23px':'3px';
 }
-document.addEventListener('lh-stoic',lhArtApply);
 (function(){var cb=document.getElementById('lh-art-ck');if(cb)cb.addEventListener('change',function(){lhArtSet(this.checked);});})();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',lhArtApply);else lhArtApply();
 // ── ホームの主役「今日のおすすめ」（v2.148.0・2026-12-11） ──
