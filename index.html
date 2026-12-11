@@ -4093,7 +4093,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='a2b8aaf116'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='ab02adbeb4'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -7618,6 +7618,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.150.1',d:'AIが覚えていることが40件を超えても、けが・痛みと、アレルギーなど食べられないものは自動で消えないようにしました。ほかの古いものから消えます'},
   {v:'v2.150.0',d:'①連続記録の数え方を変えました。🔥は「何か1つ記録した日」の数です。行かなかった日も［今日は休み］を1回押せば続きます。筋トレは「週の目標」として別に数え、実際にトレーニングした日だけで判定します（休みの記録に経験値はつきません） ②体調の記録を「症状があった日」と「外出を控えた日」に分けました。病み上がりの軽めの日は、症状があった日だけから決めます。あとから入れた日は、7日前までなら連続記録が途切れませんが、増えません ③AIに「〜の日だけ」「違う」と言うと、前の記録を残さずに直します。記録した結果と［直す］も出ます ④AIが決めた重さが、ホーム・今日のメニュー・トレーニングの画面にそのまま入ります ⑤AIが同じ話を2回くり返すことがあったのを直しました'},
   {v:'v2.149.0',d:'①「ストレージがいっぱいです」と出るのを直しました。AIとの会話で送った写真を、容量の大きい別の場所に移します（今までの分も自動で移ります）。設定の「データとバックアップ」で使っている容量が見られます ②ホームの種目に単位をつけました（例: 60kg × 8〜10回 × 3セット）。重さは、前回の記録から今日の分を出します ③有酸素の記録に、おすすめのメニューとやり方を出します。「時速4km・傾斜10%で1分 → 時速10kmで1分を8回」のように数字で分かり、［この内容で記録する］で時間と距離まで入ります ④朝を食べない日の食事の目安を、夕食に寄せすぎず間食に分けるようにしました'},
   {v:'v2.148.0',d:'ホームのいちばん上を「今日のおすすめ」の大きな3枚にしました。①トレーニング: 今日の種目・セット・回数と前回の重さ。予定がない日は、回復している部位と使える器具から種目を組みます ②食事: 次の食事の時刻・献立・カロリーとたんぱく質の目安と、1日の時間割 ③睡眠: 今夜布団に入る時刻と起きる時刻。夜9時からは睡眠が先頭に来ます。キャラ・連続記録・体重・近道は、その下に移りました。ストイックモードはなくしました（使っていた人は、ふつうの画面に戻ります。記録はそのままです）'},
@@ -10158,8 +10159,22 @@ function lhMemAdd(kind,text,by){
   const L=lhMemList();
   if(L.some(m=>m.text===text))return null;
   const m={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),kind:_lhMemKind(kind),text,at:todayStr(),by:by||'ai'};
-  L.push(m);while(L.length>LH_MEM_MAX)L.shift();
+  L.push(m);lhMemTrim(m);
   save(db);return m;
+}
+// v2.150.1: 上限を超えても、けが・食べられないものは自動で消さない（消えると、種目を止める判断や食事の提案が危なくなる）。
+// 種類が違っていても（例:「腰痛持ち」が「生活」に入っている）文の中身で守る。消すのは、AIが覚えたもの → 自分で書いたもの の順で、古いものから。守るものだけで上限を超えたら、そのまま残す
+function lhMemKeep(m){
+  const t=String((m&&m.text)||'');
+  return !!m&&(m.kind==='injury'||/痛め|痛み|痛い|痛む|痛持ち|腰痛|膝痛|けが|ケガ|怪我|骨折|脱臼|捻挫|ねんざ|肉離れ|ヘルニア|手術|持病|通院|医師|医者|心臓|血圧|ぜんそく|喘息|糖尿|妊娠/.test(t)||/アレルギ|アナフィラ|じんましん|蕁麻疹|不耐|乳糖|(食べ|飲め|飲ま|食え)(ら)?(れ)?(ない|ません)|控えて|禁止|ヴィーガン|ビーガン|ベジタリアン|ハラル|ハラール/.test(t));
+}
+function lhMemTrim(added){
+  const L=lhMemList(),at=m=>String(m.at||'');
+  while(L.length>LH_MEM_MAX){
+    const c=L.filter(m=>m!==added&&!lhMemKeep(m));if(!c.length)break;
+    const x=c.reduce((a,b)=>{const p=a.by==='me'?1:0,q=b.by==='me'?1:0;return q<p||(q===p&&at(b)<at(a))?b:a;});
+    L.splice(L.indexOf(x),1);
+  }
 }
 function lhMemUpdate(id,text,kind){const m=lhMemList().find(x=>x.id===id);if(!m)return null;if(text!=null)m.text=String(text).replace(/\s+/g,' ').trim().slice(0,80);if(kind)m.kind=_lhMemKind(kind);m.at=todayStr();save(db);return m;}
 function lhMemDel(id){const L=lhMemList(),i=L.findIndex(x=>x.id===id);if(i<0)return null;const m=L.splice(i,1)[0];save(db);return m;}
@@ -10380,7 +10395,7 @@ function openMemorySheet(){
     const L=lhMemList();
     const groups=LH_MEM_KINDS.map(([k,l])=>[k,l,L.filter(m=>m.kind===k)]).filter(g=>g[2].length);
     const el=_vlSheet('mem-sheet',`<div class="training-sheet-title">🧠 AIが覚えていること<button class="training-sheet-close" data-x>✕</button></div>
-      <p class="mem-lead">AIトレーナーが会話の中で覚えたことです。AIはこれを前提に答えます。違うところは直したり消したりできます。自分で書き足すこともできます。</p>
+      <p class="mem-lead">AIトレーナーが会話の中で覚えたことです。AIはこれを前提に答えます。違うところは直したり消したりできます。自分で書き足すこともできます。増えすぎると古いものから消えますが、けがと食べられないものは自動では消えません。</p>
       ${groups.length?groups.map(([k,l,ms])=>`<div class="mem-grp"><div class="mem-grp-h">${esc(l)}</div>${ms.map(m=>`<div class="mem-row" data-id="${m.id}"><textarea class="mem-txt" rows="1" maxlength="80" aria-label="${esc(l)}">${esc(m.text)}</textarea><button type="button" class="mem-del" aria-label="消す">🗑</button></div><div class="mem-meta">${m.by==='me'?'自分で追加':'AIが覚えた'}・${esc(m.at||'')}</div>`).join('')}</div>`).join(''):'<p class="mem-empty">まだありません。AIトレーナーと話すと、けがや使える器具、好きな種目などをここに覚えていきます。</p>'}
       <div class="mem-add"><select id="mem-kind" aria-label="種類">${LH_MEM_KINDS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><input id="mem-new" maxlength="80" placeholder="例: 家にダンベル（最大10kg）がある"><button type="button" id="mem-add-btn">追加</button></div>`);
     el.querySelector('[data-x]').onclick=()=>el.remove();
