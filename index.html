@@ -2523,6 +2523,30 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 .ai-sick-card .ai-quick-undo{min-height:44px;color:inherit;border-color:currentColor;font-weight:700;}
 .skp-r>span small{display:block;font-size:11px;font-weight:700;color:var(--accent);}
 .hp-card .hh-td-btns .hh-td-go{flex:1 1 100%;}.hp-card .hh-td-btns .hh-td-more{flex:1 1 auto;}
+
+/* v2.151.0 ジム・自宅の器具 */
+.eq-h{margin:16px 0 6px;font-size:14px;font-weight:800;color:var(--fg);}
+.eq-h small{display:block;margin-top:2px;font-size:12px;font-weight:400;line-height:1.5;color:var(--fg2);}
+.eq-list{list-style:none;margin:0;padding:0;}
+.eq-row{padding:8px 0;border-top:1px solid var(--border);}
+.eq-row:first-child{border-top:0;}
+.eq-l{display:flex;align-items:center;gap:8px;}
+.eq-l b{flex:1;min-width:0;font-size:14px;line-height:1.4;}
+.eq-sw,.eq-tabs,.eq-place{display:flex;gap:6px;align-items:center;flex:none;}
+.eq-sw button,.eq-place button{min-height:44px;min-width:52px;padding:0 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--fg2);font:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+.eq-sw button[data-s="1"][aria-pressed="true"],.eq-tabs button[aria-pressed="true"],.eq-place button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;}
+.eq-sw button[data-s="0"][aria-pressed="true"]{background:var(--fg2);border-color:var(--fg2);color:var(--surface);}
+.eq-tabs{margin-bottom:10px;}
+.eq-tabs button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--fg2);font:inherit;font-size:14px;font-weight:700;cursor:pointer;}
+.eq-kg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;}
+.eq-kg label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--fg2);}
+.eq-kg input{width:68px;min-height:40px;padding:0 8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--fg);font:inherit;font-size:16px;text-align:right;}
+.eq-etc{margin-bottom:8px;}.eq-etc .fav-chip{min-height:44px;}
+.eq-add{grid-template-columns:minmax(0,1fr) auto;}
+#eq-photo,#eqc-ok{flex:none;min-height:48px;margin-bottom:8px;}
+.eq-more{margin:14px 0 10px;}
+.eq-place{position:relative;z-index:1;margin-top:10px;}
+.eq-place span{flex:1;font-size:13px;color:var(--fg2);}
 </style>
 </head>
 <body>
@@ -4093,7 +4117,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='ab02adbeb4'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='84d94f1e24'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -7618,6 +7642,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.151.0',d:'①ジムと自宅の器具を、写真から登録できるようになりました（プロフィール →「ジムと器具」）。AIが見分けて、はっきりしないものだけ聞きます。写真は残しません。手でも選べます ②登録すると、その器具でできる種目だけがおすすめに出ます。ジムと自宅の両方でトレーニングする人は、ホームで今日の場所を選べます ③ダンベルなどの最大の重さ・きざみを入れると、今日の重さもそれに合わせます ④今日のメニューにその場所でできない種目がある時は知らせて、できる種目に入れかえられます ⑤アプリ版で、iCloud への自動の控えが動いていなかったのを直しました'},
   {v:'v2.150.1',d:'AIが覚えていることが40件を超えても、けが・痛みと、アレルギーなど食べられないものは自動で消えないようにしました。ほかの古いものから消えます'},
   {v:'v2.150.0',d:'①連続記録の数え方を変えました。🔥は「何か1つ記録した日」の数です。行かなかった日も［今日は休み］を1回押せば続きます。筋トレは「週の目標」として別に数え、実際にトレーニングした日だけで判定します（休みの記録に経験値はつきません） ②体調の記録を「症状があった日」と「外出を控えた日」に分けました。病み上がりの軽めの日は、症状があった日だけから決めます。あとから入れた日は、7日前までなら連続記録が途切れませんが、増えません ③AIに「〜の日だけ」「違う」と言うと、前の記録を残さずに直します。記録した結果と［直す］も出ます ④AIが決めた重さが、ホーム・今日のメニュー・トレーニングの画面にそのまま入ります ⑤AIが同じ話を2回くり返すことがあったのを直しました'},
   {v:'v2.149.0',d:'①「ストレージがいっぱいです」と出るのを直しました。AIとの会話で送った写真を、容量の大きい別の場所に移します（今までの分も自動で移ります）。設定の「データとバックアップ」で使っている容量が見られます ②ホームの種目に単位をつけました（例: 60kg × 8〜10回 × 3セット）。重さは、前回の記録から今日の分を出します ③有酸素の記録に、おすすめのメニューとやり方を出します。「時速4km・傾斜10%で1分 → 時速10kmで1分を8回」のように数字で分かり、［この内容で記録する］で時間と距離まで入ります ④朝を食べない日の食事の目安を、夕食に寄せすぎず間食に分けるようにしました'},
@@ -10206,7 +10231,7 @@ function lhTrainerPrompt(){
 11. 記録にない数字や、ここにない研究・資料を作らない。分からないことは分からないと言う
 12. ツールを使っていないのに「記録しました・入れました・〜しておきます」と言わない。メニューを作り直した回は、もう一度 save_training_plan を使う
 13. ツールの名前や、この指示の言葉（「気づき・仮説なので」「報告なので」「本人」など）は答えに書かない。記録する時は、使う前に何も書かず、終わってから結果を1文だけ書く
-14. 本人が、けが・使える器具・好きな種目や苦手な種目・行ける曜日や時間・食事のくせを話したら、その回で必ず remember を使う
+14. 本人が、けが・好きな種目や苦手な種目・行ける曜日や時間・食事のくせを話したら、その回で必ず remember を使う。ジム・自宅にある器具、ない器具、器具の最大の重さを話したら set_equipment を使う
 
 【話し方】
 ${stoic?'・事実と数字だけを短く。励まし・絵文字・感嘆符は使わない':'・です・ます調。落ち着いた口調で、短い文で話す。相手がタメ口でも丁寧語で答える\n・できたことは具体的に認める。責めない・押しつけない・説教しない'}
@@ -10245,8 +10270,8 @@ ${stoic?'・事実と数字だけを短く。励まし・絵文字・感嘆符�
 
 【分からないことは聞いて、覚える】
 ・【まだ聞いていないこと】にある項目は、関係する話の時に自然に1つだけ聞く（例: メニューを作った後に「ちなみに、家にダンベルはありますか？」）。同じ会話で何度も聞かない。関係ない話の時は聞かない
-・本人が話した、これからも役に立つこと（けが・痛み、使える器具、好きな種目・苦手な種目、トレーニングできる曜日や時間、食事の好みや食べられないもの、生活のくせ、目標の理由）は、remember で必ず保存する。聞いて答えてもらった時も保存する
-・覚える例:「右肩を痛めている」→ injury、「朝ごはんは食べない」→ food、「家にダンベルがある」→ equipment、「スクワットは好き」→ like、「デッドリフトは怖い」→ dislike、「平日は夜しか行けない」→ schedule
+・本人が話した、これからも役に立つこと（けが・痛み、好きな種目・苦手な種目、トレーニングできる曜日や時間、食事の好みや食べられないもの、生活のくせ、目標の理由）は、remember で必ず保存する。聞いて答えてもらった時も保存する
+・覚える例:「右肩を痛めている」→ injury、「朝ごはんは食べない」→ food、「スクワットは好き」→ like、「デッドリフトは怖い」→ dislike、「平日は夜しか行けない」→ schedule
 ・覚えたことはアプリが答えの下に自動で表示する。だから答えの文の中で「覚えておきます」「覚えています」「〜という情報は覚えています」とは書かない（かっこ書きの注記も書かない）
 ・一時的なこと（今日だけ眠い等）は保存しない。【覚えていること】と同じ内容は保存しない。内容が変わった・間違っていたら update_memory（id を使う）、もう当てはまらないと言われたら forget_memory
 ・【覚えていること】に書いてあることは、聞き直さずに前提にする。「覚えていることに〜とある」のように、データの見出しや出どころは答えに書かない
@@ -10264,6 +10289,7 @@ ${stoic?'・事実と数字だけを短く。励まし・絵文字・感嘆符�
 ・体調不良（熱・かぜ・インフルエンザなど）で休んだと聞いたら、set_sick_days で記録する。症状があった日と、症状はないのに外出を控えた日（出席停止など）は分ける。日付があいまいなら1回だけ聞く。記録の内容は画面に出るので、答えは「12/1〜12/2をインフルエンザの日として記録しました。」のように1文だけ
 ・体調の日付を直された時（「12/1と12/2だけ」「違う」など）は、set_sick_days を mode:replace で使い、正しい期間を全部入れ直す。前の記録を残したまま「直しました」と言わない
 ・体調の日付・日数を聞かれたら、【体調の記録】の日付をそのまま答える。自分で数えない
+・「家にダンベルがある」「ジムにスミスマシンはない」のように器具の話が出たら、set_equipment で場所を分けて登録する
 ・今日はトレーニングを休むと言われたら、set_rest_day を使う（体調が悪い時は set_sick_days）。引きとめない
 ・日付を指定した記録の質問（例:「11/25の昼食」）は、get_day_records でその日の記録を確かめてから答える
 ・睡眠の date は「寝た夜」の日付。12/10の夜に寝て12/11の朝に起きたら 12/10。日付が変わって夜中の1時に寝た時も 12/10
@@ -10647,14 +10673,19 @@ function _atMerge(pre,fin){
   return p?p+'\n\n'+fin:fin;
 }
 function lhAiFinish(pre,fin,names,text){
-  const rec=(names||[]).length>0&&names.every(n=>/^(log_|add_|edit_|delete_|complete_|achieve_|remember|update_memory|forget_memory|set_sick_days|set_rest_day|rate_tip|update_fridge|award_)/.test(n));
+  const rec=(names||[]).length>0&&names.every(n=>/^(log_|add_|edit_|delete_|complete_|achieve_|remember|update_memory|forget_memory|set_sick_days|set_rest_day|set_equipment|rate_tip|update_fridge|award_)/.test(n));
   const plan=(names||[]).some(n=>/^save_(training|meal)_plan$/.test(n));
   const all=plan?_atMerge(pre,fin):fin&&pre&&!rec&&!fin.includes(pre.slice(0,20))?pre+'\n\n'+fin:(fin||pre||'');
-  if(plan){ // 「追加しました。入れました。」のように、保存したという文が2つある時は最後の1つだけ残す
-    const re=/[^。！!\n]*メニュー[にを][^。！!\n]*(入れ|追加し|更新し|保存し|入れ替え|入れ直し)(ておき)?ました[。！!]?/g,n=(all.match(re)||[]).length;let i=0;
-    if(n>1)return lhAiPolish(all.replace(re,x=>++i<n&&x.length<=24?'':x).replace(/\n{3,}/g,'\n\n').trim(),text);
-  }
-  return lhAiPolish(all,text);
+  return lhAiPolish(plan?_atOnce(all):all,text);
+}
+// 「追加しました。入れました。」「足します。…入れました。」のように、保存したという文が2つある時は1つだけ残す（v2.151.0: 「足す」と「〜ます」も数える）
+// 残すのは、中身のある「〜ました」（種目名などが入っている文）。なければ最後の「〜ました」。長い文は、ほかの話も入っているので消さない
+function _atOnce(all){
+  const re=/[^。！!\n]*メニュー[にを][^。！!\n]*(?:入れ|追加し|更新し|保存し|入れ替え|入れ直し|足し)(?:ておき)?(ました|ます)[。！!]?/g;
+  const L=[...all.matchAll(re)].map(m=>({i:m.index,x:m[0],past:m[1]==='ました',bare:/^\s*(?:今日の)?メニュー[にを](?:入れ|追加し|更新し|保存し|足し)(?:ておき)?ま(?:した|す)[。！!]?$/.test(m[0])}));
+  const P=L.filter(m=>m.past);if(L.length<2||!P.length)return all;
+  const keep=[...P].reverse().find(m=>!m.bare)||P[P.length-1];
+  return [...L].reverse().reduce((t,m)=>m===keep||m.x.trim().length>30?t:t.slice(0,m.i)+t.slice(m.i+m.x.length),all).replace(/\n{3,}/g,'\n\n').trim();
 }
 // ── AIチャット ────────────────────────────────────────────
 (function(){
@@ -10684,6 +10715,7 @@ function lhAiFinish(pre,fin,names,text){
     {name:'achieve_goal',description:'目標を達成済みにする',input_schema:{type:'object',properties:{goal_id:{type:'string',description:'目標のID（コンテキストの[id:...]）'}},required:['goal_id']}},
     {name:'edit_goal',description:'目標を編集する。変更したいフィールドだけ指定する',input_schema:{type:'object',properties:{goal_id:{type:'string',description:'目標のID（コンテキストの[id:...]）'},title:{type:'string'},level:{type:'string',enum:['high','mid','low'],description:'重要度'},due:{type:'string',description:'YYYY-MM-DD、期限を消すなら空文字'}},required:['goal_id']}},
     {name:'set_sick_days',description:'体調の記録をする・直す。ユーザーが「インフルエンザだった」「熱で3日寝てた」「昨日まで風邪だった」「出席停止で外に出てない」のように話したら必ず使う。症状があった日（熱・だるさなど）と、症状はないのに外出を控えた日（出席停止・念のため）は分けて入れる。1回の病気はまとめて1回で入れる。直す時（「〜だけ」「違う」「そうじゃなくて」）は mode:"replace" で、正しい期間を全部書く（前の記録は置きかわる）。今日から60日前まで',input_schema:{type:'object',properties:{mode:{type:'string',enum:['add','replace','remove'],description:'add=新しく足す／replace=同じ時期の今までの記録を、今回の内容に置きかえる（訂正の時は必ずこれ）／remove=書いた期間を外す（「今日はもう治った」なら今日を remove）'},symptom_from:{type:'string',description:'症状があった最初の日（YYYY-MM-DD）'},symptom_to:{type:'string',description:'症状があった最後の日（YYYY-MM-DD）'},stay_from:{type:'string',description:'症状はないが外出を控えた最初の日（なければ書かない）'},stay_to:{type:'string',description:'症状はないが外出を控えた最後の日'},illness:{type:'string',description:'病名（本人が言った時だけ。例: インフルエンザ）'},stay_reason:{type:'string',description:'外出を控えた理由（本人が言った時だけ。例: 出席停止）'},note:{type:'string',description:'メモ（本人が言った時だけ・30字まで）'}},required:['mode']}},
+    {name:'set_equipment',description:'ジム・自宅にある器具、ない器具、最大の重さ・きざみを登録する。本人が「家にダンベルがある」「ジムにレッグプレスはない」「ダンベルは30kgまで」と話した時に使う（remember では保存しない）',input_schema:{type:'object',properties:{place:{type:'string',enum:['gym','home'],description:'gym=ジム home=自宅'},have:{type:'array',description:'ある器具',items:{type:'object',properties:{n:{type:'string',description:'名前。次の中にあればその名前で: '+lhEqCat().map(x=>x[0]).join('、')},max:{type:'number',description:'最大の重さkg（言われた時だけ）'},step:{type:'number',description:'重さのきざみkg（言われた時だけ）'}},required:['n']}},not:{type:'array',description:'ないと言われた器具の名前',items:{type:'string'}}},required:['place']}},
     {name:'set_rest_day',description:'今日を「今日は休み」と記録する・取り消す。本人が「今日はジム休む」「今日は休みにする」と言った時に使う（体調が悪い時は set_sick_days）',input_schema:{type:'object',properties:{on:{type:'boolean',description:'true=休みにする／false=取り消す'}},required:['on']}},
     {name:'log_sleep',description:'睡眠を記録する。寝た時刻・起きた時刻を話した時、「今から寝る」と言った時に使う。まちがいを直す時も使う（同じ夜の記録を書きかえる）',input_schema:{type:'object',properties:{date:{type:'string',description:'寝た夜の日付（YYYY-MM-DD）。12/10の夜に寝て12/11の朝に起きたら12/10。夜中の1時に寝た時も前の日'},bedtime:{type:'string',description:'就寝時刻（HH:MM）省略可'},wake_time:{type:'string',description:'起床時刻（HH:MM）省略可'}},required:['date']}},
     {name:'log_meal',description:'食事を記録する。朝食・昼食・夕食・間食を記録できる。ユーザーが食べたものを教えてくれた時に使う。カロリーや栄養素は推定値でOK',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},meal_type:{type:'string',enum:['breakfast','lunch','dinner','snack'],description:'朝食=breakfast, 昼食=lunch, 夕食=dinner, 間食=snack'},items:{type:'array',description:'食事アイテムの配列',items:{type:'object',properties:{name:{type:'string',description:'食べたものの名前'},kcal:{type:'number',description:'カロリー（kcal）推定値でOK'},protein:{type:'number',description:'タンパク質（g）推定値でOK'},carbs:{type:'number',description:'炭水化物（g）推定値でOK'},fat:{type:'number',description:'脂質（g）推定値でOK'},nut:{type:'array',description:'【記録する栄養素】に書いた栄養素を全部、推定値で（v2.147.0）',items:{type:'object',properties:{name:{type:'string',description:'栄養素の名前（【記録する栄養素】のとおり）'},value:{type:'number',description:'その単位での量'}},required:['name','value']}}},required:['name','kcal','nut']}}},required:['meal_type','items']}},
@@ -11120,6 +11152,7 @@ function lhAiFinish(pre,fin,names,text){
     if(name==='set_sick_days'){ // v2.129.0
       return lhSickTool(input,window._lhUserText).text; // v2.150.0
     }
+    if(name==='set_equipment')return lhEqTool(input); // v2.151.0
     if(name==='set_rest_day'){lhSetRest(input.on!==false);return input.on===false?'「今日は休み」を取り消しました。':`今日を「休み」と記録しました。連続記録は${lhDayStreak().count}日。`;}
     if(name==='log_sleep'){
       const date=lhSleepDate(input.date,input.bedtime,input.wake_time); // v2.145.0: 寝た夜の日付にそろえる
@@ -11207,7 +11240,7 @@ function lhAiFinish(pre,fin,names,text){
       const ds=/^\d{4}-\d{2}-\d{2}$/.test(input.date||'')?input.date:todayStr();
       lhSaveAiMenu(ds,input.plan);window._lhSavedDs=ds; // v2.150.0: 重さも読める形で入れる
       if(typeof renderWoMenu==='function')renderWoMenu();if(typeof renderHomeHero==='function')renderHomeHero();if(typeof renderStoicToday==='function')renderStoicToday();
-      return `${ds===todayStr()?'今日':ds}のトレーニングメニューを保存しました（トレーニングの画面に出ます）。`;
+      return `${ds===todayStr()?'今日':ds}のトレーニングメニューを保存しました（トレーニングの画面に出ます）。${lhEqPlanNote(input.plan)}`;
     }
     if(name==='get_day_records'){
       const ds=/^\d{4}-\d{2}-\d{2}$/.test(input.date||'')?input.date:todayStr();
@@ -11386,7 +11419,7 @@ function lhAiFinish(pre,fin,names,text){
             let confirmed=true;
             if(needConfirm.length){thinkingEl.textContent='確認が必要です';thinkingEl.className='ai-msg ai';confirmed=await showToolConfirm(needConfirm);}
             const autoT=toolUseBlocks.filter(t=>!needConfirm.includes(t)&&!/^(search_videos|suggest_recipes|set_sick_days|get_day_records)$/.test(t.name));
-            if(autoT.length){const AL={rate_tip:'💡 コツの感想を記録',remember:'🧠 覚えました',update_memory:'🧠 書き換えました',forget_memory:'🧠 消しました',add_event:'📅 予定を追加',add_task:'✅ タスクを追加',add_goal:'🎯 目標を追加',award_event_xp:'⭐ XPを付与',award_xp:'🌟 XPを付与',log_workout:'💪 筋トレを記録',update_goal_progress:'📊 目標の進み具合を更新',set_rest_day:'「今日は休み」を記録',log_sleep:'💤 睡眠を記録',log_meal:'🍱 食事を記録',log_health:'❤️ 体のデータを記録',save_training_plan:'📋 トレーニングメニューを保存',save_meal_plan:'🍽 食事メニューを保存',update_fridge:'🧊 冷蔵庫を更新'};const n=document.createElement('div');n.className='ai-msg ai ai-done-note';n.textContent=autoT.map(t=>AL[t.name]||t.name).join('・')+'しました';thinkingEl.before(n);}
+            if(autoT.length){const AL={set_equipment:'🏢 器具を登録',rate_tip:'💡 コツの感想を記録',remember:'🧠 覚えました',update_memory:'🧠 書き換えました',forget_memory:'🧠 消しました',add_event:'📅 予定を追加',add_task:'✅ タスクを追加',add_goal:'🎯 目標を追加',award_event_xp:'⭐ XPを付与',award_xp:'🌟 XPを付与',log_workout:'💪 筋トレを記録',update_goal_progress:'📊 目標の進み具合を更新',set_rest_day:'「今日は休み」を記録',log_sleep:'💤 睡眠を記録',log_meal:'🍱 食事を記録',log_health:'❤️ 体のデータを記録',save_training_plan:'📋 トレーニングメニューを保存',save_meal_plan:'🍽 食事メニューを保存',update_fridge:'🧊 冷蔵庫を更新'};const n=document.createElement('div');n.className='ai-msg ai ai-done-note';n.textContent=autoT.map(t=>AL[t.name]||t.name).join('・')+'しました';thinkingEl.before(n);}
             thinkingEl.innerHTML='<div class="ran-inline-state"><img class="ran-inline-img" src="assets/characters/Ran_thinking.png" onerror="this.style.display=\'none\'"><span class="ran-inline-label">考え中…</span></div>';thinkingEl.className='ai-msg ai thinking';
             const toolResults=await Promise.all(toolUseBlocks.map(async tool=>({type:'tool_result',tool_use_id:tool.id,content:(confirmed||!needConfirm.includes(tool))?await executeTool(tool.name,tool.input):'ユーザーがキャンセルしました'})));
             if(toolUseBlocks.some(t=>t.name==='set_sick_days')){thinkingEl.parentNode.querySelectorAll('.ai-sick-card[data-now]').forEach(x=>x.remove());const sc=lhSickCard();sc.dataset.now='1';thinkingEl.before(sc);} // v2.150.0: 記録した結果と［直す］を見せる
@@ -11422,7 +11455,7 @@ function lhAiFinish(pre,fin,names,text){
 
   // v2.139.0: 答えの文がなくツールだけ使った時の一言
   function lhToolDoneText(names){
-    const m={save_training_plan:'今日のメニューを入れ替えました。',save_meal_plan:'食事のメニューを入れました。',remember:'覚えておきました。',log_workout:'筋トレを記録しました。',log_meal:'食事を記録しました。',log_sleep:'睡眠を記録しました。',log_health:'体のデータを記録しました。',set_sick_days:'体調の記録をしました。',set_rest_day:'今日は休み、で記録しました。',rate_tip:'コツの感想を記録しました。'};
+    const m={save_training_plan:'今日のメニューを入れ替えました。',save_meal_plan:'食事のメニューを入れました。',remember:'覚えておきました。',log_workout:'筋トレを記録しました。',log_meal:'食事を記録しました。',log_sleep:'睡眠を記録しました。',log_health:'体のデータを記録しました。',set_sick_days:'体調の記録をしました。',set_rest_day:'今日は休み、で記録しました。',set_equipment:'器具を登録しました。',rate_tip:'コツの感想を記録しました。'};
     const L=[...new Set(names.map(n=>m[n]).filter(Boolean))];
     return L.length?L.join(''):'できました。';
   }
@@ -13058,13 +13091,13 @@ var MM_RULES=[
 ];
 // 部位ごとのおすすめ種目（器具・ひとこと）
 var MM_LIB={
-  chest:[['ベンチプレス','バーベル','胸の全体。肩・腕の裏も使う'],['ダンベルプレス','ダンベル','胸を深く伸ばせる'],['チェストプレス','マシン','はじめてでも安全'],['腕立て伏せ','道具なし','家でできる']],
+  chest:[['ベンチプレス','バーベル','胸の全体。肩・腕の裏も使う'],['ダンベルプレス','ダンベル','胸を深く伸ばせる'],['チェストプレス','マシン','はじめてでも安全'],['腕立て伏せ','道具なし','家でできる'],['チェストフライ','マシン','胸の内側。腕で抱えるように'],['スミスベンチプレス','スミスマシン','軌道が決まっていて安定する']],
   back:[['ラットプルダウン','マシン','背中の広いところ'],['懸垂','バー','自分の体重で背中全体'],['シーテッドロー','マシン','背中の厚み'],['ワンハンドロー','ダンベル','左右を別々に鍛える']],
-  shoulder:[['ショルダープレス','ダンベル','肩の前と横'],['サイドレイズ','ダンベル','肩の横。軽い重さで丁寧に'],['フェイスプル','ケーブル','肩の後ろ。姿勢がよくなる']],
+  shoulder:[['ショルダープレス','ダンベル','肩の前と横'],['サイドレイズ','ダンベル','肩の横。軽い重さで丁寧に'],['フェイスプル','ケーブル','肩の後ろ。姿勢がよくなる'],['マシンショルダープレス','マシン','軌道が安定してはじめてでもやりやすい']],
   biceps:[['アームカール','ダンベル','力こぶの基本'],['ハンマーカール','ダンベル','力こぶ＋前腕'],['ケーブルカール','ケーブル','最後まで力が抜けない']],
   triceps:[['プッシュダウン','ケーブル','腕の裏の基本'],['フレンチプレス','ダンベル','腕の裏を伸ばして鍛える'],['ディップス','道具なし','胸と腕の裏']],
   glutes:[['ヒップスラスト','バーベル','お尻をいちばん使う'],['ブルガリアンスクワット','ダンベル','お尻と前もも'],['グルートブリッジ','道具なし','家でできる']],
-  quads:[['スクワット','バーベル','脚の基本。お尻も使う'],['レッグプレス','マシン','重くても安全'],['レッグエクステンション','マシン','前ももだけを狙う'],['ランジ','ダンベル','バランスも鍛える']],
+  quads:[['スクワット','バーベル','脚の基本。お尻も使う'],['レッグプレス','マシン','重くても安全'],['レッグエクステンション','マシン','前ももだけを狙う'],['ランジ','ダンベル','バランスも鍛える'],['スミススクワット','スミスマシン','軌道が決まっていて安定する']],
   hams:[['ルーマニアンデッドリフト','バーベル','もも裏とお尻'],['レッグカール','マシン','もも裏だけを狙う']],
   abs:[['クランチ','道具なし','お腹の前'],['プランク','道具なし','体幹全体'],['レッグレイズ','道具なし','お腹の下のほう'],['アブローラー','ローラー','強めに効く']],
   abductor:[['アブダクション','マシン','お尻の横'],['サイドライイングレッグレイズ','道具なし','寝転んで脚を横に上げる']],
@@ -13207,7 +13240,7 @@ function renderMuscleMap(){
   if(typeof renderPlanRow==='function')renderPlanRow();
 }
 function mmDetailHtml(p,o){
-  const lib=MM_LIB[p.k]||[];
+  const all=MM_LIB[p.k]||[],can=all.filter(x=>{const a=lhExAt(x[0]);return !a||a==='ok';}),lib=can.length?can:all,cut=all.length-lib.length; // v2.151.0
   const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q+' やり方');
   return `<div class="card mm-detail">
     <div class="mm-d-head"><b>${esc(p.n)}</b><small>${esc(p.f)}</small><span class="mm-d-st" style="color:${o.st==='none'?'var(--fg3)':MM_ST[o.st].c}">${mmDaysText(o)}${o.st!=='none'?'・'+MM_ST[o.st].l:''}</span></div>
@@ -13215,6 +13248,7 @@ function mmDetailHtml(p,o){
     ${o.last?`<div class="mm-d-last">前回 ${esc(o.last.slice(5).replace('-','/'))}：${esc(o.ex.slice(0,3).join('、'))}</div>`:''}
     <div class="mm-d-lbl">おすすめの種目</div>
     ${lib.map(([n,tool,note])=>`<div class="mm-ex"><span class="mm-ex-nm"><b>${esc(n)}</b><small>${esc(note)}</small></span><span class="mm-tool">${esc(tool)}</span><a class="mm-yt" href="${yt(n)}" target="_blank" rel="noopener">動画</a></div>`).join('')}
+    ${cut?`<p class="mm-hint">登録した${lhPlaceNow()==='gym'?'ジム':'自宅'}の器具でできる種目だけを出しています</p>`:''}${!can.length&&all.length?'<p class="mm-hint">登録した器具でできる種目がないので、ぜんぶ出しています</p>':''}
   </div>`;
 }
 
@@ -13304,12 +13338,16 @@ function renderExFindList(){
   let list=exCatalog().map(e=>({...e,m:mmMusclesOf(e.name)}));
   if(q)list=list.filter(e=>_exKana(e.name).includes(q));
   if(part)list=list.filter(e=>e.m.main.includes(part)||e.m.sub.includes(part)).sort((a,b)=>(b.m.main.includes(part)?1:0)-(a.m.main.includes(part)?1:0));
+  // v2.151.0: 器具を登録した人には、この場所でできる種目だけ（名前で探した時・自分の記録にある種目は全部出す）
+  const at=n=>lhExAt(n),reg=list.some(e=>at(e.name)),cut=reg&&!q&&!window._exfAll?list.filter(e=>!e.mine&&['no','unk'].includes(at(e.name))).length:0;
+  if(cut)list=list.filter(e=>e.mine||!['no','unk'].includes(at(e.name)));
   const yt=n=>'https://www.youtube.com/results?search_query='+encodeURIComponent(n+' やり方');
-  el.innerHTML=list.length?`<div class="card exf-res">${list.slice(0,40).map((e,i)=>{
+  el.innerHTML=(reg&&!q&&(cut||window._exfAll)?`<p class="mm-hint eq-fnote">${window._exfAll?'すべての種目を出しています':`${lhPlaceNow()==='gym'?'ジム':'自宅'}の器具でできる種目だけ（ほか${cut}種目）`} <button type="button" class="hp-link" id="exf-all">${window._exfAll?'できる種目だけにする':'すべて見る'}</button></p>`:'')+(list.length?`<div class="card exf-res">${list.slice(0,40).map((e,i)=>{
     const known=e.m.main.length>0;
     const mus=known?`${esc(_exPartNames(e.m.main))}${e.m.sub.length?`<span class="exf-sub">／補助：${esc(_exPartNames(e.m.sub))}</span>`:''}`:'<span class="exf-unk">部位がわかりません</span>';
-    return `<div class="exf-row">${exPicHtml(e.name)}<div class="exf-main"><b>${esc(e.name)}</b><span class="exf-mus">${mus}</span>${e.note?`<span class="exf-note">${esc(e.note)}</span>`:''}</div><div class="exf-acts">${e.tool?`<span class="mm-tool">${esc(e.tool)}</span>`:''}<button type="button" class="exf-add" data-i="${i}">記録に追加</button>${known?`<a class="mm-yt" href="${yt(e.name)}" target="_blank" rel="noopener">動画</a>`:`<button type="button" class="exf-set" data-i="${i}">部位を設定</button>`}</div></div>`;}).join('')}</div>`
-    :`<p class="mm-hint">見つかりませんでした。名前を変えて探すか、記録の画面で新しい種目として追加できます</p>`;
+    return `<div class="exf-row">${exPicHtml(e.name)}<div class="exf-main"><b>${esc(e.name)}</b><span class="exf-mus">${mus}</span>${e.note?`<span class="exf-note">${esc(e.note)}</span>`:''}${at(e.name)==='no'?'<span class="exf-note">この場所に器具がありません</span>':at(e.name)==='unk'?'<span class="exf-note">器具があるか未確認</span>':''}</div><div class="exf-acts">${e.tool?`<span class="mm-tool">${esc(e.tool)}</span>`:''}<button type="button" class="exf-add" data-i="${i}">記録に追加</button>${known?`<a class="mm-yt" href="${yt(e.name)}" target="_blank" rel="noopener">動画</a>`:`<button type="button" class="exf-set" data-i="${i}">部位を設定</button>`}</div></div>`;}).join('')}</div>`
+    :`<p class="mm-hint">見つかりませんでした。名前を変えて探すか、記録の画面で新しい種目として追加できます</p>`);
+  el.querySelector('#exf-all')?.addEventListener('click',()=>{window._exfAll=!window._exfAll;renderExFindList();});
   const shown=list.slice(0,40);
   el.querySelectorAll('.exf-add').forEach(b=>b.onclick=()=>{
     const e=shown[+b.dataset.i];
@@ -13643,7 +13681,9 @@ function onbFinish(trial){
   const S=window._onb,h=S.h;
   h.goal=onbGoalOf(h.purposes);
   if(!Array.isArray(h.equipment))h.equipment=onbDefaultEquip(h);
-  db.settings.healthProfile=Object.assign(db.settings.healthProfile||{},h);
+  const was=db.settings.healthProfile||{},w0=[was.place,(was.gym||{}).chain,(was.equipment||[]).slice()];
+  db.settings.healthProfile=Object.assign(was,h);
+  if(w0[0]===h.place&&w0[1]===(h.gym||{}).chain)lhEqFromCoarse(w0[2],h.equipment); // v2.151.0
   if(S.nut)lhNutSetKeys(S.nut);else if(!S.reopen&&!(db.nutrients||[]).length)lhNutSetKeys(LH_NUT_DEFAULT.slice()); // v2.147.0
   const pl=onbPlan(h);
   if(!db.trainingMenus)db.trainingMenus={};
@@ -13690,13 +13730,14 @@ function lhProfileContext(){
   const parts=[];
   const placeL={gym:'ジム',home:'自宅',both:'ジムと自宅',none:'まだしていない'}[h.place];
   if(placeL)parts.push('場所: '+placeL+(h.gym&&h.gym.chain?`（${h.gym.chain}${h.gym.store?' '+h.gym.store:''}）`:''));
-  if(Array.isArray(h.equipment)&&h.equipment.length)parts.push('使える器具: '+h.equipment.join('・')+'（これ以外の器具が必要な種目は出さない）');
+  if(Array.isArray(h.equipment)&&h.equipment.length&&!lhEqReg(h.place==='home'?'home':'gym'))parts.push((h.place==='both'?'ジムで使える器具: ':'使える器具: ')+h.equipment.join('・')+'（これ以外の器具が必要な種目は出さない）');
   if(h.gymFreq||h.minutes)parts.push(`週${h.gymFreq||'?'}日${h.minutes?'・1回'+h.minutes+'分':''}`);
   const expL={'new':'はじめて','lt6m':'半年未満','6m2y':'半年〜2年','gt2y':'2年以上'}[h.exp];
   if(expL)parts.push('筋トレ歴: '+expL);
   if(h.lifts){const L=[];if(h.lifts.bench)L.push(`ベンチプレス${h.lifts.bench.w}kg${h.lifts.bench.r?'×'+h.lifts.bench.r:''}`);if(h.lifts.squat)L.push(`スクワット${h.lifts.squat.w}kg${h.lifts.squat.r?'×'+h.lifts.squat.r:''}`);if(L.length)parts.push('いつもの重さ: '+L.join('・'));}
   if(h.sex)parts.push('性別: '+({m:'男性',f:'女性',x:'答えない'}[h.sex]||''));
   let s=parts.length?`【トレーニング環境】${parts.join(' / ')}\n`:'';
+  s+=lhEqContext(); // v2.151.0
   if((h.parq||[]).length)s+=`【健康チェック】当てはまる項目あり: ${h.parq.map(i=>ONB_PARQ[i]).filter(Boolean).join('／')}。強い負荷・高強度は避け、運動を始める前に医師へ相談するよう勧める\n`;
   if(+h.age&&+h.age<18)s+='【年齢】18歳未満。極端な減量・チートデイは提案しない\n';
   if(h.activity){const L=LH_ACT_LEVELS.find(x=>x[0]===h.activity);if(L)s+=`【ふだんの動き】${L[1]}（${L[2]}）\n`;}
@@ -13709,12 +13750,20 @@ function openGymSheet(){
   const h=JSON.parse(JSON.stringify(db.settings.healthProfile||{}));
   const ov=document.createElement('div');ov.className='aic-ov';ov.id='gym-ov';
   const draw=()=>{
-    ov.innerHTML=`<div class="aic-sheet ow-sheet" role="dialog" aria-modal="true" aria-label="ジムと器具">${onbPlaceHtml(h)}${h.place?onbEquipHtml(h):''}<button type="button" class="aic-ok" id="gym-save">保存</button><button type="button" class="aic-no" id="gym-cancel">やめる</button></div>`;
+    ov.innerHTML=`<div class="aic-sheet ow-sheet" role="dialog" aria-modal="true" aria-label="ジムと器具">${onbPlaceHtml(h)}${h.place?onbEquipHtml(h)+'<button type="button" class="vl-import-btn eq-more" id="gym-eq">📷 写真から・くわしく登録する</button>':''}<button type="button" class="aic-ok" id="gym-save">保存</button><button type="button" class="aic-no" id="gym-cancel">やめる</button></div>`;
     const read=()=>{const s=ov.querySelector('#ow-store');if(s&&h.gym)h.gym.store=s.value.trim();};
     ov.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>{read();h.place=b.dataset.place;if(h.place==='gym'||h.place==='both')h.gym=h.gym||{};else delete h.gym;h.equipment=null;draw();});
     ov.querySelectorAll('[data-chain]').forEach(b=>b.onclick=()=>{read();h.gym=Object.assign(h.gym||{},{chain:b.dataset.chain});h.equipment=null;draw();});
     ov.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{read();const x=b.dataset.eq;x&&h.equipment.includes(x)?h.equipment.splice(h.equipment.indexOf(x),1):h.equipment.push(x);draw();});
-    ov.querySelector('#gym-save').onclick=()=>{read();const hp=db.settings.healthProfile||(db.settings.healthProfile={});hp.place=h.place;if(h.gym)hp.gym=h.gym;else delete hp.gym;hp.equipment=h.equipment||onbDefaultEquip(h);save(db);ov.remove();if(typeof renderMeTab==='function')renderMeTab();};
+    const keep=()=>{read();const hp=db.settings.healthProfile||(db.settings.healthProfile={});
+      const was=JSON.parse(JSON.stringify(hp)),moved=was.place!==h.place,chg=((was.gym||{}).chain||'')!==((h.gym||{}).chain||''); // v2.151.0: くわしい登録とそろえる
+      if(was.place==='home'&&h.place==='both')lhEqToBoth();
+      hp.place=h.place;if(h.gym)hp.gym=h.gym;else delete hp.gym;hp.equipment=h.equipment||onbDefaultEquip(h);
+      if(chg&&h.gym&&(was.gym||{}).chain&&lhEqReg('gym')&&confirm('ジムが変わりました。前のジムの器具の登録を消しますか？（キャンセルを押すと残します）'))delete hp.eq.gym;
+      else if(!moved&&!chg)lhEqFromCoarse(was.equipment||[],hp.equipment);
+      save(db);ov.remove();if(typeof renderMeTab==='function')renderMeTab();try{renderHomeHero();}catch(e){}};
+    ov.querySelector('#gym-save').onclick=keep;
+    const ge=ov.querySelector('#gym-eq');if(ge)ge.onclick=()=>{keep();openEqSheet();};
     ov.querySelector('#gym-cancel').onclick=()=>ov.remove();
   };
   draw();ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();});
@@ -14253,7 +14302,7 @@ function wsGet(){try{const s=JSON.parse(localStorage.getItem(WS_KEY)||'null');re
 function wsPut(s){try{localStorage.setItem(WS_KEY,JSON.stringify(s));}catch(e){}}
 function _wsDay(){return todayStr();}
 function wsDoneSets(name){const ex=((db.workouts||{})[_wsDay()]||[]).find(e=>e.name===name);return ex?ex.sets:[];}
-function wsStep(name){return /ダンベル|ケトル/.test(name)||(typeof _wmTool==='function'&&_wmTool(name)==='ダンベル')?1:2.5;}
+function wsStep(name){const e=lhEqKg(name).step;return e?e:/ダンベル|ケトル/.test(name)||(typeof _wmTool==='function'&&_wmTool(name)==='ダンベル')?1:2.5;}
 function wsCat(name,reps){
   const today=((db.workouts||{})[_wsDay()]||[]).find(e=>e.name===name);if(today&&today.category)return today.category;
   const p=typeof woPrevSession==='function'?woPrevSession(name,'9999-12-31'):null;if(p&&p.ex.category)return p.ex.category;
@@ -14281,6 +14330,10 @@ function wsStart(){
 }
 // 次のセットに最初から入れておく重さ・回数
 function wsNextSet(o){
+  const n=_wsNextSet(o);if(o.cat!=='weight'||!n.w)return n;
+  const c=lhEqCap(o.name,n.w);return c<n.w?{w:c,r:n.r,why:`登録した器具の最大（${c}kg）に合わせました`}:n; // v2.151.0
+}
+function _wsNextSet(o){
   const done=wsDoneSets(o.name),target=wsTarget(o);
   if(done.length){const l=done[done.length-1];return {w:+l.w||0,r:+l.r||target||10,why:''};}
   const p=typeof woPrevSession==='function'?woPrevSession(o.name,_wsDay()):null;
@@ -14441,8 +14494,7 @@ function wsFeedback(ok,msg){
 
 // ── 声の聞き取り（アプリ: iPhone の音声認識 / Web: ブラウザの音声認識） ──
 function wsVoiceKind(){
-  const C=window.Capacitor;
-  if(C&&typeof C.isNativePlatform==='function'&&C.isNativePlatform()&&typeof C.registerPlugin==='function')return 'native';
+  if(typeof lhNativePlugin==='function'&&lhNativePlugin('LWSpeech'))return 'native';
   if(window.SpeechRecognition||window.webkitSpeechRecognition)return 'web';
   return null;
 }
@@ -14455,7 +14507,7 @@ async function wsVoiceStart(){
   _wsV.kind=kind;
   if(kind==='native'){
     try{
-      const P=window._lwSpeech||(window._lwSpeech=window.Capacitor.registerPlugin('LWSpeech'));
+      const P=window._lwSpeech||(window._lwSpeech=lhNativePlugin('LWSpeech'));
       const av=await P.available();
       if(!av.speech||!av.mic){const r=await P.requestPermission();if(!r.granted){showToast(r.reason==='mic'?'マイクが許可されていません。iPhoneの設定 → LifeWith で許可してね':'音声認識が許可されていません。iPhoneの設定 → LifeWith で許可してね');return false;}}
       if(!_wsV.bound){_wsV.bound=true;
@@ -15602,6 +15654,12 @@ if(typeof renderHomeHero==='function')renderHomeHero();
 // RevenueCat の公開キー（appl_ で始まる。公開してよい種類のキー）。空のあいだは購入ボタンを出さない
 var LH_RC_IOS_KEY='appl_XQoKZhsQKvApROihueExSRlBJSu';
 var LH_RC_ENTITLEMENT='premium';
+// 自作のプラグイン（LWCloud・LWSpeech）を取り出す。アプリの中には @capacitor/core を入れていないので Capacitor.registerPlugin は存在しない。
+// iOS 側で登録したものは Capacitor.Plugins に入っている（v2.135.0〜v2.151 前は registerPlugin を呼んでいて、iCloud の控えが一度も動いていなかった）
+function lhNativePlugin(name){
+  const C=window.Capacitor;if(!(C&&typeof C.isNativePlatform==='function'&&C.isNativePlatform()))return null;
+  return (C.Plugins&&C.Plugins[name])||(typeof C.registerPlugin==='function'?C.registerPlugin(name):null);
+}
 (function(){
   const C=window.Capacitor;
   if(!(C&&typeof C.isNativePlatform==='function'&&C.isNativePlatform()))return;
@@ -15745,7 +15803,7 @@ var LH_RC_ENTITLEMENT='premium';
     }
     N.backupNow=writeBackup;
     // ── v2.135.0: iCloud にも控え（アプリを消しても、同じ Apple ID なら入れ直した時に戻せる） ──
-    let CL=null;try{CL=C.registerPlugin('LWCloud');}catch(e){}
+    let CL=null;try{CL=lhNativePlugin('LWCloud');}catch(e){}
     const CLOUD_OK='lh_cloud_ok';
     const recDays=()=>{const s=new Set();try{['workouts','meals','sleep'].forEach(k=>Object.keys((db&&db[k])||{}).forEach(d=>s.add(d)));}catch(e){}return s.size;};
     const fmtAt=at=>{const d=new Date(at);return isNaN(d)?'':`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;};
@@ -17253,6 +17311,246 @@ function renderCardioPanel(){
   el.querySelectorAll('[data-cd]').forEach(x=>x.onclick=()=>lhCardioAdd(x.dataset.cd,P.lv));
 }
 document.querySelectorAll('.wo-cat-btn').forEach(b=>b.addEventListener('click',()=>{try{renderCardioPanel();}catch(e){console.error('cardio',e);}}));
+// ── ジム・自宅の器具の登録（v2.151.0） ─────────────────────────
+// オーナー決定（2026-12-11・作る順番②）: 写真で器具を登録 → 登録した器具でできる種目だけが、場所ごとに出る
+//  ・healthProfile.eq = {gym:{items:[{n,ok:1|0,max,step}],etc:['…']},home:{…}}。ok:1=ある / 0=ない / 項目なし=未確認
+//  ・写っていない器具は「ない」ではなく「未確認」。くわしい登録がまだの種類（マシンなど）は、今までの大まかな一覧（healthProfile.equipment）で判断する
+//  ・写真は残さない。AIの自信がないものは、本人に聞いてから入れる
+// ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない。起動中の描画から呼ばれるので、一覧は関数で返す
+// [器具の名前, 大まかな種類, 自宅の一覧にも出す, 重さを入れる]
+function lhEqCat(){return [
+  ['チェストプレス','マシン',0,1],['ペックフライ','マシン',0,1],['ラットプルダウン','マシン',0,1],['シーテッドロー','マシン',0,1],['ショルダープレスマシン','マシン',0,1],['レッグプレス','マシン',0,1],['レッグエクステンション','マシン',0,1],['レッグカール','マシン',0,1],['アブダクション（外もも）','マシン',0,1],['アダクション（内もも）','マシン',0,1],['カーフレイズマシン','マシン',0,1],
+  ['スミスマシン','スミスマシン',0,1],['ケーブルマシン','ケーブル',0,1],
+  ['バーベル・パワーラック','バーベル',1,1],['ダンベル','ダンベル',1,1],['ケトルベル','ケトルベル',1,1],
+  ['ベンチ','ベンチ',1,0],['懸垂バー','懸垂バー',1,0],['ディップススタンド','ディップス',1,0],['バックエクステンション台','背筋台',0,0],['アブローラー','ローラー',1,0],['チューブ','チューブ',1,0]
+];}
+// 種目に必要な器具（全部そろって「できる」）。書いていない種目は MM_LIB の道具で判断
+function _eqNeedMap(){return {
+  'ベンチプレス':['バーベル・パワーラック','ベンチ'],'ダンベルプレス':['ダンベル','ベンチ'],'チェストプレス':['チェストプレス'],'チェストフライ':['ペックフライ'],
+  'ラットプルダウン':['ラットプルダウン'],'懸垂':['懸垂バー'],'シーテッドロー':['シーテッドロー'],'マシンショルダープレス':['ショルダープレスマシン'],
+  'レッグプレス':['レッグプレス'],'レッグエクステンション':['レッグエクステンション'],'レッグカール':['レッグカール'],'アブダクション':['アブダクション（外もも）'],'アダクション':['アダクション（内もも）'],'カーフレイズ':['カーフレイズマシン'],
+  'ヒップスラスト':['バーベル・パワーラック','ベンチ'],'ディップス':['ディップススタンド'],'アブローラー':['アブローラー'],'バックエクステンション':['バックエクステンション台'],
+  'スミスベンチプレス':['スミスマシン','ベンチ'],'スミススクワット':['スミスマシン']
+};}
+function lhExNeed(name){
+  const m=_eqNeedMap();if(m[name])return m[name];
+  const tool=typeof _wmTool==='function'?_wmTool(name):'';
+  if(!tool)return null; // 一覧にない種目（自分で足した種目など）は判断しない
+  if(tool==='道具なし')return [];
+  const c=lhEqCat().find(x=>x[1]===tool);return c?[c[0]]:null;
+}
+function _eqHp(){const s=db.settings||(db.settings={});return s.healthProfile||{};}
+function lhEqOf(p){const e=(_eqHp().eq||{})[p]||{};return {items:Array.isArray(e.items)?e.items:[],etc:Array.isArray(e.etc)?e.etc:[]};}
+function lhEqReg(p){const e=lhEqOf(p);return e.items.length>0||e.etc.length>0;}
+function lhEqItem(p,n){return lhEqOf(p).items.find(x=>x.n===n)||null;}
+// 今日の場所。「両方」の人だけ、その日に選べる（ふだんはジム）
+function lhPlaceNow(){
+  const h=_eqHp();if(h.place==='gym')return 'gym';if(h.place!=='both')return 'home';
+  const t=(db.settings||{}).trPlace;return t&&t.d===todayStr()&&t.p==='home'?'home':'gym';
+}
+function lhPlaceSet(p){db.settings.trPlace={d:todayStr(),p};save(db);}
+function _eqCoarse(p){
+  const h=_eqHp();if(h.place==='both'&&p==='home')return []; // 大まかな一覧は、両方の人ではジムの分として扱う
+  return Array.isArray(h.equipment)&&h.equipment.length?h.equipment:onbDefaultEquip(h);
+}
+// 'ok' ある / 'no' ない / 'unk' 未確認
+function lhEqHas(p,n){
+  const it=lhEqItem(p,n);if(it)return it.ok?'ok':'no';
+  const c=lhEqCat().find(x=>x[0]===n),kind=c?c[1]:'';
+  const touched=lhEqOf(p).items.some(x=>(lhEqCat().find(y=>y[0]===x.n)||[])[1]===kind);
+  return !touched&&_eqCoarse(p).includes(kind)?'ok':'unk';
+}
+// この場所でできる種目か。くわしい登録がない場所では null（今までどおりの判断にまかせる）
+function lhExAt(name,p){
+  p=p||lhPlaceNow();if(!lhEqReg(p)&&!(p==='home'&&_eqHp().place==='both'))return null;
+  const need=lhExNeed(name);if(!need)return null;
+  const r=need.map(n=>lhEqHas(p,n));return r.includes('no')?'no':r.includes('unk')?'unk':'ok';
+}
+// 重さの上限と刻み（登録した器具の分）
+function lhEqKg(name){
+  const need=lhExNeed(name)||(/ダンベル/.test(name)?['ダンベル']:/ケトルベル/.test(name)?['ケトルベル']:[]),p=lhPlaceNow();
+  for(const n of need){const it=lhEqItem(p,n);if(it&&it.ok&&(it.max||it.step))return {max:+it.max||0,step:+it.step||0};}
+  return {max:0,step:0};
+}
+function lhEqCap(name,w){const m=lhEqKg(name).max;return m&&w>m?m:w;}
+function _eqNum(v,max){const n=parseFloat(String(v==null?'':v).normalize('NFKC'));return n>0&&n<=max?Math.round(n*100)/100:0;}
+// 登録を書きかえる。list=[{n,ok,max,step}]。ok:null は未確認に戻す
+function lhEqPut(p,list,etc){
+  const s=db.settings||(db.settings={}),hp=s.healthProfile||(s.healthProfile={});
+  const E=hp.eq||(hp.eq={}),cur=lhEqOf(p),names=lhEqCat().map(x=>x[0]);E[p]={items:cur.items,etc:cur.etc};
+  (list||[]).forEach(x=>{
+    if(!x||!names.includes(x.n))return;
+    let it=E[p].items.find(y=>y.n===x.n);
+    if(x.ok===null){ // 未確認に戻す。大まかな一覧からも外す（マシンは何台もあるのでそのまま）
+      E[p].items=E[p].items.filter(y=>y.n!==x.n);const k=lhEqCat().find(c=>c[0]===x.n)[1];
+      if(k!=='マシン'&&!(hp.place==='both'&&p==='home'))hp.equipment=_eqCoarse(p).filter(y=>y!==k);return;}
+    if(!it){it={n:x.n};E[p].items.push(it);}
+    it.ok=x.ok?1:0;
+    ['max','step'].forEach(k=>{if(x[k]!==undefined){const v=_eqNum(x[k],k==='max'?600:50);if(v)it[k]=v;else delete it[k];}});
+  });
+  (etc||[]).forEach(t=>{t=String(t||'').replace(/\s+/g,' ').trim().slice(0,30);if(t&&!E[p].etc.includes(t)&&!names.includes(t)&&E[p].etc.length<20)E[p].etc.push(t);});
+  _eqSync(p);save(db);
+}
+// 今までの大まかな一覧（AI の指示・最初の質問が使う）もそろえる
+function _eqSync(p){
+  const hp=_eqHp();if(hp.place==='both'&&p==='home')return;
+  const base=new Set(_eqCoarse(p)),known=[...ONB_GYM_EQ,...ONB_HOME_EQ];
+  known.forEach(k=>{const its=lhEqCat().filter(x=>x[1]===k),r=its.map(x=>lhEqItem(p,x[0])).filter(Boolean);if(!r.length)return;if(r.some(x=>x.ok))base.add(k);else if(r.length===its.length)base.delete(k);});
+  hp.equipment=[...base];
+}
+// 「ジムと器具」で大まかな一覧を直した時: くわしい登録と食い違わないようにする
+function lhEqFromCoarse(before,after){
+  const hp=_eqHp();if(!hp.eq)return;
+  const p=hp.place==='home'?'home':'gym';if(!lhEqReg(p))return;
+  const L=[];lhEqCat().forEach(([n,k])=>{
+    if(before.includes(k)&&!after.includes(k))L.push({n,ok:0});
+    else if(!before.includes(k)&&after.includes(k)&&(lhEqItem(p,n)||{}).ok===0)L.push({n,ok:k==='マシン'?null:1});
+  });
+  if(L.length)lhEqPut(p,L);
+}
+// ── AI に渡す ──
+function lhEqContext(){
+  const h=_eqHp(),ps=h.place==='both'?['gym','home']:[h.place==='gym'?'gym':'home'],L={gym:'ジム',home:'自宅'};
+  const out=ps.filter(lhEqReg).map(p=>{
+    const e=lhEqOf(p),ok=lhEqCat().filter(c=>lhEqHas(p,c[0])==='ok'),no=e.items.filter(x=>!x.ok).map(x=>x.n),un=lhEqCat().filter(c=>(p==='gym'||c[2])&&lhEqHas(p,c[0])==='unk').map(c=>c[0]);
+    const t=c=>{const it=lhEqItem(p,c[0])||{};return c[0]+(it.max||it.step?`（${[it.max?`最大${it.max}kg`:'',it.step?`${it.step}kgきざみ`:''].filter(Boolean).join('・')}）`:'');};
+    return `【${L[p]}の器具】ある: ${ok.map(t).concat(e.etc).join('・')||'なし（道具なしの種目だけ）'}${no.length?` / ない: ${no.join('・')}`:''}${un.length?` / 未確認: ${un.join('・')}`:''}${(x=>x.length?`\n${L[p]}ではできない種目（過去の記録にあっても入れない）: ${x.join('・')}`:'')(lhExNgNames(p))}`;
+  });
+  if(!out.length)return h.place==='both'&&lhPlaceNow()==='home'?'【今日の場所】自宅（器具の登録はまだ。道具なしでできる種目で組む）\n':'';
+  return out.join('\n')+`\n（メニューは「ある」の器具と道具なしでできる種目だけで組む。「未確認」の器具を使いたい時は、あるかを先に1つだけ聞く。最大の重さを超えない。器具が「ある」「ない」と聞いたら set_equipment で直す）${h.place==='both'?`\n【今日の場所】${L[lhPlaceNow()]}`:''}\n`;
+}
+// 自宅だけの人がジムも使い始めた時: 今までの大まかな一覧（自宅の分）を、自宅のくわしい登録に移す
+function lhEqToBoth(){
+  const s=db.settings||(db.settings={}),hp=s.healthProfile||(s.healthProfile={}),was=hp.place;
+  if(was==='home'&&!lhEqReg('home')){const L=lhEqCat().filter(c=>c[1]!=='マシン'&&(hp.equipment||[]).includes(c[1])).map(c=>({n:c[0],ok:1}));if(L.length)lhEqPut('home',L);}
+  hp.place='both';if(was==='home'){hp.gym=hp.gym||{};hp.equipment=onbDefaultEquip(hp);}
+}
+// AI がメニューを保存した時の確認: 「ない」器具が必要な種目が入っていたら、道具の結果でAIに知らせて組み直させる
+function lhEqPlanNote(plan){
+  const ng=lhParseMenu(plan).items.filter(i=>lhExAt(i.name)==='no');if(!ng.length)return '';
+  return `ただし、${lhPlaceNow()==='gym'?'ジム':'自宅'}に器具がなくてできない種目が入っています: ${ng.map(i=>`${i.name}（${lhExNeed(i.name).filter(n=>lhEqHas(lhPlaceNow(),n)==='no').join('・')}がない）`).join('、')}。この種目を、ある器具でできる種目に入れかえて、save_training_plan でもう一度全部を保存する。答えには入れかえたあとのメニューだけを書く。`;
+}
+// その場所ではできない種目の名前（「ない」と分かっているものだけ）
+function lhExNgNames(p){const s=new Set();Object.values(MM_LIB).forEach(a=>a.forEach(x=>{if(lhExAt(x[0],p)==='no')s.add(x[0]);}));return [...s];}
+function lhEqTool(input){
+  const s0=db.settings||(db.settings={}),h=s0.healthProfile||(s0.healthProfile={}),p=input.place==='home'||input.place==='gym'?input.place:lhPlaceNow(),names=lhEqCat().map(x=>x[0]);
+  const A=Array.isArray(input.have)?input.have:[],N=Array.isArray(input.not)?input.not:[];
+  const one=x=>typeof x==='string'?{n:x}:x||{};
+  const L=A.map(one).map(x=>({n:x.n||x.name,ok:1,max:x.max,step:x.step})).concat(N.map(one).map(x=>({n:x.n||x.name,ok:0}))),etc=L.filter(x=>x.ok&&!names.includes(x.n)).map(x=>x.n);
+  const known=L.filter(x=>names.includes(x.n));if(!known.length&&!etc.length)return '登録できる器具がありませんでした。';
+  if((p==='home'&&h.place==='gym')||(p==='gym'&&h.place==='home'))lhEqToBoth();else if(!h.place||h.place==='none')h.place=p;
+  lhEqPut(p,known,etc);if(typeof renderHomeHero==='function')renderHomeHero();
+  return `${p==='gym'?'ジム':'自宅'}の器具を直しました（${known.filter(x=>x.ok).map(x=>x.n).concat(etc).map(x=>x+'=ある').concat(known.filter(x=>!x.ok).map(x=>x.n+'=ない')).join('・')}）。`;
+}
+// ── 画面 ──
+function openEqSheet(p){
+  const h=_eqHp();p=p||(h.place==='home'?'home':'gym');
+  const two=h.place==='both',cat=lhEqCat().filter(c=>p==='gym'||c[2]||lhEqItem(p,c[0])),e=lhEqOf(p);
+  const S=c=>lhEqItem(p,c[0])||c[1]!=='マシン'?lhEqHas(p,c[0]):'unk',okN=cat.filter(c=>S(c)==='ok').length;
+  const row=c=>{const s=S(c),it=lhEqItem(p,c[0])||{};return `<li class="eq-row" data-n="${esc(c[0])}"><div class="eq-l"><b>${esc(c[0])}</b><span class="eq-sw"><button type="button" data-s="1" aria-pressed="${s==='ok'}">ある</button><button type="button" data-s="0" aria-pressed="${s==='no'}">ない</button></span></div>${s==='ok'&&c[3]?`<div class="eq-kg"><label>最大<input type="text" inputmode="decimal" data-k="max" maxlength="6" value="${it.max||''}" placeholder="―" aria-label="${esc(c[0])}の最大の重さ（kg）">kg</label><label>きざみ<input type="text" inputmode="decimal" data-k="step" maxlength="5" value="${it.step||''}" placeholder="―" aria-label="${esc(c[0])}の重さのきざみ（kg）">kg</label></div>`:''}</li>`;};
+  const old=document.getElementById('eq-sheet'),top=old?(old.querySelector('.training-sheet')||old).scrollTop:0;
+  const el=_vlSheet('eq-sheet',`
+    <div class="training-sheet-title">${p==='gym'?'ジム':'自宅'}の器具<button class="training-sheet-close" data-x>✕</button></div>
+    ${two?`<div class="eq-tabs">${[['gym','ジム'],['home','自宅']].map(([k,l])=>`<button type="button" data-p="${k}" aria-pressed="${k===p}">${l}</button>`).join('')}</div>`:''}
+    <p class="fr-lead">登録した器具でできる種目だけが、おすすめに出ます</p>
+    <button type="button" class="vl-import-btn primary" id="eq-photo">📷 写真から登録する（5枚まで）</button>
+    <p class="fr-lead" id="eq-msg">人が写らないように撮ってください。写真は残しません。撮影できないジムでは、下の一覧から選んでください</p>
+    <div class="eq-h">器具の一覧<small>${okN}個ある。選んでいないものは「未確認」です</small></div>
+    <ul class="eq-list">${cat.map(row).join('')}</ul>
+    <div class="eq-h">ほかの器具<small>AIトレーナーがメニューを組む時に使います</small></div>
+    ${e.etc.length?`<div class="fav-chips eq-etc">${e.etc.map((t,i)=>`<button type="button" class="fav-chip" data-del="${i}" aria-label="${esc(t)}を消す">${esc(t)} ×</button>`).join('')}</div>`:''}
+    <div class="fr-add eq-add"><input id="eq-new" type="text" maxlength="30" placeholder="例: ハックスクワット" autocomplete="off"><button type="button" id="eq-add">足す</button></div>`);
+  (el.querySelector('.training-sheet')||el).scrollTop=top;
+  const home=()=>{try{renderHomeHero();renderMeTab();}catch(err){}};
+  el.querySelector('[data-x]').onclick=()=>{el.remove();home();};
+  el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>openEqSheet(b.dataset.p));
+  el.querySelectorAll('.eq-row').forEach(r=>{
+    const n=r.dataset.n;
+    r.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{lhEqPut(p,[{n,ok:b.getAttribute('aria-pressed')==='true'?null:+b.dataset.s}]);openEqSheet(p);home();});
+    r.querySelectorAll('[data-k]').forEach(i=>i.onchange=()=>{lhEqPut(p,[{n,ok:1,[i.dataset.k]:i.value}]);const it=lhEqItem(p,n)||{};i.value=it[i.dataset.k]||'';home();});
+  });
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const L=_eqHp().eq[p];L.etc=L.etc.filter((_,i)=>i!==+b.dataset.del);save(db);openEqSheet(p);});
+  const add=()=>{const v=el.querySelector('#eq-new').value.trim();if(!v)return;const c=lhEqCat().find(x=>x[0]===v);lhEqPut(p,c?[{n:v,ok:1}]:[],c?[]:[v]);openEqSheet(p);home();};
+  el.querySelector('#eq-add').onclick=add;el.querySelector('#eq-new').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();add();}});
+  el.querySelector('#eq-photo').onclick=()=>lhEqPhoto(p);
+}
+function lhEqPhoto(p){
+  let inp=document.getElementById('eq-photo-in');
+  if(!inp){inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.multiple=true;inp.id='eq-photo-in';inp.hidden=true;document.body.appendChild(inp);}
+  inp.value='';
+  inp.onchange=async()=>{
+    const fs=[...inp.files].filter(f=>/^image\//.test(f.type||'image/'));if(!fs.length)return;
+    if(!aiConsented()&&!(await aiRequireConsent()))return;
+    const say=t=>{const m=document.getElementById('eq-msg'),b=document.getElementById('eq-photo');if(m)m.textContent=t;if(b)b.disabled=/読み取っています/.test(t);};
+    say(`📷 ${Math.min(5,fs.length)}枚を読み取っています…${fs.length>5?'（1回に5枚まで。残りはあとでもう一度）':''}`);
+    try{
+      const im=[];for(const f of fs.slice(0,5)){const {data,mediaType}=await fileToAIImage(f,1280);im.push({type:'image',source:{type:'base64',media_type:mediaType,data}});}
+      const res=await fetch(WORKER_URL,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({lh_feature:'gymphoto',model:'claude-haiku-5-5',max_tokens:1200,thinking:{type:'disabled'},
+        system:'あなたは写真からトレーニング器具を見分けるアシスタントです。出力はJSONだけ。人については何も書かない。',
+        messages:[{role:'user',content:[...im,{type:'text',text:`写真に写っているトレーニング器具を挙げてください。\n・names にある器具は、その名前のまま items に入れる。names にない器具は etc に短い日本語の名前で入れる\n・はっきり見分けられるものは sure:true、似た器具と迷うものは sure:false。写っていないものは入れない\n・重さは、数字がはっきり読める時だけ。max=いちばん重い重さ(kg)、step=重さのきざみ(kg)。読めなければ null\nnames: ${lhEqCat().map(x=>x[0]).join('、')}\n形式: {"items":[{"n":"レッグプレス","sure":true,"max":null,"step":null}],"etc":["ランニングマシン"]}`}]}]})});
+      const d=await res.json();if(d.error)throw new Error(aiErrorText(d)||'読み取れませんでした');
+      const r=lhEqRead((d.content||[]).filter(c=>c.type==='text').map(c=>c.text).join(''));
+      if(!r.items.length&&!r.etc.length)throw new Error('器具が見つかりませんでした。器具の全体が入るように撮ってください');
+      say('読み取りました');lhEqConfirm(p,r);
+    }catch(e){say('⚠ '+(e instanceof SyntaxError?'うまく読み取れませんでした。もう一度試してください':e.message||'読み取れませんでした'));}
+  };
+  inp.click();
+}
+// AI の答えを読む。知らない名前・重なり・おかしな重さは外す
+function lhEqRead(t){
+  const m=String(t||'').match(/\{[\s\S]*\}/),o=m?JSON.parse(m[0]):{},names=lhEqCat().map(x=>x[0]),by={},etc=[];
+  (Array.isArray(o.items)?o.items:[]).forEach(x=>{
+    const n=x&&String(x.n||x.name||'').trim();if(!n)return;
+    if(!names.includes(n)){etc.push(n);return;}
+    const a=by[n]||(by[n]={n,sure:false,max:0,step:0});a.sure=a.sure||x.sure===true;a.max=Math.max(a.max,_eqNum(x.max,600));a.step=a.step||_eqNum(x.step,50);
+  });
+  (Array.isArray(o.etc)?o.etc:[]).forEach(x=>{if(typeof x==='string'&&x.trim())names.includes(x.trim())?by[x.trim()]=by[x.trim()]||{n:x.trim(),sure:false,max:0,step:0}:etc.push(x.trim().slice(0,30));});
+  return {items:Object.values(by),etc:[...new Set(etc)].slice(0,12)};
+}
+function lhEqConfirm(p,r){
+  const A=r.items.filter(x=>x.sure),B=r.items.filter(x=>!x.sure),kg=x=>[x.max?`最大${x.max}kg`:'',x.step?`${x.step}kgきざみ`:''].filter(Boolean).join('・');
+  const li=(x,on,k)=>`<li class="fr-row"><label class="shop-ck"><input type="checkbox" data-c="${k}" ${on?'checked':''}><span class="fr-nm"><b>${esc(x.n)}</b>${kg(x)?`<small>${kg(x)}</small>`:''}</span></label></li>`;
+  const el=_vlSheet('eqc-sheet',`
+    <div class="training-sheet-title">写真から見つけた器具<button class="training-sheet-close" data-x>✕</button></div>
+    ${A.length||r.etc.length?`<p class="fr-lead">違うものは外してください</p><ul class="fr-list">${A.map((x,i)=>li(x,true,'a'+i)).join('')}${r.etc.map((t,i)=>li({n:t},true,'e'+i)).join('')}</ul>`:''}
+    ${B.length?`<div class="eq-h">これはありますか？<small>写真だけでは、はっきりしませんでした。あるものを選んでください</small></div><ul class="fr-list">${B.map((x,i)=>li(x,false,'b'+i)).join('')}</ul>`:''}
+    <button type="button" class="vl-import-btn primary" id="eqc-ok">${p==='gym'?'ジム':'自宅'}の器具に登録する</button>`);
+  el.querySelector('[data-x]').onclick=()=>el.remove();
+  el.querySelector('#eqc-ok').onclick=()=>{
+    const ks=[...el.querySelectorAll('[data-c]')].filter(c=>c.checked).map(c=>c.dataset.c),get=(k,L)=>ks.filter(x=>x[0]===k).map(x=>L[+x.slice(1)]);
+    const it=get('a',A).concat(get('b',B)),etc=get('e',r.etc);
+    if(!it.length&&!etc.length){showToast('登録する器具を選んでください');return;}
+    lhEqPut(p,it.map(x=>{const o={n:x.n,ok:1};if(x.max)o.max=x.max;if(x.step)o.step=x.step;return o;}),etc);
+    el.remove();showToast(`${it.length+etc.length}個を登録しました`);openEqSheet(p);try{renderHomeHero();}catch(e){}
+  };
+}
+// ── 今日のメニューに、この場所でできない種目がある時 ──
+// 同じ部位で、この場所でできる種目に入れかえる。見つからない種目はそのまま残す
+function lhEqSwapFor(name,used){
+  const k=(mmMusclesOf(name).main||[])[0];if(!k)return '';
+  const bad=(db.aiMemory||[]).filter(m=>m&&m.kind==='dislike').map(m=>m.text||'').join('／'),can=n=>{const a=lhExAt(n);return a==='ok'&&!used.includes(n)&&!bad.includes(n)&&!/^(懸垂|ディップス)$/.test(n);};
+  const x=(MM_LIB[k]||[]).find(e=>can(e[0]));return x?x[0]:'';
+}
+function lhEqMenuNg(items){return (items||[]).filter(it=>['no','unk'].includes(lhExAt(it.name)));}
+function lhEqMenuSwap(){
+  const t=todayStr(),M=(db.trainingMenus||{})[t];if(!M)return 0;
+  const used=lhParseMenu(M).items.map(i=>i.name);let n=0;
+  const out=M.split('\n').map(l=>{const o=_wmLine(l);if(!o||!['no','unk'].includes(lhExAt(o.name)))return l;const x=lhEqSwapFor(o.name,used);if(!x)return l;used.push(x);n++;return `${x} ${o.sets}×${x==='プランク'?'30秒':/秒|分/.test(o.reps)?'10':o.reps}`;}).join('\n');
+  if(n){db.trainingMenus[t]=out;save(db);}return n;
+}
+function lhEqCardHtml(items,done){
+  const h=_eqHp();let s='';
+  if(h.place==='both'&&!done)s+=`<div class="eq-place" role="group" aria-label="今日の場所"><span>今日の場所</span>${[['gym','ジム'],['home','自宅']].map(([k,l])=>`<button type="button" data-pl="${k}" aria-pressed="${lhPlaceNow()===k}">${l}</button>`).join('')}</div>`;
+  const ng=done?[]:lhEqMenuNg(items);
+  if(ng.length){const used=items.map(i=>i.name),can=!_hpCareful()&&ng.some(i=>lhEqSwapFor(i.name,used)),no=ng.filter(i=>lhExAt(i.name)==='no'),un=ng.filter(i=>lhExAt(i.name)==='unk'),nm=L=>L.map(i=>esc(i.name)).join('・');
+    s+=`<p class="hp-note">${no.length?`この場所ではできない種目: ${nm(no)}<br>`:''}${un.length?`器具があるか未確認の種目: ${nm(un)}<br>`:''}${can?'<button type="button" class="hp-link" data-eqswap>できる種目に入れかえる</button>　':''}<button type="button" class="hp-link" data-eqopen>器具を直す</button></p>`;}
+  return s;
+}
+function lhEqCardBind(el){
+  el.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{lhPlaceSet(b.dataset.pl);renderHomeHero();});
+  el.querySelector('[data-eqopen]')?.addEventListener('click',()=>openEqSheet(lhPlaceNow()));
+  el.querySelector('[data-eqswap]')?.addEventListener('click',()=>{const n=lhEqMenuSwap();if(typeof renderWoMenu==='function')renderWoMenu();renderHomeHero();showToast(n?`${n}種目を入れかえました`:'入れかえられる種目がありませんでした');});
+}
 // ── ホームの主役「今日のおすすめ」（v2.148.0・2026-12-11） ──
 // オーナー:「今日の筋トレメニュー、食事メニューやタイミング、睡眠時間のおすすめなどの情報は大きく表示したい。これがこのアプリの最大の特徴」
 //  ・3枚の大きなカード: トレーニング（種目・回数・前回の重さまで）／食事（次の1食を大きく・3食の時刻と量）／睡眠（布団に入る時刻 → 起きる時刻）
@@ -17322,7 +17620,8 @@ function lhSuggestMenu(areas){
   const h=(db.settings||{}).healthProfile||{},eq=new Set(Array.isArray(h.equipment)&&h.equipment.length?h.equipment:onbDefaultEquip(h)),mine=new Set();
   Object.values(db.workouts||{}).forEach(es=>(es||[]).forEach(e=>mine.add(e.name)));
   const bad=(db.aiMemory||[]).filter(m=>m&&m.kind==='dislike').map(m=>m.text||'').join('／');
-  const ok=([n,tool])=>(tool==='道具なし'||eq.has(tool==='バー'?'懸垂バー':tool)||mine.has(n))&&!bad.includes(n)&&(!/^(懸垂|ディップス)$/.test(n)||mine.has(n)||['6m2y','gt2y'].includes(h.exp)); // 自分の体重を持ち上げる種目は、経験が半年以上か、やったことがある人だけ
+  const can=(n,tool)=>{const a=lhExAt(n);return a?a==='ok':(tool==='道具なし'||eq.has(tool==='バー'?'懸垂バー':tool)||mine.has(n));}; // v2.151.0: 器具をくわしく登録した場所では、その器具でできる種目だけ
+  const ok=([n,tool])=>can(n,tool)&&!bad.includes(n)&&(!/^(懸垂|ディップス)$/.test(n)||mine.has(n)||['6m2y','gt2y'].includes(h.exp)); // 自分の体重を持ち上げる種目は、経験が半年以上か、やったことがある人だけ
   const A=(areas||[]).filter(a=>_HP_AREA[a]);if(!A.length)return null;
   const out=[],used=[];
   A.forEach((a,ai)=>{
@@ -17331,7 +17630,7 @@ function lhSuggestMenu(areas){
     let c=0;for(let i=0;i<4&&c<max;i++)for(const l of per){if(c>=max)break;const e=l[i];if(e&&!out.some(x=>x.name===e[0])){out.push({name:e[0],sets:3,reps:e[0]==='プランク'?'30秒':'10'});c++;}}
     if(c)used.push(a);
   });
-  return out.length>=2?{title:used.join('・')+'の日',items:out,noEq:!(Array.isArray(h.equipment)&&h.equipment.length)&&!h.place}:null;
+  return out.length>=2?{title:used.join('・')+'の日',items:out,noEq:(!(Array.isArray(h.equipment)&&h.equipment.length)&&!h.place)||(h.place==='both'&&lhPlaceNow()==='home'&&!lhEqReg('home'))}:null;
 }
 function lhMenuTextOf(s){return `【${s.title}】\n`+s.items.map(e=>`${e.name} ${e.sets}×${e.reps}`).join('\n');}
 function _hpWeight(name){const p=woPrevSession(name,todayStr()),w=p?Math.max(0,...(p.ex.sets||[]).map(s=>+s.w||0)):0;return w?w+'kg':'';}
@@ -17360,6 +17659,7 @@ function lhHomeTrainCard(tp,bodySvg,trainSub){
   return `<section class="hp-card hh-today${tp.mode==='rest'?' rest':''}" id="hh-today">
     <div class="hh-td-main" id="hh-ready" role="button" tabindex="0" aria-label="今日の判断の詳しい内容"><span class="hp-lbl">今日の判断・トレーニング</span><span class="hp-big">${esc(tp.head)}</span><span class="hp-sub">${esc(sub)}${lead?`（${esc(lead)}）`:''}</span><span class="hh-blob"></span><span class="hh-body">${bodySvg}</span></div>
     ${rows?`<ul class="hp-ex">${rows}</ul>${sug&&sug.noEq?'<p class="hp-note">道具なしでできる種目です。使える器具を入れると、それに合わせて変わります <button type="button" class="hp-link" id="hp-eq">器具を入れる</button></p>':''}`:ask&&trainSub?`<p class="hp-note">${esc(free||(_hpCareful()&&noM?'けがや健康チェックの記録があるので、種目はAIトレーナーに相談して決めましょう':trainSub))}</p>`:''}
+    ${tp.mode==='rest'?'':lhEqCardHtml(sug?[]:items,tp.mode==='done')}
     <div class="hh-td-btns"><button type="button" class="hh-td-go" id="hh-train">${tp.mode==='done'?'＋ 続けて記録する':tp.mode==='rest'?'それでもトレーニングする':sug?'▶ このメニューで始める':'▶ トレーニング開始'}</button>${ask&&noM?'<button type="button" class="hh-td-more" id="hp-askwo">AIに組んでもらう</button>':''}${tp.mode==='done'||tp.sick?'':lhIsRest()?'<button type="button" class="hh-td-more" id="hp-rest">休みを取り消す</button>':'<button type="button" class="hh-td-more" id="hp-rest">今日は休み</button>'}<button type="button" class="hh-td-more" id="hh-more">詳しく ›</button></div>
   </section>`;
 }
@@ -17396,7 +17696,8 @@ function lhHomeCardsBind(el){
   el.querySelector('#hp-askwo')?.addEventListener('click',()=>lhAskRan('今日の判断に合わせて今日のトレーニングメニューを組んで。今日のメニューに入れて'));
   el.querySelector('#hp-rest')?.addEventListener('click',()=>{if(lhIsRest())lhSetRest(false);else lhRestTap();});
   el.querySelector('#hp-askml')?.addEventListener('click',()=>lhAskRan('今日のこれからの食事メニューを考えて、決まったら食事メニューに保存して'+(lhFridgeList().length?'。冷蔵庫の食材を優先して':'')));
-  el.querySelector('#hp-eq')?.addEventListener('click',()=>{if(typeof onbReopen==='function')onbReopen();});
+  lhEqCardBind(el);
+  el.querySelector('#hp-eq')?.addEventListener('click',()=>{if((db.settings.healthProfile||{}).place==='both')openEqSheet('home');else if(typeof onbReopen==='function')onbReopen();});
   el.querySelector('#hp-body')?.addEventListener('click',()=>{if(typeof onbReopen==='function')onbReopen();});
   el.querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>{const k=b.dataset.ml,ds=_hpDay();st.mlDate=ds;_hhGo('meals');if(!(((db.meals||{})[ds]||{})[k]||[]).length&&!((db.mealPlans||{})[ds]||{})[k])setTimeout(()=>openMlAdd(k),250);});
 }
