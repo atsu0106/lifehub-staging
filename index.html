@@ -2426,6 +2426,56 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 .nu-c.on{border-color:var(--accent);background:var(--accent);color:#fff;}
 .nu-c.on small{color:#fff;opacity:.85;}
 .nut-cands{margin:4px 0 8px;}
+
+/* v2.148.0 ホームの主役「今日のおすすめ」（トレーニング・食事・睡眠の大きな3枚） */
+#tab-cal>.sl-ask{margin:10px 12px 0;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:14px;background:var(--surface);}
+:root[data-stoic] #tab-cal>.sl-ask{order:3;}
+.hp-card{position:relative;overflow:hidden;border-radius:22px;padding:16px;color:var(--fg);text-align:left;}
+.hp-lbl{display:block;font-size:13px;font-weight:800;color:var(--fg2);position:relative;z-index:1;}
+.hp-big{display:block;position:relative;z-index:1;margin-top:4px;font-size:clamp(23px,6.8vw,30px);font-weight:800;line-height:1.28;overflow-wrap:anywhere;}
+.hp-sub{display:block;position:relative;z-index:1;margin-top:6px;font-size:14px;line-height:1.5;color:var(--fg2);}
+.hp-sub b{color:var(--fg);font-size:16px;}
+.hp-note{position:relative;z-index:1;margin:10px 0 0;font-size:13px;line-height:1.6;color:var(--fg2);}
+.hp-card.hh-today .hh-td-main{min-height:96px;}
+.hp-ex{position:relative;z-index:1;list-style:none;margin:12px 0 0;padding:2px 12px;border-radius:14px;background:var(--surface);}
+.hp-ex li{display:flex;align-items:center;gap:10px;min-height:46px;border-bottom:1px solid var(--border);}
+.hp-ex li:last-child{border-bottom:0;}
+.hp-ex li b{flex:1;min-width:0;font-size:16px;font-weight:700;line-height:1.3;}
+.hp-ex li span:last-child{flex:none;text-align:right;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;}
+.hp-ex li span small{display:block;font-size:12px;font-weight:600;color:var(--fg2);}
+.hp-ex li.more{min-height:34px;font-size:13px;color:var(--fg2);}
+.hp-time{margin-right:10px;font-variant-numeric:tabular-nums;}
+.hp-menu{margin-top:4px;font-size:17px;font-weight:700;line-height:1.45;}
+.hp-meals{list-style:none;margin:12px 0 0;padding:0;border-radius:14px;background:var(--surface);overflow:hidden;}
+.hp-meals li+li{border-top:1px solid var(--border);}
+.hp-meals button{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:6px 12px;border:0;background:none;font:inherit;color:var(--fg);text-align:left;cursor:pointer;}
+.hp-mt{flex:none;width:46px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg2);}
+.hp-meals b{flex:none;font-size:15px;}
+.hp-mm{flex:1;min-width:0;font-size:13px;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hp-mv{flex:none;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg2);}
+.hp-meals li.next .hp-mt,.hp-meals li.next .hp-mv{color:var(--fg);}
+.hp-meals li.ok .hp-mv{color:var(--accent);}
+.hp-bars{margin-top:12px;display:flex;flex-direction:column;gap:8px;}
+.hp-bars>div{display:flex;align-items:center;gap:10px;font-size:13px;}
+.hp-bars span{flex:none;width:66px;color:var(--fg2);}
+.hp-bars i{flex:1;height:8px;border-radius:4px;background:var(--surface);overflow:hidden;}
+.hp-bars em{display:block;height:100%;border-radius:4px;background:var(--accent);}
+.hp-bars b{flex:none;font-size:14px;font-variant-numeric:tabular-nums;}
+.hp-bars small{font-size:12px;font-weight:600;color:var(--fg2);}
+.hp-slp{display:flex;align-items:flex-end;gap:14px;margin-top:6px;}
+.hp-slp span{display:flex;flex-direction:column;}
+.hp-slp small{font-size:13px;font-weight:700;color:var(--fg2);}
+.hp-slp b{font-size:clamp(30px,11.5vw,48px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;}
+.hp-slp i{font-style:normal;font-size:24px;line-height:1.8;color:var(--fg2);}
+.hp-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.hp-card .hh-td-btns{flex-wrap:wrap;margin-top:12px;}
+.hp-card .hh-td-go{flex:1 1 150px;min-height:48px;font-size:16px;}
+.hp-card .hh-td-more{min-height:44px;background:var(--surface);}
+.hh-wrow{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:8px 14px;border:0;border-radius:16px;font:inherit;color:var(--fg);cursor:pointer;}
+.hh-wrow .hh-s-val{margin:0;}
+.hp-link{border:0;background:none;padding:6px 2px;font:inherit;font-weight:700;color:var(--accent);text-decoration:underline;cursor:pointer;}
+.hp-card .hh-td-btns button,.hp-btns button{white-space:nowrap;}
+@media (max-width:350px){.hp-slp{gap:8px;}.hp-slp b{font-size:33px;}.hp-slp i{font-size:18px;}.hp-meals button{gap:6px;padding:6px 10px;}.hp-mt{width:40px;font-size:14px;}.hp-mv{font-size:12px;}}
 </style>
 </head>
 <body>
@@ -2483,9 +2533,9 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
   </header>
 
   <section id="tab-cal" class="tab on">
+    <div id="sl-ask" class="sl-ask" hidden></div><!-- v2.146.0 目覚め・日中の眠気（v2.148.0 いちばん上へ） -->
     <div id="home-hero" class="home-hero" hidden></div>
     <div id="home-ai" class="home-ai"><!-- v2.131.0 ひとことと提案を1枚に -->
-      <div id="sl-ask" class="sl-ask" hidden></div><!-- v2.146.0 目覚め・日中の眠気 -->
       <div id="today-tips" class="today-tips" hidden></div><!-- v2.134.0 今日のコツ -->
       <div id="ai-brief-card" class="ai-brief-card" hidden></div>
       <div id="ai-suggest-card" class="card ai-suggest-card" hidden></div>
@@ -4002,7 +4052,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='9a193b78e3'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='dbc505239b'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -7345,6 +7395,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.148.0',d:'ホームのいちばん上を「今日のおすすめ」の大きな3枚にしました。①トレーニング: 今日の種目・セット・回数と前回の重さ。予定がない日は、回復している部位と使える器具から種目を組みます ②食事: 次の食事の時刻・献立・カロリーとたんぱく質の目安と、1日の時間割 ③睡眠: 今夜布団に入る時刻と起きる時刻。夜9時からは睡眠が先頭に来ます。キャラ・連続記録・体重・近道は、その下に移りました'},
   {v:'v2.147.0',d:'食事で気にする栄養素を選べるようになりました（たんぱく質・食塩・食物繊維・鉄・カルシウム・ビタミンDなど23種類から）。選んだ栄養素は、AIとの会話・写真・手入力・レシピ・量だけの記録のどれでも、毎食カロリーと一緒に記録します。分からない分は、AIが料理の名前から目安を入れます（「約」がつきます）。あとから食事の画面の「栄養素」で追加・変更できます'},
   {v:'v2.146.1',d:'朝のお知らせが届かないことがあったのを直しました（iPhoneアプリ版）。通知の許可を聞いていなかったためです。朝の「おはようございます」で記録したときに、1回だけ許可を聞きます。設定の「通知」にも、許可の状態と［通知を許可する］を出しました'},
   {v:'v2.146.0',d:'あなたに合う睡眠の長さを出せるようになりました。朝の「おはようございます」や睡眠の画面で目覚めを5段階で、夕方からはホームで日中の眠気を3段階で、1タップで記録できます。7日分で仮の目安、14日分で「あなたに合う長さ」が出て、寝る時刻の提案・睡眠の点数・AIトレーナーの答えにも使います。計算はアプリの中だけで行います'},
@@ -9752,9 +9803,10 @@ function lhTodayPlan(){
   const sleepH=typeof _pmSleepH==='function'?_pmSleepH(_tpDs(-1)):null,wz=_tpWake();
   const sleep=[];
   if(sleepH!=null)sleep.push(`昨夜 ${Math.floor(sleepH)}時間${Math.round((sleepH%1)*60)?Math.round((sleepH%1)*60)+'分':''}`);
-  const stg=typeof lhSleepTarget==='function'?lhSleepTarget():null,need7=stg?stg.mid:420; // v2.146.0 合う長さが分かっていればそれで計算
+  const stg=typeof lhSleepTarget==='function'?lhSleepTarget():null,need7=stg?stg.mid:Math.max(420,typeof _sbFloor==='function'?_sbFloor():0); // v2.146.0 合う長さが分かっていればそれで計算
   const bedBy=wz?_tpHM(wz.wake-need7-15):null;
   if(wz)sleep.push(`いつも${_tpHM(wz.wake)}ごろ起きるので、${bedBy}までに布団に入ると${stg?`、あなたに合う${_atDur(need7)}`:'7時間'}眠れる`);
+  const pr=typeof lhSleepPromise==='function'?lhSleepPromise():null;if(pr&&pr.bed&&pr.wake)sleep.push(`ねむりの約束は ${pr.bed}に寝て${pr.wake}に起きる（今夜の時刻はこれを優先）`); // v2.148.0: ホームの睡眠カードと同じ時刻を言う
   const tmr=(db.trainingMenus||{})[_tpDs(1)];
   if(tmr)sleep.push(`明日は「${lhMenuTitle(tmr)}」の予定`);
   const gap=_tpWeekGap();
@@ -13749,7 +13801,7 @@ document.getElementById('ml-album-btn')?.addEventListener('click',openMealAlbum)
 function _hhGo(sub){st.otherSub=sub;switchToTab('other');}
 function _hhLatestWeight(){const ks=Object.keys(db.health||{}).filter(d=>+db.health[d].weight).sort();return ks.length?{w:+db.health[ks[ks.length-1]].weight,ds:ks[ks.length-1]}:null;}
 function renderHomeHero(){
-  const el=document.getElementById('home-hero');if(!el)return;
+  const el=document.getElementById('home-hero');if(!el||!window._hpReady)return; // v2.148.0: 起動中は描かない（使う定義がそろってから home-plan.js が描く）
   if(window._LH_IS_NEW&&!db.userProfile){el.hidden=true;return;}
   const f=db.settings.features||{},t=todayStr();
   el.hidden=false;document.body.classList.add('has-hero');
@@ -13763,45 +13815,24 @@ function renderHomeHero(){
   else if(sk.workout&&sk.workout.unset)pills.push('<button type="button" class="hh-pill hh-week" data-stk>🎯 週の目標を決める</button>');
   if(typeof lhPromiseKept==='function'){const k=lhPromiseKept((()=>{const d=new Date(t+'T00:00:00');d.setDate(d.getDate()-1);return fmt(d);})());if(k===true)pills.push('<span class="hh-pill hh-prom">🌙 約束 ✓</span>');}
   if(!(typeof lhBuddyOn==='function'&&lhBuddyOn())&&typeof lhUnlocked==='function'&&lhUnlocked('level')&&typeof calcGameStats==='function'){try{const g=calcGameStats();if(g&&g.level)pills.push(`<span class="hh-pill hh-lv">Lv.<b>${g.level}</b></span>`);}catch(e){}}
-  // トレーニング開始・今日のやりごろ
-  const menu=typeof lhMenuTitle==='function'?lhMenuTitle((db.trainingMenus||{})[t]||''):((db.trainingMenus||{})[t]||'').split('\n')[0];
-  const done=((db.workouts||{})[t]||[]).length;
-  const trainSub=done?`今日 ${done}種目 記録済み`:menu?`今日：${menu}`:'今日のメニューを選んで始める';
-  let readyHead='筋肉マップ',readySub='記録すると鍛えどきがわかる',fill={};
-  if(typeof mmState==='function'){
-    const s=mmState(),ready=MM_PARTS.filter(p=>p.main&&['ready','long'].includes(s[p.k].st)).sort((a,b)=>(s[b.k].days||0)-(s[a.k].days||0)).map(p=>p.n);
-    fill=_mmFill(s);
-    if(MM_PARTS.some(p=>s[p.k].last)){readyHead=ready.length?ready.slice(0,2).join('・'):'今日は休みでOK';readySub=ready.length?'がやりごろ':'回復中の部位が多い日';}
-  }
-  // v2.134.0: 体調・調子・回復・今週の残り・今日の予定をまとめた「今日の判断」を出す（メニューと食い違わないように）
-  let readyLbl='今日のやりごろ',tpMode='',tdMenu=trainSub;
-  if(typeof lhTodayPlan==='function'){try{const tp=lhTodayPlan();tpMode=tp.mode;readyLbl='今日の判断';readyHead=tp.head;if(!done&&tp.menu){const ex=tp.menu.split('\n').slice(1).map(l=>l.replace(/^[・\-\s]+/,'').replace(/[\s　]+\d+\s*[×x].*$/,'').trim()).filter(Boolean);tdMenu=tp.mode==='swap'?`予定：${tp.title}`:ex.length?ex.slice(0,3).join('・')+(ex.length>3?` ほか${ex.length-3}種目`:''):trainSub;}readySub=tp.mode==='rest'||tp.mode==='done'?(tp.sick?'体調を優先':'食事と睡眠で回復'):tp.mode==='swap'?'予定の部位は回復中':tp.intens==='light'?`調子${tp.score}・重さを1割下げる`:tp.intens==='push'?`調子${tp.score}・重さを上げられる`:`調子${tp.score}・前回と同じ重さで`;}catch(e){}}
-  const ran={img:'assets/characters/01_Ran_pointing.png'}; // ランがAIトレーナーの顔
-  // 食事・睡眠・体重
-  const m=typeof _pmMeal==='function'?_pmMeal(t):null,tg=typeof _pmTarget==='function'?_pmTarget():null;
+  // v2.148.0: 上は「今日のおすすめ」の大きな3枚（home-plan.js）。相棒・数字・体重・近道はその下
+  const menu=typeof lhMenuTitle==='function'?lhMenuTitle((db.trainingMenus||{})[t]||''):'';
+  const trainSub=menu?`今日：${menu}`:'使える器具を入れると、今日の種目が出ます';
+  let fill={};if(typeof mmState==='function')fill=_mmFill(mmState());
   const yd=(()=>{const d=new Date(t+'T00:00:00');d.setDate(d.getDate()-1);return fmt(d);})();
   const sh=typeof _pmSleepH==='function'?_pmSleepH(yd):null;
-  const wt=_hhLatestWeight();
-  const small=[]; // v2.131.0: [行き先, class, 名前, 値, アイコン, 今日済んだか, 済んだ数の点]
-  if(f.meals!==false){const ml=(db.meals||{})[t]||{},md=['breakfast','lunch','dinner'].map(k=>(ml[k]||[]).length>0);
-    small.push(['meals','hh-meal','食事',m&&m.kcal?`<b>${m.kcal.toLocaleString()}</b>${tg?`<small>/${tg.kcal.toLocaleString()}kcal</small>`:'<small>kcal</small>'}`:'<small>記録する</small>','🍱',md.every(Boolean),`<span class="hh-dots" aria-label="朝・昼・夕 ${md.filter(Boolean).length}/3">${md.map((x,i)=>`<i class="${x?'on':''}">${'朝昼夕'[i]}</i>`).join('')}</span>`]);}
-  if(f.sleep!==false)small.push(['sleep','hh-sleep','睡眠',sh!=null?`<b>${Math.floor(sh)}</b><small>時間${Math.round((sh%1)*60)?Math.round((sh%1)*60)+'分':''}</small>`:'<small>昨夜を記録</small>','😴',sh!=null,'']);
-  const wToday=wt&&wt.ds===t;
-  small.push(['health','hh-weight','体重',wt?`<b>${wt.w.toFixed(1)}</b><small>kg${wToday?'':'（今日まだ）'}</small>`:'<small>記録する</small>','⚖️',wToday,'']);
+  const wt=_hhLatestWeight(),wToday=wt&&wt.ds===t;
   const sc=[['voice','🎤','話して<br>記録'],['find','🔍','種目を<br>探す'],['plan','📅','週間<br>プランナー'],['album','📷','食事の<br>アルバム']]; // v2.131.0: AIは下のボタン、レポートは分析タブにあるので外した
-  el.innerHTML=`${typeof lhBuddyStripHtml==='function'?lhBuddyStripHtml():''}<div class="hh-status">${pills.join('')}</div>
-    <div class="hh-today${tpMode==='rest'?' rest':''}" id="hh-today"><!-- v2.134.0: 今日の判断とトレーニング開始を1枚に -->
-      <div class="hh-td-main" id="hh-ready" role="button" tabindex="0" aria-label="今日の判断の詳しい内容"><span class="hh-t-lbl">${readyLbl}</span><span class="hh-t-title">${esc(readyHead)}</span><span class="hh-t-sub">${esc(readySub)}</span><span class="hh-td-menu">${esc(tdMenu)}</span><span class="hh-blob"></span><span class="hh-body">${typeof mmSvg==='function'?mmSvg('f',fill,44,92,'筋肉マップ'):''}</span></div>
-      <div class="hh-td-btns"><button type="button" class="hh-td-go" id="hh-train">${tpMode==='done'?'＋ 続けて記録する':tpMode==='rest'?'それでもトレーニングする':'▶ トレーニング開始'}</button><button type="button" class="hh-td-more" id="hh-more">詳しく ›</button></div>
-    </div>
-    <div class="hh-grid3">${small.map(([k,c,l,v,ic,ok,dots])=>`<button type="button" class="hh-tile hh-small ${c}${ok?' ok':''}" data-go="${k}"><span class="hh-s-lbl">${l}${ok?' <span class="hh-ok" aria-label="今日の記録OK">✓</span>':''}</span>${dots||''}<span class="hh-s-val">${v}</span><span class="hh-s-ic" aria-hidden="true">${ic}</span></button>`).join('')}</div>
+  el.innerHTML=`${lhHomeCards(f,lhTodayPlan(),{body:typeof mmSvg==='function'?mmSvg('f',fill,44,92,'筋肉マップ'):'',trainSub,sh})}
+    ${typeof lhBuddyStripHtml==='function'?lhBuddyStripHtml():''}<div class="hh-status">${pills.join('')}</div>
+    <button type="button" class="hh-weight hh-wrow" data-go="health"><span class="hh-s-lbl">体重${wToday?' <span class="hh-ok" aria-label="今日の記録OK">✓</span>':''}</span><span class="hh-s-val">${wt?`<b>${wt.w.toFixed(1)}</b><small>kg${wToday?'':'（今日まだ）'}</small>`:'<small>記録する</small>'}</span></button>
     <div class="hh-row">${sc.map(([k,ic,l])=>`<button type="button" class="hh-sc" data-sc="${k}"><span class="hh-sc-ic" aria-hidden="true">${ic}</span><span class="hh-sc-l">${l}</span></button>`).join('')}</div>`;
-  el.querySelector('#hh-train').onclick=()=>startTraining();
+  el.querySelector('#hh-train')?.addEventListener('click',()=>lhHomeStart());lhHomeCardsBind(el);
   el.querySelector('#hh-buddy')?.addEventListener('click',()=>{if(typeof lhOpenBuddy==='function')lhOpenBuddy();});
   el.querySelector('#hh-cond')?.addEventListener('click',()=>{if(typeof openConditionSheet==='function')openConditionSheet();});
   el.querySelectorAll('[data-stk]').forEach(b=>b.onclick=()=>lhOpenStreakSheet());
   const _openTp=()=>{if(typeof lhOpenTodaySheet==='function'){lhOpenTodaySheet();return;}window._anaView='muscle';switchToTab('ana');};
-  el.querySelector('#hh-ready').onclick=_openTp;el.querySelector('#hh-ready').onkeydown=e=>{if(e.key==='Enter')_openTp();};el.querySelector('#hh-more').onclick=_openTp;
+  const _rd=el.querySelector('#hh-ready');if(_rd){_rd.onclick=_openTp;_rd.onkeydown=e=>{if(e.key==='Enter')_openTp();};el.querySelector('#hh-more').onclick=_openTp;}
   if(typeof renderSlAsk==='function')try{renderSlAsk();}catch(e){} // v2.146.0
   if(typeof renderTodayTips==='function')renderTodayTips();
   el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>_hhGo(b.dataset.go));
@@ -13843,7 +13874,6 @@ function lhHomeSlot(){
   const sc=document.getElementById('streak-card');
   if(sc&&!document.getElementById('streak-home')){const h=document.createElement('div');h.id='streak-home';sc.parentNode.insertBefore(h,sc);h.appendChild(sc);}
 })();
-renderHomeHero();
 lhHomeSlot();
 // ── トレーニング → 記録の「今日のメニュー」（v2.110.0） ─────────────
 // db.trainingMenus[日付] のテキスト（1行目にメニュー名、続けて「種目名 セット×回数」）を種目ごとに出す
@@ -16820,6 +16850,160 @@ function lhArtApply(){
 document.addEventListener('lh-stoic',lhArtApply);
 (function(){var cb=document.getElementById('lh-art-ck');if(cb)cb.addEventListener('change',function(){lhArtSet(this.checked);});})();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',lhArtApply);else lhArtApply();
+// ── ホームの主役「今日のおすすめ」（v2.148.0・2026-12-11） ──
+// オーナー:「今日の筋トレメニュー、食事メニューやタイミング、睡眠時間のおすすめなどの情報は大きく表示したい。これがこのアプリの最大の特徴」
+//  ・3枚の大きなカード: トレーニング（種目・回数・前回の重さまで）／食事（次の1食を大きく・3食の時刻と量）／睡眠（布団に入る時刻 → 起きる時刻）
+//  ・判断は lhTodayPlan と同じものを使う（食い違わせない）。AI は呼ばない（開いてすぐ出る・回数を使わない）
+//  ・予定がない日・予定の部位が回復中の日は、回復している部位と使える器具から種目を組む。けが・健康チェックの記録がある人には組まず、AI に相談してもらう
+// ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない
+
+// ── 今夜の睡眠 {bed,wake,min,promise,need,fit,low} （分。bed/wake がなければ null）──
+function lhTonight(){
+  const p=typeof lhSleepPromise==='function'?lhSleepPromise():null,wz=_tpWake(),tg=lhSleepTarget(),fl=_sbFloor();
+  const need=tg?tg.mid:Math.max(420,fl),pw=p&&_tpMin(p.wake),wake=pw!=null&&pw!==false?pw:wz?Math.round(wz.wake/5)*5:null;
+  if(wake==null)return null;
+  const pb=p&&_tpMin(p.bed),promise=pb!=null&&pb!==false;
+  const bed=promise?pb:((wake-need-15)%1440+1440)%1440;
+  let min=promise?((wake-bed)%1440+1440)%1440:need;if(!min)min=1440;
+  return {bed,wake,min,promise,need,fit:!!tg,low:promise&&min<fl,floor:fl};
+}
+
+function _hpDay(){return window._devDate||lhAiDay(_msNow());}
+// ── 今日の食事の時刻と量 ──
+// 朝食＝起きて45分後／昼食＝朝食の約5時間後（11:30〜13:30）／夕食＝昼食の6時間半後、ただし寝る3時間前まで。トレーニングの時刻は設定の通知で決めていれば使う
+function lhMealSchedule(){
+  const now=_msNow(),ds=_hpDay(),cur=now.getHours()*60+now.getMinutes()+(now.getHours()<4?1440:0),r15=x=>Math.round(x/15)*15;
+  const tn=lhTonight(),w0=_tpMin(((db.sleep||{})[_atAdd(ds,-1)]||{}).wakeTime),wake=w0!=null?w0:tn?tn.wake:420;
+  let bed=tn?tn.bed:1410;if(bed<720)bed+=1440;
+  const noBf=wake>=630||(typeof _muBreakfastRare==='function'&&_muBreakfastRare()&&!lhUsualMeals('breakfast').length);
+  const bf=r15(wake+45),lu=noBf?Math.max(690,r15(Math.max(wake+45,720))):Math.min(810,Math.max(690,r15(bf+300)));
+  const di=Math.max(lu+240,Math.min(r15(lu+390),r15(bed-180)));
+  const n=typeof lhNotifySettings==='function'?lhNotifySettings():{},gym=n.gym?_tpMin(n.gymTime):null;
+  const tg=typeof _pmTarget==='function'?_pmTarget():null,plan=(db.mealPlans||{})[ds]||{},dm=(db.meals||{})[ds]||{},pid=_pmProtId();
+  const base=noBf?{lunch:.45,dinner:.55}:{breakfast:.25,lunch:.35,dinner:.4};
+  const L=[['breakfast','朝食',bf],['lunch','昼食',lu],['dinner','夕食',di]].filter(([k])=>base[k]||(dm[k]||[]).length).map(([k,n2,t])=>{
+    const its=dm[k]||[],done=its.length>0;
+    return {k,n:n2,t,done,kcal:its.reduce((a,i)=>a+(+i.kcal||0),0),p:Math.round(its.reduce((a,i)=>a+(+(i.protein!=null?i.protein:pid&&i.nutrients?i.nutrients[pid]:0)||0),0)),missed:!done&&cur>t+150,menu:plan[k]?_mpName(plan[k]):'',share:base[k]||0};
+  });
+  const sn=dm.snack||[],snK=sn.reduce((a,i)=>a+(+i.kcal||0),0),snP=sn.reduce((a,i)=>a+(+(i.protein!=null?i.protein:pid&&i.nutrients?i.nutrients[pid]:0)||0),0);
+  // 残りを、これからの食事に分ける。記録がないまま過ぎた食事は、食べたものとして数える（後の食事を増やしすぎない）
+  if(tg){
+    const todo=L.filter(x=>!x.done&&!x.missed),sum=todo.reduce((a,x)=>a+x.share,0);
+    const used=(f,tot)=>L.reduce((a,x)=>a+(x.done?x[f]:x.missed?tot*x.share:0),0);
+    const lk=Math.max(0,tg.kcal-snK-used('kcal',tg.kcal)),lp=Math.max(0,tg.protein-snP-used('p',tg.protein)),cap=(v,b)=>Math.max(b*.6,Math.min(b*1.3,v));
+    todo.forEach(x=>{x.tk=Math.round(cap(lk*x.share/sum,tg.kcal*x.share)/50)*50;x.tp=Math.round(cap(lp*x.share/sum,tg.protein*x.share)/5)*5;});
+  }
+  const next=L.find(x=>!x.done&&!x.missed)||null;
+  return {ds,L,next,tg,gym,cur,total:{kcal:L.reduce((a,x)=>a+x.kcal,0)+snK,p:Math.round(L.reduce((a,x)=>a+x.p,0)+snP)}};
+}
+// トレーニングと食事の間の話（時刻を決めている日だけ時刻で言う）
+function lhMealTrainNote(m,tp){
+  if(!tp||!tp.train)return '';
+  if(tp.mode==='done')return 'トレーニングのあとなので、次の食事でたんぱく質20〜40g';
+  if(m.gym==null)return 'トレーニングの1〜3時間前に食べて、終わって2時間以内にたんぱく質20〜40g';
+  if(m.cur>m.gym+120)return '';
+  const pre=m.L.some(x=>x.t>=m.gym-180&&x.t<=m.gym-60),post=m.L.find(x=>x.t>=m.gym+45&&x.t<=m.gym+180);
+  return (pre?`${_tpHM(m.gym)}のトレーニングの前に、食事がちょうど入ります`:`${_tpHM(m.gym)}のトレーニング前、${_tpHM(m.gym-90)}ごろに軽く炭水化物とたんぱく質`)+(post?`。${post.n}はトレーニング後なので、たんぱく質を多めに`:'。終わって2時間以内にたんぱく質20〜40g');
+}
+
+// ── トレーニング: 予定がない・予定の部位が回復中の日の種目 ──
+var _HP_AREA={'胸':['chest'],'背中':['back'],'肩':['shoulder'],'腕':['biceps','triceps'],'脚':['quads','hams','glutes'],'お腹':['abs']};
+function _hpCareful(){const hp=(db.settings||{}).healthProfile||{};return (hp.parq||[]).length>0||(db.aiMemory||[]).some(m=>m&&m.kind==='injury');}
+function lhSuggestMenu(areas){
+  if(_hpCareful())return null;
+  const h=(db.settings||{}).healthProfile||{},eq=new Set(Array.isArray(h.equipment)&&h.equipment.length?h.equipment:onbDefaultEquip(h)),mine=new Set();
+  Object.values(db.workouts||{}).forEach(es=>(es||[]).forEach(e=>mine.add(e.name)));
+  const bad=(db.aiMemory||[]).filter(m=>m&&m.kind==='dislike').map(m=>m.text||'').join('／');
+  const ok=([n,tool])=>(tool==='道具なし'||eq.has(tool==='バー'?'懸垂バー':tool)||mine.has(n))&&!bad.includes(n)&&(!/^(懸垂|ディップス)$/.test(n)||mine.has(n)||['6m2y','gt2y'].includes(h.exp)); // 自分の体重を持ち上げる種目は、経験が半年以上か、やったことがある人だけ
+  const A=(areas||[]).filter(a=>_HP_AREA[a]);if(!A.length)return null;
+  const out=[],used=[];
+  A.forEach((a,ai)=>{
+    if(ai>1&&out.length>=3)return; // 2部位が基本。器具が少なくて3種目に足りない時だけ、次の部位も足す
+    const ks=_HP_AREA[a],per=ks.map(k=>(MM_LIB[k]||[]).filter(ok).sort((x,y)=>(mine.has(y[0])?1:0)-(mine.has(x[0])?1:0))),max=a==='お腹'?1:a==='脚'?3:2;
+    let c=0;for(let i=0;i<4&&c<max;i++)for(const l of per){if(c>=max)break;const e=l[i];if(e&&!out.some(x=>x.name===e[0])){out.push({name:e[0],sets:3,reps:e[0]==='プランク'?'30秒':'10'});c++;}}
+    if(c)used.push(a);
+  });
+  return out.length>=2?{title:used.join('・')+'の日',items:out,noEq:!(Array.isArray(h.equipment)&&h.equipment.length)&&!h.place}:null;
+}
+function lhMenuTextOf(s){return `【${s.title}】\n`+s.items.map(e=>`${e.name} ${e.sets}×${e.reps}`).join('\n');}
+function _hpWeight(name){const p=woPrevSession(name,todayStr()),w=p?Math.max(0,...(p.ex.sets||[]).map(s=>+s.w||0)):0;return w?w+'kg':'';}
+
+// ── カード ──
+function lhHomeTrainCard(tp,bodySvg,trainSub){
+  const t=todayStr(),recs=(db.workouts||{})[t]||[],menu=tp.menu?lhParseMenu(tp.menu):null;
+  let items=[],sug=null,lead='',free='';
+  if(tp.mode==='done')items=recs.map(e=>({name:e.name,txt:`${(e.sets||[]).length}セット`,ok:true}));
+  else if(tp.mode!=='rest'){
+    if(tp.mode==='swap'){sug=lhSuggestMenu(tp.fresh);lead=`予定：${tp.title}`;}
+    else if(menu&&menu.items.length)items=menu.items;
+    else if(!tp.menu)sug=lhSuggestMenu(tp.fresh);
+    if(sug)items=sug.items;
+    if(!items.length&&tp.mode!=='swap'&&menu)free=menu.notes.slice(0,3).join('／');
+  }
+  const rows=items.slice(0,6).map(it=>{const w=it.txt?'':_hpWeight(it.name);return `<li${it.ok?' class="ok"':''}>${typeof exPicHtml==='function'?exPicHtml(it.name,34):''}<b>${esc(it.name)}</b><span>${it.txt?esc(it.txt):`${it.sets}×${esc(it.reps)}${w?`<small>前回 ${w}</small>`:''}`}</span></li>`;}).join('')+(items.length>6?`<li class="more">ほか${items.length-6}種目</li>`:'');
+  const sub=tp.mode==='rest'?(tp.sick?'体調を優先':'食事と睡眠で回復'):tp.mode==='done'?'おつかれさまです。あとは食事と睡眠':tp.mode==='swap'?'予定の部位は回復中':`調子${tp.score}・${tp.intens==='light'?tp.intensText:!(items.length?items:Object.values(db.workouts||{}).flat()).some(it=>_hpWeight(it.name))?'10回をきれいにできる強さで':tp.intens==='push'?'前回すべてできた種目は重さを上げる':'前回と同じ重さで'}`;
+  const ask=!items.length&&tp.mode!=='rest'&&tp.mode!=='done',noM=!tp.menu||tp.mode==='swap';
+  window._hpSug=sug;
+  return `<section class="hp-card hh-today${tp.mode==='rest'?' rest':''}" id="hh-today">
+    <div class="hh-td-main" id="hh-ready" role="button" tabindex="0" aria-label="今日の判断の詳しい内容"><span class="hp-lbl">今日の判断・トレーニング</span><span class="hp-big">${esc(tp.head)}</span><span class="hp-sub">${esc(sub)}${lead?`（${esc(lead)}）`:''}</span><span class="hh-blob"></span><span class="hh-body">${bodySvg}</span></div>
+    ${rows?`<ul class="hp-ex">${rows}</ul>${sug&&sug.noEq?'<p class="hp-note">道具なしでできる種目です。使える器具を入れると、それに合わせて変わります <button type="button" class="hp-link" id="hp-eq">器具を入れる</button></p>':''}`:ask&&trainSub?`<p class="hp-note">${esc(free||(_hpCareful()&&noM?'けがや健康チェックの記録があるので、種目はAIトレーナーに相談して決めましょう':trainSub))}</p>`:''}
+    <div class="hh-td-btns"><button type="button" class="hh-td-go" id="hh-train">${tp.mode==='done'?'＋ 続けて記録する':tp.mode==='rest'?'それでもトレーニングする':sug?'▶ このメニューで始める':'▶ トレーニング開始'}</button>${ask&&noM?'<button type="button" class="hh-td-more" id="hp-askwo">AIに組んでもらう</button>':''}<button type="button" class="hh-td-more" id="hh-more">詳しく ›</button></div>
+  </section>`;
+}
+function lhHomeMealCard(tp){
+  const m=lhMealSchedule(),n=m.next,tg=m.tg,pct=(a,b)=>Math.min(100,Math.round(a/b*100)),us=n?lhUsualMeals(n.k)[0]:null,note=lhMealTrainNote(m,tp),any=m.L.some(x=>x.menu);
+  const late=n&&m.cur>n.t+20;
+  return `<section class="hp-card hh-meal" id="hp-meal">
+    <div class="hp-lbl">今日の食事とタイミング</div>
+    ${n?`<div class="hp-big"><span class="hp-time">${late?'今から':_tpHM(n.t)}</span>${n.n}</div>${n.menu?`<div class="hp-menu">${esc(n.menu)}</div>`:us?`<div class="hp-menu">いつもの：${esc(us.label)}</div>`:''}${n.tk?`<div class="hp-sub">目安 <b>${n.tk.toLocaleString()}kcal</b>・たんぱく質 <b>${n.tp}g</b></div>`:''}`:`<div class="hp-big">${m.L.every(x=>x.done)?'今日の食事は記録済み':'食事はここまで'}</div><div class="hp-sub">${m.cur>=1260?'寝る前の3時間は、食べるなら軽めに':'足りない分は間食で'}</div>`}
+    <ul class="hp-meals">${m.L.map(x=>`<li class="${x.done?'ok':x===n?'next':''}"><button type="button" data-ml="${x.k}"><span class="hp-mt">${_tpHM(x.t)}</span><b>${x.n}</b><span class="hp-mm">${x.done?'':esc(x.menu)||''}</span><span class="hp-mv">${x.done?`✓ ${x.kcal?x.kcal.toLocaleString()+'kcal':'記録済み'}`:x.missed?'未記録':x.tk?`${x.tk.toLocaleString()}kcal・P${x.tp}g`:'記録する'}</span></button></li>`).join('')}</ul>
+    ${tg?`<div class="hp-bars"><div><span>カロリー</span><i><em style="width:${pct(m.total.kcal,tg.kcal)}%"></em></i><b>${m.total.kcal.toLocaleString()}<small>/${tg.kcal.toLocaleString()}kcal</small></b></div><div><span>たんぱく質</span><i><em style="width:${pct(m.total.p,tg.protein)}%"></em></i><b>${m.total.p}<small>/${tg.protein}g</small></b></div></div>`:''}
+    ${note?`<p class="hp-note">${esc(note)}</p>`:''}
+    <div class="hp-btns">${any?'':'<button type="button" class="hh-td-more" id="hp-askml">AIに献立を考えてもらう</button>'}${tg?'':'<button type="button" class="hh-td-more" id="hp-body">体のことを入れて目安を出す</button>'}<button type="button" class="hh-td-more" data-go="meals">食事の記録 ›</button></div>
+  </section>`;
+}
+function lhHomeSleepCard(sh){
+  const s=lhTonight(),now=_msNow(),h=now.getHours(),last=sh!=null?`昨夜 ${_atDur(Math.round(sh*60))}`:'昨夜の記録はまだ';
+  let body;
+  if(!s)body=`<div class="hp-big">起きる時刻を決めると、寝る時刻が出ます</div><div class="hp-sub">睡眠の画面の「ねむりの約束」か、毎朝の記録から計算します</div>`;
+  else{
+    const c=h*60+now.getMinutes(),cur=h<12?c+1440:c,bed=s.bed<720?s.bed+1440:s.bed,past=(h<4||h>=19)&&cur>=bed,left=bed-cur;
+    const why=s.promise?'ねむりの約束':s.fit?'あなたに合う長さ':`目安の${_atDur(s.need)}`;
+    const tip=past?'もう寝る時間です。スマホを置いて布団へ':h>=19&&left<=90?`あと${left}分。画面を暗くして寝る準備を`:`カフェインは ${_tpHM(s.bed-360)} まで・寝る準備は ${_tpHM(s.bed-30)} から`;
+    body=`<div class="hp-slp"><span><small>${s.promise?'寝る':'布団に入る'}</small><b>${_tpHM(s.bed)}</b></span><i aria-hidden="true">→</i><span><small>起きる</small><b>${_tpHM(s.wake)}</b></span></div><div class="hp-sub">睡眠 <b>${_atDur(s.min)}</b>（${why}）</div><p class="hp-note">${tip}</p>${s.low?`<p class="hp-note">この約束だと短めです。${_atDur(s.floor)}以上眠れる時刻に変えるのがおすすめです</p>`:''}${sh!=null&&sh<6&&h>=9&&h<15?'<p class="hp-note">昨夜が短めなので、昼寝は13〜15時に20分まで</p>':''}`;
+  }
+  return `<section class="hp-card hh-sleep" id="hp-sleep"><div class="hp-lbl">今夜の睡眠</div>${body}<div class="hp-btns"><button type="button" class="hh-td-more" data-go="sleep">${s?`${last} ›`:'決める ›'}</button></div></section>`;
+}
+// 並び: 夜9時〜朝4時は睡眠が先。トレーニングが済んだ・休む日は食事が先
+function lhHomeCards(f,tp,o){
+  const h=_msNow().getHours(),night=h>=21||h<4,safe=fn=>{try{return fn();}catch(e){console.error('home card',e);return '';}},C={w:safe(()=>lhHomeTrainCard(tp,o.body,o.trainSub)),m:f.meals!==false?safe(()=>lhHomeMealCard(tp)):'',s:f.sleep!==false?safe(()=>lhHomeSleepCard(o.sh)):''};
+  return (night?['s','w','m']:tp.mode==='done'||tp.mode==='rest'?['m','s','w']:['w','m','s']).map(k=>C[k]).join('');
+}
+function lhHomeCardsBind(el){
+  el.querySelector('#hp-askwo')?.addEventListener('click',()=>lhAskRan('今日の判断に合わせて今日のトレーニングメニューを組んで。今日のメニューに入れて'));
+  el.querySelector('#hp-askml')?.addEventListener('click',()=>lhAskRan('今日のこれからの食事メニューを考えて、決まったら食事メニューに保存して'+(lhFridgeList().length?'。冷蔵庫の食材を優先して':'')));
+  el.querySelector('#hp-eq')?.addEventListener('click',()=>{if(typeof onbReopen==='function')onbReopen();});
+  el.querySelector('#hp-body')?.addEventListener('click',()=>{if(typeof onbReopen==='function')onbReopen();});
+  el.querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>{const k=b.dataset.ml,ds=_hpDay();st.mlDate=ds;_hhGo('meals');if(!(((db.meals||{})[ds]||{})[k]||[]).length&&!((db.mealPlans||{})[ds]||{})[k])setTimeout(()=>openMlAdd(k),250);});
+}
+// 始める: おすすめの種目は、今日のメニューに入れてから始める
+function lhHomeStart(){
+  const s=window._hpSug,t=todayStr();
+  if(s&&!((db.workouts||{})[t]||[]).length){
+    const M=db.trainingMenus||(db.trainingMenus={}),old=M[t],tm=_tpDs(1);
+    if(old){ // 今日の予定は消さずに明日へ。明日も予定がある時は、入れ替えてよいか聞く
+      if(!confirm(M[tm]?`今日の予定「${lhMenuTitle(old)}」を「${s.title}」に入れ替えます。明日は別の予定があるので、元の予定は残りません。`:`今日の予定「${lhMenuTitle(old)}」を明日に移して、「${s.title}」を始めます。`))return;
+      if(!M[tm])M[tm]=old;
+    }
+    M[t]=lhMenuTextOf(s);save(db);if(typeof renderWoMenu==='function')renderWoMenu();renderHomeHero();
+  }
+  startTraining();
+}
+// 時刻で中身が変わるので、開き直した時と10分ごとに描き直す
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>{try{renderHomeHero();}catch(e){}},300);});
+setInterval(()=>{if(document.visibilityState==='visible'&&document.getElementById('tab-cal')?.classList.contains('on'))try{renderHomeHero();}catch(e){}},10*60000);
+window._hpReady=true;
+try{renderHomeHero();}catch(e){console.error('home',e);}
 </script>
 <div id="lu-overlay" hidden style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;"></div>
 <div id="share-pv-modal" class="share-pv-modal" hidden>
