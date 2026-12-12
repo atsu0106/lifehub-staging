@@ -1694,11 +1694,6 @@ body.has-hero #mm-home-card,body.has-hero #training-start-btn,body.has-hero .tra
 .hh-status{display:flex;gap:6px;flex-wrap:wrap;}
 .hh-pill{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:12px;font-weight:700;color:var(--fg2);position:relative;overflow:hidden;}
 .hh-pill b{font-size:15px;color:var(--fg);}
-.hh-fire{background:#1a1a2e;color:#FDBA74;border-color:#1a1a2e;}
-.hh-fire b{color:#fff;}
-.hh-week i{position:absolute;left:0;bottom:0;height:3px;width:var(--p);background:var(--accent);}
-.hh-week.done{border-color:#047857;}.hh-week.done i{background:#047857;}
-.hh-lv{background:var(--accent);border-color:var(--accent);color:#E0E7FF;}.hh-lv b{color:#fff;}
 .hh-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
 .hh-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
 .hh-tile{position:relative;overflow:hidden;border:0;border-radius:20px;padding:12px 14px;text-align:left;font:inherit;color:var(--fg);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;transition:transform .12s;}
@@ -2498,7 +2493,6 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 .stk-rest{margin-top:8px;min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);font:inherit;font-size:14px;font-weight:700;cursor:pointer;}
 .stk-how{margin:8px 0 4px;font-size:12px;line-height:1.6;color:var(--fg2);}
 .stk-sick{display:block;margin:8px auto 0;min-height:40px;font-size:12.5px;}
-.hh-week small{font-size:11px;color:var(--fg2);margin-left:2px;}
 #sk-pick{position:fixed;inset:0;z-index:10040;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;}
 .skp{background:var(--surface);color:var(--fg);width:100%;max-width:480px;max-height:88vh;border-radius:16px 16px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);}
 .skp-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px;font-size:17px;}
@@ -2547,6 +2541,39 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 .eq-more{margin:14px 0 10px;}
 .eq-place{position:relative;z-index:1;margin-top:10px;}
 .eq-place span{flex:1;font-size:13px;color:var(--fg2);}
+
+/* v2.152.0 ホームのいちばん上: 続けた記録（home-streak.js） */
+:root{--hs-bg:#FFF4E8;--hs-b:#FBD9B5;--hs-fg:#B43C0A;--hs-on:#EA580C;--hs-track:#F3DFCB;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hs-bg:#2B2019;--hs-b:#5A3A22;--hs-fg:#FDBA74;--hs-on:#EA580C;--hs-track:#4A3526;}}
+:root[data-theme="dark"]{--hs-bg:#2B2019;--hs-b:#5A3A22;--hs-fg:#FDBA74;--hs-on:#EA580C;--hs-track:#4A3526;}
+.home-streak{margin:10px 12px 0;padding:10px 12px;border-radius:20px;background:var(--hs-bg);border:1px solid var(--hs-b);color:var(--fg);}
+.home-streak[hidden]{display:none;}
+.home-streak button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;}
+.hs-top{display:flex;align-items:stretch;gap:12px;}
+.home-streak .hs-fire{flex:1 1 auto;min-width:0;min-height:52px;display:flex;align-items:center;gap:4px;color:var(--hs-fg);font-weight:800;}
+.hs-ic{font-size:28px;line-height:1;flex:none;}
+.hs-fire:not(.on) .hs-ic{opacity:.55;}
+.hs-n{font-size:13px;line-height:1.25;white-space:nowrap;}
+.hs-n b{display:inline-block;font-size:32px;line-height:1;margin-right:2px;}
+.hs-n.big b{display:block;margin:0;}
+.hs-c{flex:0 0 auto;min-width:74px;display:flex;flex-direction:column;justify-content:center;gap:2px;white-space:nowrap;}
+.hs-l,.hs-c small{font-size:11px;font-weight:700;color:var(--fg2);line-height:1.3;}
+.hs-v{font-size:12px;font-weight:700;line-height:1.2;}.hs-v b{font-size:17px;font-weight:800;}
+.hs-bar{display:block;height:4px;border-radius:2px;background:var(--hs-track);overflow:hidden;}
+.hs-bar i{display:block;height:100%;background:var(--hs-on);}
+.hs-week.done .hs-bar i{background:#047857;}
+.home-streak .hs-days{display:block;width:100%;margin-top:8px;}
+.hs-dots{display:grid;grid-template-columns:repeat(7,1fr);}
+.hs-d{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.hs-d i{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:800;background:var(--hs-track);color:var(--hs-fg);}
+.hs-d.on i{background:var(--hs-on);color:#fff;}
+.hs-d.now i{background:transparent;border:2px dashed var(--hs-on);}
+.hs-d small{font-size:11px;font-weight:700;color:var(--fg2);line-height:1.3;}
+.hs-say{display:block;margin-top:6px;font-size:13px;line-height:1.45;color:var(--fg);}
+.hs-say b{color:var(--hs-fg);}
+@media (max-width:385px){.hs-top{gap:8px;}.hs-c{min-width:66px;}.hs-ic{font-size:24px;}.hs-n b{display:block;margin:0;font-size:28px;}.hs-n.big b{font-size:24px;}}
+@media (max-width:350px){.home-streak .hs-fire{gap:2px;}.hs-c{min-width:60px;}.hs-ic{font-size:20px;}.hs-n b{font-size:24px;}.hs-n.big b{font-size:21px;}}
+@media (prefers-reduced-motion:no-preference){.hs-n.up b{transform-origin:left center;animation:hsUp .6s ease-out;}@keyframes hsUp{0%{transform:scale(.6);}55%{transform:scale(1.35);}100%{transform:scale(1);}}}
 </style>
 </head>
 <body>
@@ -4117,7 +4144,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='84d94f1e24'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='b9b5a52c55'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -4277,7 +4304,7 @@ const KEY='lifehub2_'+window._LH_PID;
 function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null;}catch(e){return null;}}
 function save(d){
   const put=()=>localStorage.setItem(KEY,JSON.stringify(d));
-  try{put();return true;}
+  try{put();if(typeof lhStreakSoon==='function')lhStreakSoon();return true;} // v2.152.0: ホームの連続記録を合わせる
   catch(e){
     if(e.name!=='QuotaExceededError'&&e.name!=='NS_ERROR_DOM_QUOTA_REACHED')return false;
     // v2.149.0: 入りきらない時は、会話の写真・取り直せるもの・古い会話の順に場所を空けてやり直す（記録は消さない。storage.js）
@@ -7642,6 +7669,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.152.0',d:'アプリを開くと、いちばん上に続けた記録が出るようになりました。🔥連続記録・今週のトレーニング回数・レベルと、直近7日の印、次の目標まであと何日かが1枚で見えます。押すと詳しく見られます'},
   {v:'v2.151.0',d:'①ジムと自宅の器具を、写真から登録できるようになりました（プロフィール →「ジムと器具」）。AIが見分けて、はっきりしないものだけ聞きます。写真は残しません。手でも選べます ②登録すると、その器具でできる種目だけがおすすめに出ます。ジムと自宅の両方でトレーニングする人は、ホームで今日の場所を選べます ③ダンベルなどの最大の重さ・きざみを入れると、今日の重さもそれに合わせます ④今日のメニューにその場所でできない種目がある時は知らせて、できる種目に入れかえられます ⑤アプリ版で、iCloud への自動の控えが動いていなかったのを直しました'},
   {v:'v2.150.1',d:'AIが覚えていることが40件を超えても、けが・痛みと、アレルギーなど食べられないものは自動で消えないようにしました。ほかの古いものから消えます'},
   {v:'v2.150.0',d:'①連続記録の数え方を変えました。🔥は「何か1つ記録した日」の数です。行かなかった日も［今日は休み］を1回押せば続きます。筋トレは「週の目標」として別に数え、実際にトレーニングした日だけで判定します（休みの記録に経験値はつきません） ②体調の記録を「症状があった日」と「外出を控えた日」に分けました。病み上がりの軽めの日は、症状があった日だけから決めます。あとから入れた日は、7日前までなら連続記録が途切れませんが、増えません ③AIに「〜の日だけ」「違う」と言うと、前の記録を残さずに直します。記録した結果と［直す］も出ます ④AIが決めた重さが、ホーム・今日のメニュー・トレーニングの画面にそのまま入ります ⑤AIが同じ話を2回くり返すことがあったのを直しました'},
@@ -14107,18 +14135,14 @@ function _hhGo(sub){st.otherSub=sub;switchToTab('other');}
 function _hhLatestWeight(){const ks=Object.keys(db.health||{}).filter(d=>+db.health[d].weight).sort();return ks.length?{w:+db.health[ks[ks.length-1]].weight,ds:ks[ks.length-1]}:null;}
 function renderHomeHero(){
   const el=document.getElementById('home-hero');if(!el||!window._hpReady)return; // v2.148.0: 起動中は描かない（使う定義がそろってから home-plan.js が描く）
-  if(window._LH_IS_NEW&&!db.userProfile){el.hidden=true;return;}
+  if(window._LH_IS_NEW&&!db.userProfile){el.hidden=true;renderHomeStreak();return;}
   const f=db.settings.features||{},t=todayStr();
   el.hidden=false;document.body.classList.add('has-hero');
-  // やる気の出る数字
+  renderHomeStreak(); // v2.152.0: 連続記録・今週の回数・レベルは、いちばん上のカードへ（home-streak.js）
+  // 今日の調子・約束
   const pills=[];
   if(typeof lhCondition==='function'){const c=lhCondition();pills.push(c.sick?`<button type="button" class="hh-pill hh-cond low" id="hh-cond">🤒 <b>休む日</b></button>`:`<button type="button" class="hh-pill hh-cond ${c.score>=80?'good':c.score>=60?'mid':'low'}" id="hh-cond">調子 <b>${c.score}</b><small>${esc(c.label)}</small></button>`);} // v2.125.0: 体調が悪い日
-  const sk=typeof getStreaks==='function'?getStreaks():{};
-  pills.push(`<button type="button" class="hh-pill hh-fire" data-stk>🔥 <b>${sk.day?sk.day.count:0}</b>日連続</button>`); // v2.131.0: 押すと連続記録の詳細／v2.150.0: 何か1つ記録した日
-  if(sk.workout&&!sk.workout.unset){const w=sk.workout,pct=Math.min(100,Math.round(w.thisWeek/w.freq*100));pills.push(`<button type="button" class="hh-pill hh-week${w.metThis?' done':''}" data-stk>今週 <b>${w.thisWeek}</b>/${w.freq}回${w.weeks?`<small>${w.weeks}週達成</small>`:''}<i style="--p:${pct}%"></i></button>`);}
-  else if(sk.workout&&sk.workout.unset)pills.push('<button type="button" class="hh-pill hh-week" data-stk>🎯 週の目標を決める</button>');
   if(typeof lhPromiseKept==='function'){const k=lhPromiseKept((()=>{const d=new Date(t+'T00:00:00');d.setDate(d.getDate()-1);return fmt(d);})());if(k===true)pills.push('<span class="hh-pill hh-prom">🌙 約束 ✓</span>');}
-  if(!(typeof lhBuddyOn==='function'&&lhBuddyOn())&&typeof lhUnlocked==='function'&&lhUnlocked('level')&&typeof calcGameStats==='function'){try{const g=calcGameStats();if(g&&g.level)pills.push(`<span class="hh-pill hh-lv">Lv.<b>${g.level}</b></span>`);}catch(e){}}
   // v2.148.0: 上は「今日のおすすめ」の大きな3枚（home-plan.js）。相棒・数字・体重・近道はその下
   const menu=typeof lhMenuTitle==='function'?lhMenuTitle((db.trainingMenus||{})[t]||''):'';
   const trainSub=menu?`今日：${menu}`:'使える器具を入れると、今日の種目が出ます';
@@ -14128,13 +14152,12 @@ function renderHomeHero(){
   const wt=_hhLatestWeight(),wToday=wt&&wt.ds===t;
   const sc=[['voice','🎤','話して<br>記録'],['find','🔍','種目を<br>探す'],['plan','📅','週間<br>プランナー'],['album','📷','食事の<br>アルバム']]; // v2.131.0: AIは下のボタン、レポートは分析タブにあるので外した
   el.innerHTML=`${lhHomeCards(f,lhTodayPlan(),{body:typeof mmSvg==='function'?mmSvg('f',fill,44,92,'筋肉マップ'):'',trainSub,sh})}
-    ${typeof lhBuddyStripHtml==='function'?lhBuddyStripHtml():''}<div class="hh-status">${pills.join('')}</div>
+    ${typeof lhBuddyStripHtml==='function'?lhBuddyStripHtml():''}${pills.length?`<div class="hh-status">${pills.join('')}</div>`:''}
     <button type="button" class="hh-weight hh-wrow" data-go="health"><span class="hh-s-lbl">体重${wToday?' <span class="hh-ok" aria-label="今日の記録OK">✓</span>':''}</span><span class="hh-s-val">${wt?`<b>${wt.w.toFixed(1)}</b><small>kg${wToday?'':'（今日まだ）'}</small>`:'<small>記録する</small>'}</span></button>
     <div class="hh-row">${sc.map(([k,ic,l])=>`<button type="button" class="hh-sc" data-sc="${k}"><span class="hh-sc-ic" aria-hidden="true">${ic}</span><span class="hh-sc-l">${l}</span></button>`).join('')}</div>`;
   el.querySelector('#hh-train')?.addEventListener('click',()=>lhHomeStart());lhHomeCardsBind(el);
   el.querySelector('#hh-buddy')?.addEventListener('click',()=>{if(typeof lhOpenBuddy==='function')lhOpenBuddy();});
   el.querySelector('#hh-cond')?.addEventListener('click',()=>{if(typeof openConditionSheet==='function')openConditionSheet();});
-  el.querySelectorAll('[data-stk]').forEach(b=>b.onclick=()=>lhOpenStreakSheet());
   const _openTp=()=>{if(typeof lhOpenTodaySheet==='function'){lhOpenTodaySheet();return;}window._anaView='muscle';switchToTab('ana');};
   const _rd=el.querySelector('#hh-ready');if(_rd){_rd.onclick=_openTp;_rd.onkeydown=e=>{if(e.key==='Enter')_openTp();};el.querySelector('#hh-more').onclick=_openTp;}
   if(typeof renderSlAsk==='function')try{renderSlAsk();}catch(e){} // v2.146.0
@@ -14179,6 +14202,53 @@ function lhHomeSlot(){
   if(sc&&!document.getElementById('streak-home')){const h=document.createElement('div');h.id='streak-home';sc.parentNode.insertBefore(h,sc);h.appendChild(sc);}
 })();
 lhHomeSlot();
+// ── ホームのいちばん上: 続けた記録（v2.152.0・オーナー「アプリを開いてすぐ出るように」） ─────────
+// 🔥連続記録・今週の回数・レベル・直近7日の印・次の目標を1枚に。押すと連続記録の詳細（home-hero.js の lhOpenStreakSheet）
+// ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない（TDZ回避）
+function lhStreakNext(n){return [3,7,14,21,30,50,75,100,150,200,250,300,365].find(x=>x>n)||(Math.floor(n/100)+1)*100;}
+function lhStreakIsMark(n){return n>0&&lhStreakNext(n-1)===n;}
+// 直近7日（右端が今日）。on=記録あり／keep=体調・お休みで途切れない日／now=今日まだ／''=記録なし
+function lhStreakWeek(){
+  const t=todayStr(),fz=((db.settings.freeze||{}).day)||[];
+  return Array.from({length:7},(_,i)=>{const ds=_skAdd(t,i-6);
+    return {ds,w:ds===t?'今日':'日月火水木金土'[new Date(ds+'T00:00:00').getDay()],k:streakHasRecord(ds)?'on':lhSickKeeps(ds)||fz.includes(ds)?'keep':ds===t?'now':''};});
+}
+function lhStreakSay(d){
+  const t=todayStr(),n=d.count;
+  if(!d.doneToday)return n?`今日はまだです。何か1つ記録すると<b>${n+1}日連続</b>`:'何か1つ記録すると、<b>連続記録の1日目</b>になります';
+  if(lhStreakIsMark(n))return `🎉 <b>${n}日連続を達成！</b>`;
+  const next=lhStreakNext(n),ok=lhIsSick(t)?'体調を優先する日':lhIsRest(t)?'今日は休み':'今日の記録OK';
+  return `${ok}。あと<b>${next-n}日</b>で${next}日連続`;
+}
+function renderHomeStreak(){
+  const hero=document.getElementById('home-hero');if(!hero||!window._hpReady)return;
+  let el=document.getElementById('home-streak');
+  if(!el){el=document.createElement('div');el.id='home-streak';el.className='home-streak';const tab=document.getElementById('tab-cal');tab.insertBefore(el,tab.firstChild);}
+  if(window._LH_IS_NEW&&!db.userProfile){el.hidden=true;return;}
+  window._hsBusy=true;
+  try{
+    const s=getStreaks(),d=s.day,w=s.workout,wk=lhStreakWeek(),up=window._hsPrev!=null&&d.count>window._hsPrev;window._hsPrev=d.count;
+    let week='';
+    if(w&&w.unset)week='<button type="button" class="hs-c hs-week" data-stk><span class="hs-l">週の目標</span><span class="hs-v">決める ›</span></button>';
+    else if(w)week=`<button type="button" class="hs-c hs-week${w.metThis?' done':''}" data-stk><span class="hs-l">今週のトレ</span><span class="hs-v"><b>${w.thisWeek}</b>/${w.freq}回</span><i class="hs-bar"><i style="width:${Math.min(100,Math.round(w.thisWeek/w.freq*100))}%"></i></i><small>${w.metThis?(w.weeks>1?`${w.weeks}週連続で達成`:'今週は達成'):w.off?'お休みの週':w.weeks?`${w.weeks}週連続中`:`あと${w.need}回`}</small></button>`;
+    let lv='';
+    if(typeof lhBuddyOn==='function'&&lhBuddyOn()){const L=lhBuddyState();lv=`<button type="button" class="hs-c hs-lv" id="hs-lv"><span class="hs-l">なかよし</span><span class="hs-v">Lv.<b>${L.lv}</b></span><i class="hs-bar"><i style="width:${Math.min(100,Math.round(L.cur/L.need*100))}%"></i></i><small>次まで${Math.max(1,L.need-L.cur)}</small></button>`;}
+    else if(lhUnlocked('level')){const g=calcGameStats();if(g&&g.level)lv=`<span class="hs-c hs-lv"><span class="hs-l">レベル</span><span class="hs-v">Lv.<b>${g.level}</b></span></span>`;}
+    const nm={on:'記録あり',keep:'途切れない日',now:'まだ','':'記録なし'};
+    el.innerHTML=`<div class="hs-top"><button type="button" class="hs-fire${d.doneToday?' on':''}" data-stk><span class="hs-ic" aria-hidden="true">🔥</span><span class="hs-n${up?' up':''}${d.count>99?' big':''}">${d.count?`<b>${d.count}</b>日連続`:'今日から<br>1日目'}</span></button>${week}${lv}</div>
+      <button type="button" class="hs-days" data-stk><span class="hs-dots">${wk.map(x=>`<span class="hs-d ${x.k}" aria-label="${x.w} ${nm[x.k]}"><i aria-hidden="true">${x.k==='on'?'✓':x.k==='keep'?'–':''}</i><small>${x.w}</small></span>`).join('')}</span><span class="hs-say">${lhStreakSay(d)}</span></button>`;
+    el.hidden=false;
+    el.querySelectorAll('[data-stk]').forEach(b=>b.onclick=()=>lhOpenStreakSheet());
+    const b=el.querySelector('#hs-lv');if(b)b.onclick=()=>lhOpenBuddy();
+  }catch(e){console.error('home streak',e);el.hidden=true;}
+  window._hsBusy=false;
+}
+// 記録を保存したら、ホームを開いたままでも数字を合わせる（core.js の save から呼ぶ。描いている間の保存では呼び直さない）
+function lhStreakSoon(){
+  if(window._hsBusy||!window._hpReady)return;
+  clearTimeout(window._hsT);
+  window._hsT=setTimeout(()=>{if(document.getElementById('tab-cal')?.classList.contains('on'))renderHomeStreak();},200);
+}
 // ── トレーニング → 記録の「今日のメニュー」（v2.110.0） ─────────────
 // db.trainingMenus[日付] のテキスト（1行目にメニュー名、続けて「種目名 セット×回数」）を種目ごとに出す
 // ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない（TDZ回避）
