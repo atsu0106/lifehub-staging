@@ -2710,6 +2710,10 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 #mo-training .wn-note{color:rgba(255,255,255,.6);}
 #mo-training .wn-btns{gap:4px;}
 #mo-training .wn-btn{padding:0 10px;font-size:12px;}
+/* v2.157.1 出典のリンク */
+.pol-cites{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.wn-cite{margin-top:4px;font-size:12px;opacity:.85;}
+#mo-training .wn-cite .lh-cite{color:#c7d2fe;}
 </style>
 </head>
 <body>
@@ -4282,7 +4286,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='62bd8a0a1e'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='0d1ea2ad56'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -7877,6 +7881,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.157.1',d:'「AIの方針」とトレーニング中の前回のメモに、健康情報の出典へのリンクをつけました'},
   {v:'v2.157.0',d:'プロフィールと分析に「AIの方針」をつけました。トレーニング・睡眠・食事ごとに、目標・AIがどう進めるか・その理由・方針を変える時・今週やることが見られます。「ここを変えたい」から AI トレーナーと相談して、決めた方針を残せます'},
   {v:'v2.156.0',d:'トレーニング中の画面に「▶ 動画」と「📝 メモ」をつけました。動画はその種目のおすすめと YouTube の検索、メモは「軽かった」「重かった」などをワンタップで残せて、次にその種目をする時に出ます。メモは重さの提案と AI トレーナーにも使います'},
   {v:'v2.155.0',d:'AIトレーナーが「記録しました」と言ったのに記録されていないことがある不具合を直しました。本当に記録できた時は「✓ アプリに記録しました」のカードが出て、［見る］［取り消す］が使えます'},
@@ -15176,7 +15181,7 @@ function wnContext(days){
 function wnHeadBtns(o){return `<div class="wn-btns"><button type="button" class="wn-btn" data-wn="video" aria-label="${esc(o.name)}の動画を探す">▶ 動画</button><button type="button" class="wn-btn${wnGet(o.name,_wsDay())?' on':''}" data-wn="memo" aria-label="${esc(o.name)}のメモ">📝 メモ</button></div>`;}
 function wnPrevHtml(o){
   const p=wnPrev(o.name,_wsDay()),c=wnGet(o.name,_wsDay());
-  return (p?`<div class="wn-prev"><b>📝 前回のメモ（${_atMD(p.d)}）</b>${esc(wnText(p))}</div>`:'')+(c&&_wnOpen!==o.name?`<div class="wn-prev wn-today"><b>📝 今日のメモ</b>${esc(wnText(c))}</div>`:'');
+  return (p?`<div class="wn-prev"><b>📝 前回のメモ（${_atMD(p.d)}）</b>${esc(wnText(p))}${typeof lhCite==='function'&&(p.tags||[]).some(k=>k!=='good')?`<div class="wn-cite">重さの決め方 ${lhCite('exercise')}</div>`:''}</div>`:'')+(c&&_wnOpen!==o.name?`<div class="wn-prev wn-today"><b>📝 今日のメモ</b>${esc(wnText(c))}</div>`:'');
 }
 var _wnOpen=false;
 function wnPanelHtml(o){
@@ -18692,6 +18697,7 @@ setTimeout(lhPeersAuto,6000);
 // ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない（TDZ回避）
 var LH_POL_AREAS=[['train','🏋️ トレーニング'],['sleep','💤 睡眠'],['food','🍱 食事']];
 var LH_POL_NAME={train:'トレーニング',sleep:'睡眠',food:'食事'};
+var LH_POL_CITE={train:[['exercise','運動の出典'],['recovery','回復の出典']],sleep:[['sleep','睡眠の出典']],food:[['kcal','カロリーの出典'],['protein','たんぱく質の出典'],['weight','体重のペースの出典']]}; // v2.157.1 審査 1.4.1: おすすめの横に出典のリンク
 var LH_POL_GOAL={bulk:'筋肉をつけて体を大きくする（増量）',cut:'体脂肪を落とす（減量）',recomp:'体脂肪を落としながら筋肉をつける',maintain:'今の体を保ちながら体力をつける'};
 function lhPolState(){const p=db.aiPolicy;if(!p||typeof p!=='object'||Array.isArray(p))db.aiPolicy={custom:{}};if(!db.aiPolicy.custom)db.aiPolicy.custom={};return db.aiPolicy;}
 function _polHp(){const h=db.settings.healthProfile||{};return Object.assign({},h,{goal:h.goal||(typeof onbGoalOf==='function'?onbGoalOf(h.purposes):'maintain')});}
@@ -18803,7 +18809,7 @@ function _polDraw(ov){
     <div class="pol-step"><div class="pol-h">🎯 目標</div><div class="pol-goal">${esc(goalLine)}</div>${goals.length&&_polTab!=='sleep'?`<div class="pol-sub">あなたの目標: ${esc(goals.join('／'))}</div>`:''}</div>
     <div class="pol-step pol-main"><div class="pol-h">🧭 方針（AIがこう進めます）</div>${c?`<div class="pol-custom"><b>あなたと決めた方針（${_atMD(c.at)}）</b>${esc(c.t)}</div>`:''}${_polList(a.now)}
       ${diff[_polTab]&&diff[_polTab].length?`<div class="pol-diff"><b>先週から変わったところ</b>${_polList(diff[_polTab])}</div>`:''}</div>
-    <div class="pol-step"><div class="pol-h">💡 そう決めた理由</div>${_polList(a.why,'pol-muted')}</div>
+    <div class="pol-step"><div class="pol-h">💡 そう決めた理由</div>${_polList(a.why,'pol-muted')}<div class="pol-cites">${typeof lhCite==='function'?LH_POL_CITE[_polTab].map(([k,l])=>lhCite(k,l)).join(''):''}</div></div>
     <div class="pol-step"><div class="pol-h">🔄 方針を変える時</div>${_polList(a.change,'pol-muted')}</div>
     <div class="pol-step"><div class="pol-h">📅 今週やること</div>${_polList(a.week)}</div>
     <button type="button" class="pol-ask" data-ask>💬 ここを変えたい（AIトレーナーに相談）</button>
