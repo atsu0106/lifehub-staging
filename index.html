@@ -2643,6 +2643,15 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 .pc-wait{font-size:12.5px;color:var(--fg3,#888);}
 .pc-base{font-size:13px;line-height:1.55;margin:0 0 10px;}
 .pc-base small{color:var(--fg2,#555);}
+/* v2.155.0 AIが実際に記録した時のカード・記録できていない時の警告 */
+.ai-act-card{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.35);font-size:13px;}
+.ai-act-h{font-weight:700;color:#047857;margin-bottom:4px;}
+.ai-act-l{color:var(--text);line-height:1.5;}
+.ai-act-b{display:flex;gap:8px;margin-top:8px;}
+.ai-act-b button,.ai-act-warn button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--border,#d1d5db);background:var(--surface,#fff);color:var(--text);font-size:14px;cursor:pointer;}
+.ai-act-card.undone{background:var(--surface-2,#f3f4f6);border-color:var(--border,#d1d5db);}
+.ai-act-card.undone .ai-act-h{color:var(--text-2,#6b7280);}
+.ai-act-warn{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;}
 </style>
 </head>
 <body>
@@ -4214,7 +4223,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='c181470899'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='318a348131'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -4646,7 +4655,7 @@ function _chatImgs(c){return Array.isArray(c)?c.filter(p=>p&&p.type==='image'&&p
 // 履歴に残す形（写真の中身を持たない）
 function lhChatSlim(m){
   if(!m||!Array.isArray(m.content))return m;
-  const o={role:m.role,content:lhChatNote(m.content)};if(m.t)o.t=m.t;if(m.photos&&m.photos.length)o.photos=m.photos;return o;
+  const o={role:m.role,content:lhChatNote(m.content)};if(m.t)o.t=m.t;if(m.acts)o.acts=m.acts;if(m.photos&&m.photos.length)o.photos=m.photos;return o;
 }
 // 送った時: 写真を IndexedDB へ入れて、IDを持たせる
 function lhChatKeepPhotos(m){
@@ -7807,6 +7816,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.155.0',d:'AIトレーナーが「記録しました」と言ったのに記録されていないことがある不具合を直しました。本当に記録できた時は「✓ アプリに記録しました」のカードが出て、［見る］［取り消す］が使えます'},
   {v:'v2.154.0',d:'「似た人の結果」を準備しています（テスト版のみ）。目標・経験・年代・やっている種目・食事が似た人と、続けている割合やよく選ばれているメニューをくらべられます'},
   {v:'v2.153.0',d:'キッチンの調理器具と調味料を登録できるようになりました（写真からも）。食材からメニューが「今すぐ作れる」「あと1品買えば作れる」に分かれて出て、買うものはそのまま買い物リストに入れられます。写真を使う機能の今日の残りが、ボタンの近くに出るようになりました。ホームのいちばん上に「次にやること」が出て、押すと今日1日の段取り（食事・ジム・買い物・寝る時刻）が見られます'},
   {v:'v2.152.1',d:'プライバシーポリシーに「話して記録」の音声認識の扱いを書き足しました'},
@@ -10457,6 +10467,7 @@ ${stoic?'・事実と数字だけを短く。励まし・絵文字・感嘆符�
 ・トレーニングや食事のメニューを作ってと頼まれた時（「組んで」「決めて」「軽めにして」「重くして」「別の種目にして」など作り直しも。前の答えで入れていても、作り直したらもう一度使う）、または提案したメニューを受け入れた時（「それでいく」「いいね」「お願い」）は、答えと同じ回で save_training_plan / save_meal_plan を必ず使い、答えの最後に「今日のメニューに入れました。」と1文だけ書く。日付の指定がなければ今日。保存についての確認・説明はほかに書かない（入れたあとで本人が直せる）
 ・痛みや調子に合わせて今日のメニューを変えると答えた時も、同じ回で save_training_plan で今日のメニューを入れ替える（確認しない）
 ・「何を食べたらいい？」のように、おすすめを聞かれただけの時は保存しないで答えるだけにする。保存するかどうかの問いかけもしない（本人が頼んだ時に保存する）
+・「記録しました」「追加しました」「保存しました」「入れました」と書いてよいのは、この回で実際にそのツールを使った時だけ。記録を頼まれたら、文を書く前に必ずツールを使う。前の会話に「記録しました」とあっても、（アプリのメモ）で記録していないとされた返事はまねしない。（アプリのメモ）の文は答えに書かない
 ・種目名と重さ・回数だけが送られてきたら（例:「ベンチ60キロ8回3セット」）、今日の記録の依頼として log_workout を使う。回数がなければ前回の同じ種目の回数（なければ10回）、セット数がなければ1セット
 ・「〜を食べた」「〜をやった」も、すぐ記録のツールを使う。食材を買った・使い切ったは update_fridge。何を作るか迷っている時は suggest_recipes
 ・体調不良（熱・かぜ・インフルエンザなど）で休んだと聞いたら、set_sick_days で記録する。症状があった日と、症状はないのに外出を控えた日（出席停止など）は分ける。日付があいまいなら1回だけ聞く。記録の内容は画面に出るので、答えは「12/1〜12/2をインフルエンザの日として記録しました。」のように1文だけ
@@ -10777,10 +10788,11 @@ function lhAiStamp(t){const d=new Date(t);return `[${d.getMonth()+1}/${d.getDate
 function _atText(c){return typeof c==='string'?c:(Array.isArray(c)?c.filter(x=>x&&x.type==='text').map(x=>x.text).join(' '):'');}
 function lhAiMessages(hist,content){
   const put=(c,t)=>!t?c:typeof c==='string'?lhAiStamp(t)+' '+c:[{type:'text',text:lhAiStamp(t)}].concat(c);
-  const L=(hist||[]).filter(m=>(m.role==='user'||m.role==='assistant')&&m.content&&m.content.length).map(m=>({role:m.role,content:m.role==='user'?put(m.content,m.t):m.content}));
+  const L=(hist||[]).filter(m=>(m.role==='user'||m.role==='assistant')&&m.content&&m.content.length).map(m=>({role:m.role,content:m.role==='user'?put(m.content,m.t):_atAddNote(m.content,lhAiActNote(m))})); // v2.155.0: 実際に記録したかの印
   L.push({role:'user',content:put(content,Date.now())});
   return L;
 }
+function _atAddNote(c,n){return !n?c:typeof c==='string'?c+n:(Array.isArray(c)?c.concat([{type:'text',text:n}]):c);}
 function lhAiStale(hist){const m=[...(hist||[])].reverse().find(x=>x.t);return !!m&&lhAiDay(new Date(m.t))!==lhAiDay();}
 // 前の会話の要点（2日以内・本人の発言2つと最後の答え）
 function lhAiCarry(chats,curId){
@@ -10852,7 +10864,7 @@ function lhAiFinish(pre,fin,names,text){
   const rec=(names||[]).length>0&&names.every(n=>/^(log_|add_|edit_|delete_|complete_|achieve_|remember|update_memory|forget_memory|set_sick_days|set_rest_day|set_equipment|set_kitchen|rate_tip|update_fridge|award_)/.test(n));
   const plan=(names||[]).some(n=>/^save_(training|meal)_plan$/.test(n));
   const all=plan?_atMerge(pre,fin):fin&&pre&&!rec&&!fin.includes(pre.slice(0,20))?pre+'\n\n'+fin:(fin||pre||'');
-  return lhAiPolish(plan?_atOnce(all):all,text);
+  return lhAiStripNote(lhAiPolish(plan?_atOnce(all):all,text)); // v2.155.0: 履歴の印をまねして書いたら消す
 }
 // 「追加しました。入れました。」「足します。…入れました。」のように、保存したという文が2つある時は1つだけ残す（v2.151.0: 「足す」と「〜ます」も数える）
 // 残すのは、中身のある「〜ました」（種目名などが入っている文）。なければ最後の「〜ました」。長い文は、ほかの話も入っているので消さない
@@ -10901,6 +10913,50 @@ function lhAiIssues(reply,text,now){
   return out;
 }
 function lhAiRedoText(iss){return `（アプリの点検）今の答えはこのまま出せません: ${iss.join('／')}。同じ質問への答えを、その点を直して全部書き直してください。点検のことや、おわびは書かない。`;}
+
+// ── v2.155.0 ① 「記録しました」と書いたのに、記録のツールを使っていない、をなくす ──
+// 記録のツールと、そのツールで変わる db の場所（取り消しに使う）
+var LH_ACT_KEYS={log_workout:['workouts'],log_meal:['meals'],log_sleep:['sleep'],log_health:['health'],add_task:['tasks'],edit_task:['tasks'],delete_task:['tasks'],complete_task:['tasks'],add_event:['events'],edit_event:['events'],delete_event:['events'],add_goal:['goals'],edit_goal:['goals'],achieve_goal:['goals'],update_goal_progress:['goals']};
+var LH_WRITE_RE=/^(log_|add_|edit_|delete_|complete_|achieve_|set_|award_|save_|update_goal|update_memory$|update_fridge$|forget_memory$|remember$|rate_tip$)/;
+// 「記録した」と言っている文の種類 → それを記録するツール（上から順に見る）
+var LH_CLAIM_KIND=[
+  [/メニュー/,/^save_|^log_|^add_/],
+  [/睡眠|寝た|就寝|起床|起きた/,/^log_sleep$|^set_sick_days$|^set_rest_day$/],
+  [/朝食|昼食|夕食|間食|朝ごはん|昼ごはん|晩ごはん|夜ごはん|ご飯|ランチ|食事|食べ|kcal|キロカロリー/,/^log_meal$/],
+  [/体重|体脂肪|歩数|血圧|心拍|水分/,/^log_health$/],
+  [/予定/,/_event$/],[/タスク/,/_task$/],[/目標/,/_goal$|^update_goal_progress$/],
+  [/体調|熱|かぜ|風邪/,/^set_sick_days$/],
+  [/セット|\d+\s*回|kg|キロ|種目|筋トレ|トレーニング|ランニング|ジョギング|ウォーキング|有酸素/,/^log_workout$/],
+];
+var LH_CLAIM_RE=/(記録|登録|追加|保存|入力|反映)を?(し(ました|ておきました|ときました|といた)|済み|完了)|(入れ|つけ|書き込み)(ました|ておきました|といた)|覚えて?(おき)?ました|メモしました/;
+var LH_CLAIM_SKIP=/前回|先週|先月|これまで|以前|過去|自己ベスト|最高記録|か[？?]|ましょう|てください|でしょう|アプリのメモ/;
+// 返事の中で「記録した」と言っているのに、合うツールを使っていない文を返す（なければ ''）
+function lhAiClaimMiss(fin,names){
+  names=names||[];
+  const S=String(fin||'').replace(/（アプリのメモ[^）]*）/g,'').match(/[^。！？!?\n]+[。！？!?]?/g)||[];
+  for(const x of S){
+    if(!LH_CLAIM_RE.test(x)||LH_CLAIM_SKIP.test(x))continue;
+    const k=LH_CLAIM_KIND.find(([re])=>re.test(x));
+    if(k?!names.some(n=>k[1].test(n)):!names.some(n=>LH_WRITE_RE.test(n)))return x.trim();
+  }
+  return '';
+}
+function lhAiClaimRedoText(x){return `（アプリの点検）今の答えの「${String(x).slice(0,40)}」について: この回ではツールを使っていないので、アプリには何も記録されていません。本人が記録を頼んでいるなら、今すぐ合うツールを使って記録してください（使えば確認の画面が出ます）。記録しないなら「記録しました」とは書かずに答え直してください。点検のことや、おわびは書かない。`;}
+// 会話の履歴に、その返事で実際に何を記録したかの印をつける（acts がある返事だけ。前の版の返事にはつけない）
+function lhAiActNote(m){
+  if(!m||m.role!=='assistant'||!Array.isArray(m.acts))return '';
+  if(m.acts.length)return `\n（アプリのメモ: この返事のとき実際に記録した: ${m.acts.map(a=>a.s||a.k).join(' / ').slice(0,240)}）`;
+  return lhAiClaimMiss(_atText(m.content),[])?'\n（アプリのメモ: この返事ではツールを使っていないので、実際には何も記録されていない）':'';
+}
+function lhAiStripNote(s){return String(s||'').replace(/\n?（アプリのメモ[^）]*）/g,'').trim();}
+// 記録を見る画面
+function lhActSee(k){
+  const key=(LH_ACT_KEYS[k]||[])[0];
+  if(typeof window._lhCloseAi==='function')window._lhCloseAi();
+  const sub={workouts:'wo',meals:'meals',sleep:'sleep',health:'health'}[key];
+  if(sub){st.otherSub=sub;switchToTab('other');}
+  else switchToTab(key==='tasks'?'tasks':'cal');
+}
 // ── AIチャット ────────────────────────────────────────────
 (function(){
   const UID=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -10974,6 +11030,7 @@ function lhAiRedoText(iss){return `（アプリの点検）今の答えはこの
       div.className='ai-msg '+(m.role==='user'?'user':'ai');
       (m.photos||[]).forEach(id=>{const img=document.createElement('img');img.className='ai-msg-img';img.alt='送った写真';div.appendChild(img);_photoDB.get(id).then(d=>{if(d)img.src=d;else img.remove();}).catch(()=>img.remove());}); // v2.149.0
       const t=document.createElement('div');t.innerHTML=safeHtml(lhChatNote(m.content).replace(/^（写真を\d+枚送った）\n?/,x=>m.photos&&m.photos.length?'':x));div.appendChild(t);
+      if(m.role==='assistant'&&m.acts){const cd=lhActCard(m.acts,null);if(cd)div.appendChild(cd);} // v2.155.0
       wrap.appendChild(div);
     }
     wrap.scrollTop=wrap.scrollHeight;
@@ -11567,7 +11624,7 @@ function lhAiRedoText(iss){return `（アプリの点検）今の答えはこの
       input.value='';input.style.height='auto';
       if(!currentSessionId)currentSessionId=UID();
       const undo=lhAiQuickSave(quick);
-      addMsg('user',text);addMsg('assistant',quick.reply);saveSession();
+      addMsg('user',text);addMsg('assistant',quick.reply);aiHistory[aiHistory.length-1].acts=[{k:'log_sleep',s:quick.reply}];saveSession();
       const last=document.getElementById('ai-messages').lastChild,ub=document.createElement('button');
       ub.type='button';ub.className='ai-quick-undo';ub.textContent='元に戻す';
       ub.onclick=()=>{undo();ub.remove();aiHistory.push({role:'user',content:'（この記録は元に戻した）',t:Date.now()});const n=document.createElement('div');n.className='ai-msg ai ai-done-note';n.textContent='記録を元に戻しました';last.after(n);saveSession();};
@@ -11584,7 +11641,7 @@ function lhAiRedoText(iss){return `（アプリの点検）今の答えはこの
     const thinkingEl=document.getElementById('ai-messages').lastChild;
     thinkingEl.innerHTML='<div class="ran-inline-state"><img class="ran-inline-img" src="assets/characters/Ran_thinking.png" onerror="this.style.display=\'none\'"><span class="ran-inline-label">考え中…</span></div>';
     try{
-      let reply;
+      let reply;let _lhTurnActs={acts:[],snap:{}};
       if(window._DEV_MODE){
         await new Promise(r=>setTimeout(r,800));
         reply='[DEVモード] AIは動作していません。Worker URLを設定すると実際に動作します。\n\n取得したコンテキスト:\n'+getContext();
@@ -11609,6 +11666,7 @@ function lhAiRedoText(iss){return `（アプリの点検）今の答えはこの
         // v2.139.0: ツールと一緒に書いた答えの文を取っておく（ツールのあとの返事が空だと「応答を取得できませんでした」になっていた）
         document.querySelectorAll('.ai-sick-card[data-now]').forEach(x=>{delete x.dataset.now;});
         let preText='';const usedTools=[];let redo=false; // v2.153.0: 点検で落ちたら1回だけ書き直し
+        const acts=[],snap={};_lhTurnActs={acts,snap};let claimRedo=false;window._lhClaimMiss=''; // v2.155.0: 実際に記録したもの・取り消し用の控え・「記録しました」の点検
         while(true){
           const res=await fetch(workerUrl,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify(reqBody)});
           if(!res.ok)throw new Error('HTTP '+res.status);
@@ -11641,7 +11699,9 @@ function lhAiRedoText(iss){return `（アプリの点検）今の答えはこの
             const autoT=toolUseBlocks.filter(t=>!needConfirm.includes(t)&&!/^(search_videos|suggest_recipes|set_sick_days|get_day_records)$/.test(t.name));
             if(autoT.length){const AL={set_equipment:'🏢 器具を登録',set_kitchen:'🍳 キッチンを登録',rate_tip:'💡 コツの感想を記録',remember:'🧠 覚えました',update_memory:'🧠 書き換えました',forget_memory:'🧠 消しました',add_event:'📅 予定を追加',add_task:'✅ タスクを追加',add_goal:'🎯 目標を追加',award_event_xp:'⭐ XPを付与',award_xp:'🌟 XPを付与',log_workout:'💪 筋トレを記録',update_goal_progress:'📊 目標の進み具合を更新',set_rest_day:'「今日は休み」を記録',log_sleep:'💤 睡眠を記録',log_meal:'🍱 食事を記録',log_health:'❤️ 体のデータを記録',save_training_plan:'📋 トレーニングメニューを保存',save_meal_plan:'🍽 食事メニューを保存',update_fridge:'🧊 冷蔵庫を更新'};const n=document.createElement('div');n.className='ai-msg ai ai-done-note';n.textContent=autoT.map(t=>AL[t.name]||t.name).join('・')+'しました';thinkingEl.before(n);}
             thinkingEl.innerHTML='<div class="ran-inline-state"><img class="ran-inline-img" src="assets/characters/Ran_thinking.png" onerror="this.style.display=\'none\'"><span class="ran-inline-label">考え中…</span></div>';thinkingEl.className='ai-msg ai thinking';
-            const toolResults=await Promise.all(toolUseBlocks.map(async tool=>({type:'tool_result',tool_use_id:tool.id,content:(confirmed||!needConfirm.includes(tool))?await executeTool(tool.name,tool.input):'ユーザーがキャンセルしました'})));
+            const run=t=>confirmed||!needConfirm.includes(t);
+            toolUseBlocks.filter(run).forEach(t=>(LH_ACT_KEYS[t.name]||[]).forEach(k=>{if(!(k in snap))snap[k]=JSON.stringify(db[k]===undefined?null:db[k]);}));
+            const toolResults=await Promise.all(toolUseBlocks.map(async tool=>{const r=run(tool),c=r?await executeTool(tool.name,tool.input):'ユーザーがキャンセルしました';if(r&&LH_WRITE_RE.test(tool.name)&&!/見つかりませんでした|使えません|できませんでした/.test(String(c)))acts.push({k:tool.name,s:String(c).slice(0,140)});return {type:'tool_result',tool_use_id:tool.id,content:c};}));
             if(toolUseBlocks.some(t=>t.name==='set_sick_days')){thinkingEl.parentNode.querySelectorAll('.ai-sick-card[data-now]').forEach(x=>x.remove());const sc=lhSickCard();sc.dataset.now='1';thinkingEl.before(sc);} // v2.150.0: 記録した結果と［直す］を見せる
             // v2.145.0: キャンセルされたら、理由を推測せずに聞くだけ
             if(!confirmed){reply='記録はしていません。どこを直しますか？';break;}
@@ -11649,6 +11709,9 @@ function lhAiRedoText(iss){return `（アプリの点検）今の答えはこの
             reqBody.messages=apiMessages;reqBody.lh_feature='chat_tool'; // v2.103.0: 同じ質問の中のツールの続きは回数に数えない
           } else {
             const fin=(data.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n').trim();
+            const miss=fin&&typeof lhAiClaimMiss==='function'?lhAiClaimMiss(fin,usedTools):''; // v2.155.0: 記録していないのに「記録しました」
+            if(miss&&!claimRedo){claimRedo=true;apiMessages.push({role:'assistant',content:[{type:'text',text:fin}]});apiMessages.push({role:'user',content:lhAiClaimRedoText(miss)});reqBody.messages=apiMessages;reqBody.lh_feature='chat_tool';delete reqBody.tool_choice;continue;}
+            window._lhClaimMiss=miss;
             const iss=!redo&&fin&&!usedTools.some(n=>/^save_/.test(n))&&typeof lhAiIssues==='function'?lhAiIssues(fin,text):[];
             if(iss.length){redo=true;apiMessages.push({role:'assistant',content:[{type:'text',text:fin}]});apiMessages.push({role:'user',content:lhAiRedoText(iss)});reqBody.messages=apiMessages;reqBody.lh_feature='chat_tool';reqBody.tool_choice={type:'none'};continue;}
             reply=lhAiFinish(preText,fin,usedTools,text)||(usedTools.length?lhToolDoneText(usedTools):'応答を取得できませんでした'); // v2.145.0: 点検してから出す
@@ -11661,11 +11724,12 @@ function lhAiRedoText(iss){return `（アプリの点検）今の答えはこの
       await new Promise(r=>setTimeout(r,350));
       let _pg=null;if(typeof lhPlanGuard==='function'){_pg=lhPlanGuard(reply,!!window._lhSavedPlan);reply=_pg.reply;}if(window._lhSavedDs)lhMenuFillKg(window._lhSavedDs,reply);reply=lhUnitTxt(reply); // v2.149.0: 「3×10」は「3セット×10回」と見せる
       thinkingEl.innerHTML=safeHtml(reply);
+      const _acts=_lhTurnActs;{const cd=lhActCard(_acts.acts,_acts.snap);if(cd)thinkingEl.appendChild(cd);if(window._lhClaimMiss&&!_acts.acts.length)thinkingEl.appendChild(lhClaimWarn());} // v2.155.0
       if(_pg&&_pg.plan&&typeof lhAttachPlanBtn==='function')lhAttachPlanBtn(thinkingEl,_pg.plan);
       if(typeof lhAttachRating==='function'&&!window._DEV_MODE)lhAttachRating(thinkingEl,{feature:window._lhDeepUsed?'think':'chat'}); // v2.133.0
       thinkingEl.className='ai-msg ai';
       setRanState(null);
-      aiHistory[aiHistory.length-1]={role:'assistant',content:reply,t:Date.now()};
+      aiHistory[aiHistory.length-1]={role:'assistant',content:reply,t:Date.now(),acts:(_acts.acts||[]).map(a=>({k:a.k,s:a.s}))};
       if(typeof lhAiIdeaDone==='function'&&lhAiIdeaDone(text))save(db); // v2.153.0: 答え合わせは1回だけ
       if(typeof lhAiIdeaSave==='function'&&lhAiIdeaSave(text))save(db);
       saveSession();
@@ -11677,6 +11741,31 @@ function lhAiRedoText(iss){return `（アプリの点検）今の答えはこの
     btn.disabled=false;
   }
 
+  // v2.155.0: 本当に記録できた時だけ出すカード（［見る］［取り消す］）。snap がなければ取り消しは出さない（履歴から開いた時）
+  function lhActCard(acts,snap){
+    const L=(acts||[]).filter(a=>LH_ACT_KEYS[a.k]);if(!L.length)return null;
+    const val=k=>JSON.stringify(db[k]===undefined?null:db[k]);
+    const keys=snap?Object.keys(snap):[],after=Object.fromEntries(keys.map(k=>[k,val(k)]));
+    const d=document.createElement('div');d.className='ai-act-card';
+    d.innerHTML=`<div class="ai-act-h">✓ アプリに記録しました</div>${L.map(a=>`<div class="ai-act-l">${safeHtml(String(a.s||'').replace(/を(記録|追加|更新)しました/,'').replace(/^(.{90}).+$/,'$1…'))}</div>`).join('')}<div class="ai-act-b"><button type="button" data-a="see">見る</button>${keys.length?'<button type="button" data-a="undo">取り消す</button>':''}</div>`;
+    d.addEventListener('click',e=>{
+      const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.a==='see'){lhActSee(L[0].k);return;}
+      if(keys.some(k=>val(k)!==after[k])){showToast('このあと記録が変わったので取り消せません。記録の画面から直してください');return;}
+      keys.forEach(k=>{const v=JSON.parse(snap[k]);if(v===null)delete db[k];else db[k]=v;});save(db);
+      try{if(st.tab&&st.tab!=='ai')switchToTab(st.tab);}catch(err){}
+      d.classList.add('undone');d.querySelector('.ai-act-h').textContent='↩ 記録を取り消しました';b.remove();
+      aiHistory.push({role:'user',content:'（この記録は取り消した）',t:Date.now()});saveSession();
+    });
+    return d;
+  }
+  // v2.155.0: 書き直しても「記録しました」のままツールを使わなかった時
+  function lhClaimWarn(){
+    const d=document.createElement('div');d.className='ai-act-warn';
+    d.innerHTML='<span>⚠️ この記録は、まだアプリに入っていません</span><button type="button">記録する</button>';
+    d.querySelector('button').onclick=()=>{const i=document.getElementById('ai-input');i.value='今の内容を記録して';d.remove();sendMsg();};
+    return d;
+  }
   // v2.139.0: 答えの文がなくツールだけ使った時の一言
   function lhToolDoneText(names){
     const m={save_training_plan:'今日のメニューを入れ替えました。',save_meal_plan:'食事のメニューを入れました。',remember:'覚えておきました。',log_workout:'筋トレを記録しました。',log_meal:'食事を記録しました。',log_sleep:'睡眠を記録しました。',log_health:'体のデータを記録しました。',set_sick_days:'体調の記録をしました。',set_rest_day:'今日は休み、で記録しました。',set_equipment:'器具を登録しました。',rate_tip:'コツの感想を記録しました。'};
