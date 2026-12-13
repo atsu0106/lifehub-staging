@@ -2675,6 +2675,41 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 .wn-vchips button{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--border,#d1d5db);background:var(--surface,#fff);color:var(--text);font-size:13px;cursor:pointer;}
 .wn-vh{font-size:12px;font-weight:700;color:var(--text-2,#6b7280);margin:4px 0 6px;}
 .wn-muted{font-size:13px;color:var(--text-2,#6b7280);padding:6px 0;}
+/* v2.157.0 AIの方針 */
+.pol-sheet{max-height:88vh;overflow-y:auto;}
+.pol-tabs{display:flex;gap:6px;margin:6px 0 12px;}
+.pol-tab{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--border,#d1d5db);background:var(--surface,#fff);color:var(--text);font-size:14px;font-weight:600;cursor:pointer;}
+.pol-tab.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.pol-step{padding:10px 0;border-top:1px solid var(--border,#e5e7eb);}
+.pol-step:first-of-type{border-top:none;}
+.pol-h{font-size:13px;font-weight:700;color:var(--text-2,#6b7280);margin-bottom:6px;}
+.pol-goal{font-size:15px;font-weight:700;color:var(--text);}
+.pol-sub{font-size:13px;color:var(--text-2,#6b7280);margin-top:4px;}
+.pol-main .pol-ul li{font-size:15px;}
+.pol-ul{margin:0;padding-left:1.2em;}
+.pol-ul li{margin:4px 0;line-height:1.5;color:var(--text);font-size:14px;}
+.pol-ul.pol-muted li{color:var(--text-2,#4b5563);font-size:13px;}
+.pol-custom{padding:8px 10px;border-radius:10px;background:rgba(79,70,229,.08);margin-bottom:8px;font-size:15px;}
+.pol-custom b{display:block;font-size:12px;color:var(--accent);margin-bottom:2px;}
+.pol-diff{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(245,158,11,.12);}
+.pol-diff b{font-size:12px;}
+.pol-ask{width:100%;min-height:48px;margin-top:10px;border-radius:12px;border:none;background:var(--accent);color:#fff;font-size:15px;font-weight:700;cursor:pointer;}
+.pol-note{display:block;margin-top:8px;font-size:12px;color:var(--text-2,#6b7280);line-height:1.5;}
+/* v2.157.0: トレーニング画面（暗い背景）の「動画」「メモ」の色 */
+#mo-training .wn-btn{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.22);}
+#mo-training .wn-btn.on{border-color:#a5b4fc;color:#c7d2fe;}
+#mo-training .wn-prev{background:rgba(129,140,248,.16);color:#fff;}
+#mo-training .wn-prev b{color:#c7d2fe;}
+#mo-training .wn-prev.wn-today{background:rgba(255,255,255,.07);}
+#mo-training .wn-prev.wn-today b{color:rgba(255,255,255,.7);}
+#mo-training .wn-panel{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);}
+#mo-training .wn-chip{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.25);}
+#mo-training .wn-chip.on{background:#6366f1;border-color:#6366f1;color:#fff;}
+#mo-training .wn-panel textarea{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.25);}
+#mo-training .wn-panel textarea::placeholder{color:rgba(255,255,255,.45);}
+#mo-training .wn-note{color:rgba(255,255,255,.6);}
+#mo-training .wn-btns{gap:4px;}
+#mo-training .wn-btn{padding:0 10px;font-size:12px;}
 </style>
 </head>
 <body>
@@ -2828,6 +2863,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
       <button type="button" class="me-row" data-me="gym"><span class="me-ic">🏢</span><span class="me-lbl">ジムと器具</span><span class="me-val" id="me-gym-val"></span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="tasks"><span class="me-ic">📝</span><span class="me-lbl">タスク</span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="league" hidden><span class="me-ic">🏆</span><span class="me-lbl">週のリーグ</span><span class="me-val" id="me-league-val"></span><span class="me-go">›</span></button>
+      <button type="button" class="me-row" data-me="policy"><span class="me-ic">🧭</span><span class="me-lbl">AIの方針</span><span class="me-val" id="me-policy-val"></span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="peers" hidden><span class="me-ic">👥</span><span class="me-lbl">似た人の結果</span><span class="me-val" id="me-peers-val"></span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="health" hidden><span class="me-ic">❤️</span><span class="me-lbl">ヘルスケア</span><span class="me-val" id="me-health-val"></span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="migrate"><span class="me-ic">🔄</span><span class="me-lbl">他のアプリから</span><span class="me-val">移る・いっしょに使う</span><span class="me-go">›</span></button>
@@ -4246,7 +4282,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='46b5b3d187'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='62bd8a0a1e'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -5320,6 +5356,7 @@ function renderMeTab(){
   if(typeof renderLeagueRow==='function')renderLeagueRow(); // v2.121.0
   if(typeof renderHealthRow==='function')renderHealthRow(); // v2.124.0
   if(typeof renderPeersRow==='function')renderPeersRow(); // v2.154.0
+  if(typeof renderPolicyRow==='function')renderPolicyRow(); // v2.157.0
   const gv=document.getElementById('me-gym-val');if(gv&&typeof lhGymLabel==='function')gv.textContent=lhGymLabel();
 }
 document.querySelectorAll('.me-row').forEach(b=>b.onclick=()=>{
@@ -5329,6 +5366,7 @@ document.querySelectorAll('.me-row').forEach(b=>b.onclick=()=>{
   else if(k==='tasks')switchToTab('tasks');
   else if(k==='league'){if(typeof openLeague==='function')openLeague();} // v2.121.0
   else if(k==='peers'){if(typeof openPeers==='function')openPeers();} // v2.154.0
+  else if(k==='policy'){if(typeof openPolicy==='function')openPolicy();} // v2.157.0
   else if(k==='health'){if(typeof openHealthSync==='function')openHealthSync();} // v2.124.0
   else if(k==='migrate'){if(typeof openMigrate==='function')openMigrate();} // v2.127.0
   else if(k==='vlists'){if(typeof openVideoLists==='function')openVideoLists();}
@@ -7839,6 +7877,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.157.0',d:'プロフィールと分析に「AIの方針」をつけました。トレーニング・睡眠・食事ごとに、目標・AIがどう進めるか・その理由・方針を変える時・今週やることが見られます。「ここを変えたい」から AI トレーナーと相談して、決めた方針を残せます'},
   {v:'v2.156.0',d:'トレーニング中の画面に「▶ 動画」と「📝 メモ」をつけました。動画はその種目のおすすめと YouTube の検索、メモは「軽かった」「重かった」などをワンタップで残せて、次にその種目をする時に出ます。メモは重さの提案と AI トレーナーにも使います'},
   {v:'v2.155.0',d:'AIトレーナーが「記録しました」と言ったのに記録されていないことがある不具合を直しました。本当に記録できた時は「✓ アプリに記録しました」のカードが出て、［見る］［取り消す］が使えます'},
   {v:'v2.154.0',d:'「似た人の結果」を準備しています（テスト版のみ）。目標・経験・年代・やっている種目・食事が似た人と、続けている割合やよく選ばれているメニューをくらべられます'},
@@ -9344,7 +9383,7 @@ ${evLines}
 ${taskLines}
 【直近の筋トレ記録】
 ${recent}
-${typeof wnContext==='function'?wnContext():''}【すでに入っているトレーニング予定（置き換え対象）】
+${typeof lhPolicyContext==='function'?lhPolicyContext():''}${typeof wnContext==='function'?wnContext():''}【すでに入っているトレーニング予定（置き換え対象）】
 ${plan}
 ${typeof lhTodayPlanText==='function'?lhTodayPlanText()+'（今日の分はこの判断に合わせる。回復中の部位は翌日に続けない）':''}`};
 }
@@ -10492,9 +10531,10 @@ ${stoic?'・事実と数字だけを短く。励まし・絵文字・感嘆符�
 ・痛みや調子に合わせて今日のメニューを変えると答えた時も、同じ回で save_training_plan で今日のメニューを入れ替える（確認しない）
 ・「何を食べたらいい？」のように、おすすめを聞かれただけの時は保存しないで答えるだけにする。保存するかどうかの問いかけもしない（本人が頼んだ時に保存する）
 ・「記録しました」「追加しました」「保存しました」「入れました」と書いてよいのは、この回で実際にそのツールを使った時だけ。記録を頼まれたら、文を書く前に必ずツールを使う。前の会話に「記録しました」とあっても、（アプリのメモ）で記録していないとされた返事はまねしない。（アプリのメモ）の文は答えに書かない
+・【AIの方針】に合わせて答え、メニューを作る。本人が方針を変えたいと言ったら、記録から理由を1つ添えて案を1つ出す。本人が合意したら set_policy で残す（合意の前に残さない）。方針の画面は、プロフィールの「AIの方針」にある
 ・本人がトレーニングの感想（軽かった・重かった・効いた・フォームが崩れた・どこかが痛かった）を話したら、add_workout_note で種目ごとに残す。【種目のメモ】は、次のメニューの重さと種目選びに使う（痛みがあった種目は、その部位に負担の少ない種目に変えるか軽くし、理由を1文で言う）
 ・種目名と重さ・回数だけが送られてきたら（例:「ベンチ60キロ8回3セット」）、今日の記録の依頼として log_workout を使う。回数がなければ前回の同じ種目の回数（なければ10回）、セット数がなければ1セット
-・「〜を食べた」「〜をやった」も、すぐ記録のツールを使う。食材を買った・使い切ったは update_fridge。何を作るか迷っている時は suggest_recipes
+・「〜を食べた」「〜を飲んだ」「〜をやった」も、すぐ記録のツールを使う（量が分からなければ1人前・1杯として記録する）。食材を買った・使い切ったは update_fridge。何を作るか迷っている時は suggest_recipes
 ・体調不良（熱・かぜ・インフルエンザなど）で休んだと聞いたら、set_sick_days で記録する。症状があった日と、症状はないのに外出を控えた日（出席停止など）は分ける。日付があいまいなら1回だけ聞く。記録の内容は画面に出るので、答えは「12/1〜12/2をインフルエンザの日として記録しました。」のように1文だけ
 ・体調の日付を直された時（「12/1と12/2だけ」「違う」など）は、set_sick_days を mode:replace で使い、正しい期間を全部入れ直す。前の記録を残したまま「直しました」と言わない
 ・体調の日付・日数を聞かれたら、【体調の記録】の日付をそのまま答える。自分で数えない
@@ -10941,10 +10981,11 @@ function lhAiRedoText(iss){return `（アプリの点検）今の答えはこの
 
 // ── v2.155.0 ① 「記録しました」と書いたのに、記録のツールを使っていない、をなくす ──
 // 記録のツールと、そのツールで変わる db の場所（取り消しに使う）
-var LH_ACT_KEYS={log_workout:['workouts'],add_workout_note:['woNotes'],log_meal:['meals'],log_sleep:['sleep'],log_health:['health'],add_task:['tasks'],edit_task:['tasks'],delete_task:['tasks'],complete_task:['tasks'],add_event:['events'],edit_event:['events'],delete_event:['events'],add_goal:['goals'],edit_goal:['goals'],achieve_goal:['goals'],update_goal_progress:['goals']};
+var LH_ACT_KEYS={log_workout:['workouts'],add_workout_note:['woNotes'],set_policy:['aiPolicy'],log_meal:['meals'],log_sleep:['sleep'],log_health:['health'],add_task:['tasks'],edit_task:['tasks'],delete_task:['tasks'],complete_task:['tasks'],add_event:['events'],edit_event:['events'],delete_event:['events'],add_goal:['goals'],edit_goal:['goals'],achieve_goal:['goals'],update_goal_progress:['goals']};
 var LH_WRITE_RE=/^(log_|add_|edit_|delete_|complete_|achieve_|set_|award_|save_|update_goal|update_memory$|update_fridge$|forget_memory$|remember$|rate_tip$)/;
 // 「記録した」と言っている文の種類 → それを記録するツール（上から順に見る）
 var LH_CLAIM_KIND=[
+  [/方針/,/^set_policy$/],
   [/メニュー/,/^save_|^log_|^add_/],
   [/睡眠|寝た|就寝|起床|起きた/,/^log_sleep$|^set_sick_days$|^set_rest_day$/],
   [/朝食|昼食|夕食|間食|朝ごはん|昼ごはん|晩ごはん|夜ごはん|ご飯|ランチ|食事|食べ|kcal|キロカロリー/,/^log_meal$/],
@@ -10954,7 +10995,7 @@ var LH_CLAIM_KIND=[
   [/メモ|感想/,/^add_workout_note$/],
   [/セット|\d+\s*回|kg|キロ|種目|筋トレ|トレーニング|ランニング|ジョギング|ウォーキング|有酸素/,/^log_workout$/],
 ];
-var LH_CLAIM_RE=/(記録|登録|追加|保存|入力|反映)を?(し(ました|ておきました|ときました|といた)|済み|完了)|(入れ|つけ|書き込み)(ました|ておきました|といた)|覚えて?(おき)?ました|メモしました|(メモ|記録)に?を?残し(ました|ておきました)/;
+var LH_CLAIM_RE=/(記録|登録|追加|保存|入力|反映)を?(し(ました|ておきました|ときました|といた)|済み|完了)|(入れ|つけ|書き込み)(ました|ておきました|といた)|覚えて?(おき)?ました|メモしました|(メモ|記録)に?を?残し(ました|ておきました)|方針[^。！？!?\n]*(にしました|に変えました|を変えました|を決めました|を更新しました)/;
 var LH_CLAIM_SKIP=/前回|先週|先月|これまで|以前|過去|自己ベスト|最高記録|か[？?]|ましょう|てください|でしょう|アプリのメモ/;
 // 返事の中で「記録した」と言っているのに、合うツールを使っていない文を返す（なければ ''）
 function lhAiClaimMiss(fin,names){
@@ -10979,6 +11020,7 @@ function lhAiStripNote(s){return String(s||'').replace(/\n?（アプリのメモ
 function lhActSee(k){
   const key=(LH_ACT_KEYS[k]||[])[0];
   if(typeof window._lhCloseAi==='function')window._lhCloseAi();
+  if(key==='aiPolicy'){if(typeof openPolicy==='function')openPolicy();return;}
   const sub={workouts:'wo',woNotes:'wo',meals:'meals',sleep:'sleep',health:'health'}[key];
   if(sub){st.otherSub=sub;switchToTab('other');}
   else switchToTab(key==='tasks'?'tasks':'cal');
@@ -11006,6 +11048,7 @@ function lhActSee(k){
     {name:'delete_event',description:'予定を削除する',input_schema:{type:'object',properties:{event_id:{type:'string',description:'予定のID（コンテキストの[id:...]）'}},required:['event_id']}},
     {name:'edit_task',description:'既存のタスクを編集する。変更したいフィールドだけ指定する',input_schema:{type:'object',properties:{task_id:{type:'string',description:'タスクのID（コンテキストの[id:...]）'},title:{type:'string'},priority:{type:'string',enum:['high','mid','low']},due:{type:'string',description:'YYYY-MM-DD、期限を消すなら空文字'},memo:{type:'string'}},required:['task_id']}},
     {name:'delete_task',description:'タスクを削除する',input_schema:{type:'object',properties:{task_id:{type:'string',description:'タスクのID（コンテキストの[id:...]）'}},required:['task_id']}},
+    {name:'set_policy',description:'本人と合意した方針を「AIの方針」の画面に残す。本人が方針を変えたいと言い、あなたの案に本人が合意した時だけ使う（合意の前に使わない）。area: train=トレーニング sleep=睡眠 food=食事。text は決めた方針を1〜2文（60字ほど）。決めた方針をやめる時は空',input_schema:{type:'object',properties:{area:{type:'string',enum:['train','sleep','food']},text:{type:'string'}},required:['area','text']}},
     {name:'add_workout_note',description:'種目の感想・体感のメモを残す。本人がトレーニングの感想（軽かった・重かった・効いた・フォームが崩れた・どこかが痛かった など）を話した時に使う。次にその種目をする時に本人に見せ、重さの提案にも使う',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},name:{type:'string',description:'種目名'},feel:{type:'array',items:{type:'string',enum:['light','heavy','good','form','pain']},description:'light=軽かった heavy=重かった good=効いた form=フォームが崩れた pain=痛みがあった'},note:{type:'string',description:'本人の言葉をそのまま短く（60字まで）'}},required:['name']}},
     {name:'log_workout',description:'筋トレ・運動を記録する。ユーザーが今日やったトレーニングを報告・口頭で教えてくれた時に代わりに記録する',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},name:{type:'string',description:'種目名（例: ベンチプレス、スクワット、ランニング）'},category:{type:'string',enum:['weight','bodyweight','cardio','stretch'],description:'weight=ウエイト, bodyweight=自重, cardio=有酸素, stretch=ストレッチ'},sets:{type:'array',description:'セット情報の配列',items:{type:'object',properties:{w:{type:'number',description:'重量(kg) ウエイト種目のみ'},r:{type:'number',description:'回数 ウエイト・自重種目のみ'},time:{type:'number',description:'時間(分) 有酸素のみ'},distance:{type:'number',description:'距離(km) 有酸素のみ'},speed:{type:'number',description:'時速(km/h) 有酸素のみ'},incline:{type:'number',description:'傾斜(%) ランニングマシンのみ'}}}}},required:['name','category','sets']}},
     {name:'update_goal_progress',description:'目標の進捗（達成率）を更新する',input_schema:{type:'object',properties:{goal_id:{type:'string',description:'目標のID（コンテキストの[id:...]）'},progress:{type:'number',description:'進捗 0〜100(%)'}},required:['goal_id','progress']}},
@@ -11332,7 +11375,7 @@ function lhActSee(k){
     if(hp.dislikes)hpParts.push(`苦手な食材:${hp.dislikes}`);
     const hpStats=hpParts.length?hpParts.join(' / '):'未設定';
     const streakStats=typeof streakSummaryText==='function'?streakSummaryText():'なし';
-    return (typeof lhProfileContext==='function'?lhProfileContext():'')+(typeof lhLightContext==='function'?lhLightContext():'')+`【今日の日付】${today}\n${_lhPlanCtx()}${typeof lhFridgeContext==='function'?lhFridgeContext():''}${typeof lhKtContext==='function'?lhKtContext():''}【連続記録】${streakStats}\n【健康プロフィール】${hpStats}\n【使用目的】${useCaseStr}\n【今後14日間の予定】\n${evs}\n【未完了タスク】\n${tasks}\n【進行中の目標】\n${goals}\n【カレンダー一覧】\n${cals}\n【タスク達成状況】${taskStats}\n${typeof wnContext==='function'?wnContext():''}【筋トレ履歴（直近${AIDAYS}日${AIDAYS>7?'/最大90日遡及':''}）】\n${woStats}\n【睡眠の記録（直近${AIDAYS}日）】\n${sleepStats}\n【食事記録（過去7日間）】\n${mealStats}\n【今日の健康データ】${healthStats}\n【タスクフィードバック履歴】\n${fbStats}\n【動画への本人の評価・コメント（本人とAIだけが見る。好みに合わせた提案に使う）】\n${typeof vnContextText==='function'?vnContextText():'なし'}`;
+    return (typeof lhProfileContext==='function'?lhProfileContext():'')+(typeof lhLightContext==='function'?lhLightContext():'')+`【今日の日付】${today}\n${_lhPlanCtx()}${typeof lhFridgeContext==='function'?lhFridgeContext():''}${typeof lhKtContext==='function'?lhKtContext():''}【連続記録】${streakStats}\n【健康プロフィール】${hpStats}\n【使用目的】${useCaseStr}\n【今後14日間の予定】\n${evs}\n【未完了タスク】\n${tasks}\n【進行中の目標】\n${goals}\n【カレンダー一覧】\n${cals}\n【タスク達成状況】${taskStats}\n${typeof lhPolicyContext==='function'?lhPolicyContext():''}${typeof wnContext==='function'?wnContext():''}【筋トレ履歴（直近${AIDAYS}日${AIDAYS>7?'/最大90日遡及':''}）】\n${woStats}\n【睡眠の記録（直近${AIDAYS}日）】\n${sleepStats}\n【食事記録（過去7日間）】\n${mealStats}\n【今日の健康データ】${healthStats}\n【タスクフィードバック履歴】\n${fbStats}\n【動画への本人の評価・コメント（本人とAIだけが見る。好みに合わせた提案に使う）】\n${typeof vnContextText==='function'?vnContextText():'なし'}`;
   }
   async function executeTool(name,input){
     if(name==='add_event'){
@@ -11404,6 +11447,7 @@ function lhActSee(k){
       db.tasks.splice(idx,1);save(db);renderTasks();renderTodayTasks();
       return `「${title}」を削除しました。`;
     }
+    if(name==='set_policy')return lhPolicySet(input.area,input.text); // v2.157.0
     if(name==='add_workout_note'){ // v2.156.0
       const date=input.date||todayStr();const n=wnSet(input.name,date,input.feel||[],input.note||'',true);save(db);if(typeof wsRender==='function')try{wsRender();}catch(e){}
       return n?`「${input.name}」のメモを残しました（${date}）: ${wnText(n)}`:'メモに残す内容がありませんでした。';
@@ -11728,7 +11772,7 @@ function lhActSee(k){
             const needConfirm=toolUseBlocks.filter(t=>/^(delete_|edit_|log_|add_)|^(complete_task|achieve_goal)$/.test(t.name));
             let confirmed=true;
             if(needConfirm.length){thinkingEl.textContent='確認が必要です';thinkingEl.className='ai-msg ai';confirmed=await showToolConfirm(needConfirm);}
-            const autoT=toolUseBlocks.filter(t=>!needConfirm.includes(t)&&!/^(search_videos|suggest_recipes|set_sick_days|get_day_records)$/.test(t.name));
+            const autoT=toolUseBlocks.filter(t=>!needConfirm.includes(t)&&!/^(search_videos|suggest_recipes|set_sick_days|get_day_records|set_policy)$/.test(t.name));
             if(autoT.length){const AL={set_equipment:'🏢 器具を登録',set_kitchen:'🍳 キッチンを登録',rate_tip:'💡 コツの感想を記録',remember:'🧠 覚えました',update_memory:'🧠 書き換えました',forget_memory:'🧠 消しました',add_event:'📅 予定を追加',add_task:'✅ タスクを追加',add_goal:'🎯 目標を追加',award_event_xp:'⭐ XPを付与',award_xp:'🌟 XPを付与',log_workout:'💪 筋トレを記録',update_goal_progress:'📊 目標の進み具合を更新',set_rest_day:'「今日は休み」を記録',log_sleep:'💤 睡眠を記録',log_meal:'🍱 食事を記録',log_health:'❤️ 体のデータを記録',save_training_plan:'📋 トレーニングメニューを保存',save_meal_plan:'🍽 食事メニューを保存',update_fridge:'🧊 冷蔵庫を更新'};const n=document.createElement('div');n.className='ai-msg ai ai-done-note';n.textContent=autoT.map(t=>AL[t.name]||t.name).join('・')+'しました';thinkingEl.before(n);}
             thinkingEl.innerHTML='<div class="ran-inline-state"><img class="ran-inline-img" src="assets/characters/Ran_thinking.png" onerror="this.style.display=\'none\'"><span class="ran-inline-label">考え中…</span></div>';thinkingEl.className='ai-msg ai thinking';
             const run=t=>confirmed||!needConfirm.includes(t);
@@ -13563,12 +13607,13 @@ function renderMmHomeCard(){
 
 // 分析の上の切り替え（筋肉・食事・睡眠・体重と健康）
 function mmAnaChips(cur){
-  return `<div class="ana-chips" role="tablist">${[['muscle','筋肉'],['report','週のレポート'],['meals','食事'],['sleep','睡眠'],['health','体重・健康']].concat(typeof lhPeersAvailable==='function'&&lhPeersAvailable()?[['peers','👥 似た人']]:[]).map(([k,l])=>`<button type="button" class="ana-chip${k===cur?' on':''}" data-ana="${k}">${l}</button>`).join('')}</div>`;
+  return `<div class="ana-chips" role="tablist">${[['muscle','筋肉'],['report','週のレポート'],['meals','食事'],['sleep','睡眠'],['health','体重・健康'],['policy','🧭 AIの方針']].concat(typeof lhPeersAvailable==='function'&&lhPeersAvailable()?[['peers','👥 似た人']]:[]).map(([k,l])=>`<button type="button" class="ana-chip${k===cur?' on':''}" data-ana="${k}">${l}</button>`).join('')}</div>`;
 }
 function mmBindChips(root){
   root.querySelectorAll('.ana-chip').forEach(b=>b.onclick=()=>{
     const k=b.dataset.ana;
     if(k==='peers'){if(typeof openPeers==='function')openPeers();return;} // v2.154.0
+    if(k==='policy'){if(typeof openPolicy==='function')openPolicy();return;} // v2.157.0
     if(k==='muscle'||k==='report'){window._anaView=k;switchToTab('ana');}
     else{st.otherSub=k;switchToTab('other');}
   });
@@ -18638,6 +18683,139 @@ function renderPeersRow(){
   const v=document.getElementById('me-peers-val');if(v){const s=lhPeersState();v.textContent=s&&s.on?'参加中':'くらべてみる';}
 }
 setTimeout(lhPeersAuto,6000);
+// ── v2.157.0 AIの方針（トレーニング・睡眠・食事） ─────────
+// オーナー「トレーニング、睡眠、食事のAIが考える方針を見れるようにしたい。目標と役割は被ると思うけど」
+//  ・目標＝どうなりたいか、方針＝AIがどう進めるか。1つの画面に「目標 → 方針 → 理由 → 変える条件 → 今週やること」
+//  ・方針は記録から毎回計算する（AIの費用なし）。週が変わったら控えを取り、先週から変わったところを出す（週1回の見直し）
+//  ・［ここを変えたい］→ AIトレーナーに相談。合意した方針は AI が set_policy で残し、計算した方針より先に出す
+//  ・チャットのAI・週のメニュー作りのAIにも同じ方針を渡す（話すたびに言うことが変わらないように）
+// ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない（TDZ回避）
+var LH_POL_AREAS=[['train','🏋️ トレーニング'],['sleep','💤 睡眠'],['food','🍱 食事']];
+var LH_POL_NAME={train:'トレーニング',sleep:'睡眠',food:'食事'};
+var LH_POL_GOAL={bulk:'筋肉をつけて体を大きくする（増量）',cut:'体脂肪を落とす（減量）',recomp:'体脂肪を落としながら筋肉をつける',maintain:'今の体を保ちながら体力をつける'};
+function lhPolState(){const p=db.aiPolicy;if(!p||typeof p!=='object'||Array.isArray(p))db.aiPolicy={custom:{}};if(!db.aiPolicy.custom)db.aiPolicy.custom={};return db.aiPolicy;}
+function _polHp(){const h=db.settings.healthProfile||{};return Object.assign({},h,{goal:h.goal||(typeof onbGoalOf==='function'?onbGoalOf(h.purposes):'maintain')});}
+function _polMonday(ds){const d=new Date((ds||todayStr())+'T00:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return fmt(d);}
+function _polDays(from,to){return Object.keys(db.workouts||{}).filter(d=>d>=from&&d<=to&&(db.workouts[d]||[]).some(e=>(e.sets||[]).length)).length;}
+function _polAvgWeeks(n){let s=0;for(let i=1;i<=n;i++){const t=_atAdd(todayStr(),-7*(i-1)-1),f=_atAdd(t,-6);s+=_polDays(f,t);}return s/n;}
+// 直近の種目のメモ（痛み・重い・軽い）
+function _polNotes(days){
+  const m=db.woNotes||{},cut=_atAdd(todayStr(),-(days||21)),out={pain:[],hold:[],up:[]};
+  Object.keys(m).forEach(name=>{const L=(m[name]||[]).filter(n=>n.d>=cut).sort((a,b)=>a.d<b.d?1:-1);const n=L[0];if(!n)return;const t=n.tags||[];
+    if(t.includes('pain'))out.pain.push(name);else if(t.includes('heavy')||t.includes('form'))out.hold.push(name);else if(t.includes('light'))out.up.push(name);});
+  return out;
+}
+function lhPolicyTrain(){
+  const h=_polHp(),freq=+h.gymFreq||3,goal=h.goal,now=[],why=[],change=[],week=[];
+  const exp={new:'始めたばかり',lt6m:'半年未満',['6m2y']:'半年〜2年',gt2y:'2年以上'}[h.exp]||'';
+  now.push(`週${freq}回。同じ部位は2日あけて、1回に全身か上半身・下半身を分けて鍛える`);
+  now.push(goal==='cut'?'1種目3セット・8〜12回。減量中も重さを落とさないことを優先する':goal==='bulk'?'1種目3セット・8〜12回。重さを少しずつ上げることを優先する':'1種目2〜3セット・8〜15回。フォームを崩さない重さで続ける');
+  now.push('決めた回数が全セットできたら、次の回に +2.5kg（ダンベルは +1kg）');
+  const nt=_polNotes(21);
+  if(nt.pain.length)now.push(`${nt.pain.join('・')}: 痛みのメモがあるので重さを上げない。続く時は負担の少ない種目に替える`);
+  if(nt.hold.length)now.push(`${nt.hold.join('・')}: 前回「重かった／フォームが崩れた」ので同じ重さ`);
+  if(nt.up.length)now.push(`${nt.up.join('・')}: 前回「軽かった」ので次は1段上げる`);
+  try{if(typeof lhLightInfo==='function'&&lhLightInfo().on)now.push('今日は軽めの日（いつもの8割の重さ）');}catch(e){}
+  why.push(`目標: ${LH_POL_GOAL[goal]||LH_POL_GOAL.maintain}${exp?`・経験 ${exp}`:''}`);
+  const avg=_polAvgWeeks(4);
+  why.push(`直近4週は平均 週${Math.round(avg*10)/10}回（目標は週${freq}回）`);
+  why.push('筋肉を増やすには、各部位を週2回ほど・回数が届いたら重さを上げるのが基本（厚生労働省の身体活動・運動ガイド2023も筋トレを週2〜3日）');
+  change.push(`2週続けて週${freq}回に届かない → 1回を短く（3種目・30〜40分）して回数を守る`);
+  change.push('同じ重さで3回続けて回数が増えない → 回数の幅を変えるか、種目を替える');
+  change.push('痛みのメモが2回続いた種目 → メニューから外して別の種目にする');
+  const mon=_polMonday(),done=_polDays(mon,todayStr());
+  week.push(`今週 ${done}/${freq}回${done>=freq?'（達成）':`（あと${freq-done}回）`}`);
+  return {now,why,change,week};
+}
+function lhPolicySleep(){
+  const now=[],why=[],change=[],week=[];let tg=null,plan=null,best=null;
+  try{tg=typeof lhSleepTarget==='function'?lhSleepTarget():null;}catch(e){}
+  try{plan=typeof lhTodayPlan==='function'?lhTodayPlan():null;}catch(e){}
+  try{best=typeof lhSleepBest==='function'?lhSleepBest():null;}catch(e){}
+  now.push(tg?`${_atDur(tg.lo)}〜${_atDur(tg.hi)} 眠る（あなたの記録で調子が良い長さ）`:'7時間以上眠る（合う長さはまだ記録から計算中）');
+  if(plan&&plan.bedBy)now.push(`${plan.bedBy}までに布団に入る`);
+  now.push('起きる時刻を毎日そろえる（休みの日も1時間以内のずれ）');
+  why.push(tg?`目覚めと日中の眠気の記録 ${tg.n}日分から計算`:best&&best.n?`目覚めの記録は${best.n}日分。7日分以上で、合う長さを計算する`:'目覚めの記録がまだない。睡眠の画面で毎朝1タップ記録すると、合う長さがわかる');
+  why.push('大人は6時間以上が目安（厚生労働省「健康づくりのための睡眠ガイド2023」）。筋肉の回復にも睡眠が要る');
+  change.push(tg?'記録が増えて合う長さが変わったら、目標の長さも変える':'目覚めの記録が7日分たまったら、あなたに合う長さに変える');
+  change.push('6時間未満の夜が続いたら、次の日のトレーニングを軽めにする');
+  week.push(plan&&plan.bedBy?`今夜は ${plan.bedBy} までに布団へ`:'毎朝、目覚めを1タップで記録する');
+  return {now,why,change,week};
+}
+function lhPolicyFood(){
+  const h=_polHp(),now=[],why=[],change=[],week=[];let tg=null;
+  try{tg=typeof _pmTarget==='function'?_pmTarget():null;}catch(e){}
+  if(tg&&tg.kcal)now.push(`1日 ${tg.kcal.toLocaleString()}kcal・たんぱく質 ${tg.protein}g`);
+  else now.push('身長・体重・年齢を入れると、1日のカロリーとたんぱく質の目安を出します');
+  now.push(h.goal==='cut'?'たんぱく質を毎食とって、カロリーを少し減らす（体重の減りは週0.5〜1%まで）':h.goal==='bulk'?'たんぱく質を毎食とって、カロリーを少し多めに（体重の増えは週0.25〜0.5%まで）':'たんぱく質を毎食20g以上とる');
+  if(h.allergies)now.push(`${h.allergies} は使わない（アレルギー）`);
+  why.push(`目標: ${LH_POL_GOAL[h.goal]||LH_POL_GOAL.maintain}`);
+  if(tg&&tg.kcal)why.push(tg.custom?'カロリーかたんぱく質は、あなたが決めた数字':'カロリーとたんぱく質は、厚生労働省「日本人の食事摂取基準（2025年版）」から、体・活動量・目標に合わせて計算');
+  let s1=null,s0=null;try{s1=lhWeekStats(-7);s0=lhWeekStats(0);}catch(e){}
+  if(s0&&s0.wN&&s1&&s1.wN&&s0.wLast&&s1.wLast){const d=Math.round((s0.wLast-s1.wLast)*10)/10;why.push(`体重は1週間で ${d>0?'+':''}${d}kg`);}
+  change.push(h.goal==='cut'?'2週間体重が減らない → 1日100〜200kcal減らす。週1%より速く減る → 少し増やす':h.goal==='bulk'?'2週間体重が増えない → 1日100〜200kcal増やす。週0.5%より速く増える → 少し減らす':'体重が2週間で1kg以上動いたら、カロリーを見直す');
+  change.push('たんぱく質が目標の8割に届かない日が続く → 朝食か間食に1品足す');
+  week.push(tg&&tg.protein?`毎日たんぱく質 ${tg.protein}g（食事を記録すると残りが出ます）`:'食事を記録する');
+  return {now,why,change,week};
+}
+function lhPolicyBuild(){return {train:lhPolicyTrain(),sleep:lhPolicySleep(),food:lhPolicyFood()};}
+// 週1回の見直し: 週が変わったら今の方針を控え、先週の控えと比べる
+function lhPolicyWeekly(){
+  const p=lhPolState(),wk=_polMonday(),b=lhPolicyBuild(),cur={};LH_POL_AREAS.forEach(([k])=>{cur[k]=b[k].now;});
+  if(p.wk!==wk){if(p.snap)p.prev=p.snap;p.snap=cur;p.wk=wk;save(db);}
+  const diff={};LH_POL_AREAS.forEach(([k])=>{const old=(p.prev&&p.prev[k])||null;diff[k]=old?(p.snap[k]||[]).filter(x=>!old.includes(x)):[];});
+  return {b,diff,since:p.prev?_atAdd(wk,-7):null};
+}
+// AIが本人と決めた方針（set_policy）
+function lhPolicySet(area,text){
+  if(!LH_POL_AREAS.some(a=>a[0]===area))return 'その分野はありません（train・sleep・food）';
+  const p=lhPolState(),t=String(text||'').replace(/\s+/g,' ').trim().slice(0,160);
+  if(!t){delete p.custom[area];save(db);return `${LH_POL_NAME[area]}の、本人と決めた方針を消しました。`;}
+  p.custom[area]={t,at:todayStr()};save(db);
+  return `${LH_POL_NAME[area]}の方針を「${t}」にしました。`;
+}
+// チャット・メニュー作りのAIに渡す
+function lhPolicyContext(){
+  let b;try{b=lhPolicyBuild();}catch(e){return '';}
+  const c=lhPolState().custom||{};
+  return '【AIの方針】（本人が「AIの方針」の画面で見ている方針。答え・メニューはこれに合わせる。変えた方がいい時は理由を1文で言い、本人が合意したら set_policy で残す）\n'+LH_POL_AREAS.map(([k,l])=>`・${LH_POL_NAME[k]}: ${c[k]?`本人と決めた「${c[k].t}」／`:''}${b[k].now.slice(0,3).join('／')}`).join('\n')+'\n';
+}
+
+// ── 画面 ──
+var _polTab='train';
+function openPolicy(tab){
+  if(tab)_polTab=tab;
+  document.getElementById('pol-ov')?.remove();
+  const ov=document.createElement('div');ov.className='aic-ov pol-ov';ov.id='pol-ov';
+  ov.innerHTML='<div class="aic-sheet pol-sheet" role="dialog" aria-modal="true" aria-labelledby="pol-title"></div>';
+  ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();});
+  document.body.appendChild(ov);
+  _polDraw(ov);
+  return ov;
+}
+function _polList(L,cls){return L&&L.length?`<ul class="pol-ul${cls?' '+cls:''}">${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';}
+function _polDraw(ov){
+  const {b,diff,since}=lhPolicyWeekly(),a=b[_polTab],c=(lhPolState().custom||{})[_polTab],h=_polHp();
+  const goals=(db.goals||[]).filter(g=>!g.done).map(g=>g.text||g.title).filter(Boolean).slice(0,2);
+  const goalLine=_polTab==='sleep'?'よく眠って、日中の調子とトレーニングの回復を良くする':(LH_POL_GOAL[h.goal]||LH_POL_GOAL.maintain);
+  ov.querySelector('.pol-sheet').innerHTML=`<div class="training-sheet-title" id="pol-title">🧭 AIの方針<button class="training-sheet-close" data-x aria-label="閉じる">✕</button></div>
+    <div class="pol-tabs" role="tablist">${LH_POL_AREAS.map(([k,l])=>`<button type="button" role="tab" aria-selected="${k===_polTab}" class="pol-tab${k===_polTab?' on':''}" data-tab="${k}">${l}</button>`).join('')}</div>
+    <div class="pol-step"><div class="pol-h">🎯 目標</div><div class="pol-goal">${esc(goalLine)}</div>${goals.length&&_polTab!=='sleep'?`<div class="pol-sub">あなたの目標: ${esc(goals.join('／'))}</div>`:''}</div>
+    <div class="pol-step pol-main"><div class="pol-h">🧭 方針（AIがこう進めます）</div>${c?`<div class="pol-custom"><b>あなたと決めた方針（${_atMD(c.at)}）</b>${esc(c.t)}</div>`:''}${_polList(a.now)}
+      ${diff[_polTab]&&diff[_polTab].length?`<div class="pol-diff"><b>先週から変わったところ</b>${_polList(diff[_polTab])}</div>`:''}</div>
+    <div class="pol-step"><div class="pol-h">💡 そう決めた理由</div>${_polList(a.why,'pol-muted')}</div>
+    <div class="pol-step"><div class="pol-h">🔄 方針を変える時</div>${_polList(a.change,'pol-muted')}</div>
+    <div class="pol-step"><div class="pol-h">📅 今週やること</div>${_polList(a.week)}</div>
+    <button type="button" class="pol-ask" data-ask>💬 ここを変えたい（AIトレーナーに相談）</button>
+    <small class="pol-note">方針は記録から毎週見直します${since?'':'（来週から、変わったところも出ます）'}。AIトレーナーも同じ方針で答えます。一般的な目安で、医療のアドバイスではありません。</small>`;
+  ov.querySelector('[data-x]').onclick=()=>ov.remove();
+  ov.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{_polTab=t.dataset.tab;_polDraw(ov);});
+  ov.querySelector('[data-ask]').onclick=()=>{
+    const l=LH_POL_NAME[_polTab];ov.remove();
+    switchToTab('ai');setTimeout(()=>{const i=document.getElementById('ai-input');if(i){i.value=`${l}の方針を変えたい。`;i.focus();try{i.setSelectionRange(i.value.length,i.value.length);}catch(e){}}},80);
+  };
+}
+function renderPolicyRow(){const v=document.getElementById('me-policy-val');if(!v)return;const c=lhPolState().custom||{};v.textContent=Object.keys(c).length?`決めた方針 ${Object.keys(c).length}つ`:'';}
 // ── ホームの主役「今日のおすすめ」（v2.148.0・2026-12-11） ──
 // オーナー:「今日の筋トレメニュー、食事メニューやタイミング、睡眠時間のおすすめなどの情報は大きく表示したい。これがこのアプリの最大の特徴」
 //  ・3枚の大きなカード: トレーニング（種目・回数・前回の重さまで）／食事（次の1食を大きく・3食の時刻と量）／睡眠（布団に入る時刻 → 起きる時刻）
