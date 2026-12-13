@@ -2618,6 +2618,31 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 .dp-kari{margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--surface2);color:var(--fg2);font-style:normal;font-size:11px;font-weight:700;}
 .dp-card{background:var(--surface);border:1px solid var(--border);}
 #kt-photo,#ktc-ok{flex:none;min-height:48px;margin-bottom:8px;}
+/* 似た人の結果（v2.154.0） */
+.pc-lead{font-size:14px;line-height:1.6;margin:0 0 12px;}
+.pc-box{background:var(--bg2,#f5f5f7);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:12.5px;line-height:1.55;}
+.pc-box p{margin:0 0 8px;}
+.pc-box-h{font-weight:700;font-size:12.5px;margin:4px 0 2px;}
+.pc-note{font-size:11.5px;color:var(--fg3,#888);margin:4px 0 8px;line-height:1.5;}
+.pc-join,.pc-quit{min-height:48px;width:100%;}
+.pc-quit{margin-top:14px;background:none;border:1px solid var(--border,#ddd);border-radius:12px;color:var(--fg2,#555);font-size:13px;}
+.pc-status{font-size:12.5px;color:var(--fg2,#555);margin:0 0 10px;}
+.pc-sec{border-top:1px solid var(--border,#eee);padding:12px 0;}
+.pc-h{font-weight:700;font-size:15px;margin:0 0 6px;}
+.pc-who{font-size:12px;color:var(--fg2,#555);margin:0 0 6px;line-height:1.5;}
+.pc-big{font-size:30px;font-weight:800;line-height:1.2;}
+.pc-big small{font-size:13px;font-weight:500;margin-left:6px;}
+.pc-p{font-size:13px;line-height:1.6;margin:6px 0 0;}
+.pc-row{display:flex;justify-content:space-between;font-size:13.5px;padding:3px 0;}
+.pc-list{margin:4px 0 0;padding-left:20px;font-size:13.5px;}
+.pc-list li{padding:3px 0;}
+.pc-list li span{display:inline-block;min-width:60%;}
+.pc-list li b{float:right;}
+.pc-list em{font-style:normal;font-size:11px;background:var(--accent-bg,#e8f0ff);border-radius:6px;padding:1px 5px;margin-left:4px;}
+.pc-lift{margin:0 0 8px;}
+.pc-wait{font-size:12.5px;color:var(--fg3,#888);}
+.pc-base{font-size:13px;line-height:1.55;margin:0 0 10px;}
+.pc-base small{color:var(--fg2,#555);}
 </style>
 </head>
 <body>
@@ -2771,6 +2796,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
       <button type="button" class="me-row" data-me="gym"><span class="me-ic">🏢</span><span class="me-lbl">ジムと器具</span><span class="me-val" id="me-gym-val"></span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="tasks"><span class="me-ic">📝</span><span class="me-lbl">タスク</span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="league" hidden><span class="me-ic">🏆</span><span class="me-lbl">週のリーグ</span><span class="me-val" id="me-league-val"></span><span class="me-go">›</span></button>
+      <button type="button" class="me-row" data-me="peers" hidden><span class="me-ic">👥</span><span class="me-lbl">似た人の結果</span><span class="me-val" id="me-peers-val"></span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="health" hidden><span class="me-ic">❤️</span><span class="me-lbl">ヘルスケア</span><span class="me-val" id="me-health-val"></span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="migrate"><span class="me-ic">🔄</span><span class="me-lbl">他のアプリから</span><span class="me-val">移る・いっしょに使う</span><span class="me-go">›</span></button>
       <button type="button" class="me-row" data-me="vlists"><span class="me-ic">📺</span><span class="me-lbl">マイ動画リスト</span><span class="me-go">›</span></button>
@@ -4188,7 +4214,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='01d71d0a6e'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='c181470899'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -5261,6 +5287,7 @@ function renderMeTab(){
   const bv=document.getElementById('me-body-val');if(bv){const h=db.settings.healthProfile||{};bv.textContent=[h.height?h.height+'cm':'',h.weight?h.weight+'kg':''].filter(Boolean).join('・');}
   if(typeof renderLeagueRow==='function')renderLeagueRow(); // v2.121.0
   if(typeof renderHealthRow==='function')renderHealthRow(); // v2.124.0
+  if(typeof renderPeersRow==='function')renderPeersRow(); // v2.154.0
   const gv=document.getElementById('me-gym-val');if(gv&&typeof lhGymLabel==='function')gv.textContent=lhGymLabel();
 }
 document.querySelectorAll('.me-row').forEach(b=>b.onclick=()=>{
@@ -5269,6 +5296,7 @@ document.querySelectorAll('.me-row').forEach(b=>b.onclick=()=>{
   else if(k==='onb'){if(typeof onbReopen==='function')onbReopen();}
   else if(k==='tasks')switchToTab('tasks');
   else if(k==='league'){if(typeof openLeague==='function')openLeague();} // v2.121.0
+  else if(k==='peers'){if(typeof openPeers==='function')openPeers();} // v2.154.0
   else if(k==='health'){if(typeof openHealthSync==='function')openHealthSync();} // v2.124.0
   else if(k==='migrate'){if(typeof openMigrate==='function')openMigrate();} // v2.127.0
   else if(k==='vlists'){if(typeof openVideoLists==='function')openVideoLists();}
@@ -7779,6 +7807,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.154.0',d:'「似た人の結果」を準備しています（テスト版のみ）。目標・経験・年代・やっている種目・食事が似た人と、続けている割合やよく選ばれているメニューをくらべられます'},
   {v:'v2.153.0',d:'キッチンの調理器具と調味料を登録できるようになりました（写真からも）。食材からメニューが「今すぐ作れる」「あと1品買えば作れる」に分かれて出て、買うものはそのまま買い物リストに入れられます。写真を使う機能の今日の残りが、ボタンの近くに出るようになりました。ホームのいちばん上に「次にやること」が出て、押すと今日1日の段取り（食事・ジム・買い物・寝る時刻）が見られます'},
   {v:'v2.152.1',d:'プライバシーポリシーに「話して記録」の音声認識の扱いを書き足しました'},
   {v:'v2.152.0',d:'アプリを開くと、いちばん上に続けた記録が出るようになりました。🔥連続記録・今週のトレーニング回数・レベルと、直近7日の印、次の目標まであと何日かが1枚で見えます。押すと詳しく見られます'},
@@ -13413,11 +13442,12 @@ function renderMmHomeCard(){
 
 // 分析の上の切り替え（筋肉・食事・睡眠・体重と健康）
 function mmAnaChips(cur){
-  return `<div class="ana-chips" role="tablist">${[['muscle','筋肉'],['report','週のレポート'],['meals','食事'],['sleep','睡眠'],['health','体重・健康']].map(([k,l])=>`<button type="button" class="ana-chip${k===cur?' on':''}" data-ana="${k}">${l}</button>`).join('')}</div>`;
+  return `<div class="ana-chips" role="tablist">${[['muscle','筋肉'],['report','週のレポート'],['meals','食事'],['sleep','睡眠'],['health','体重・健康']].concat(typeof lhPeersAvailable==='function'&&lhPeersAvailable()?[['peers','👥 似た人']]:[]).map(([k,l])=>`<button type="button" class="ana-chip${k===cur?' on':''}" data-ana="${k}">${l}</button>`).join('')}</div>`;
 }
 function mmBindChips(root){
   root.querySelectorAll('.ana-chip').forEach(b=>b.onclick=()=>{
     const k=b.dataset.ana;
+    if(k==='peers'){if(typeof openPeers==='function')openPeers();return;} // v2.154.0
     if(k==='muscle'||k==='report'){window._anaView=k;switchToTab('ana');}
     else{st.otherSub=k;switchToTab('other');}
   });
@@ -18142,6 +18172,249 @@ function lhDayNotifyList(){
   if(bd)L.push({id:'dp_bed',at:at(bd.t-30),title:'そろそろ寝る準備を',body:`${_dpHM(bd.t)}に布団に入る段取りです`});
   return L.filter(x=>x.at.getTime()>now).slice(0,3);
 }
+// ── 似た人の結果（v2.154.0・2026-12-13） ─────────────────────────────
+// オーナー:「比較できるものは全部比較していい。食の好みが似た人がよく食べてるメニュー、似た目標の人がよく採用してるメニュー。継続割合も」
+//  「似た人の分け方は、年齢・やっている種目・食事・目標の種類」＋ 性別・経験の長さ・体格・週の回数・場所（ジム／自宅）。30人揃ったら出す
+// 決まり:
+//  ・同意した人だけが送る（最初はオフ）。送るのは研究用のランダムなID（端末IDとは別）・区分・週ごとの数字・辞書にある種目名と料理名だけ
+//  ・料理名は下の辞書にある名前にそろえてから送る（自由に書いた文は送らない）。種目は MM_LIB と有酸素の決まった名前だけ
+//  ・地域・ジム・けが・名前は送らない。やめると、サーバーの記録も消す
+//  ・グループは30人以上の時だけ出す（Worker が決める）。メニューの一覧は5人以上が選んだものだけ
+//  ・人数が足りない間は、国などの目安（出典つき）と比べる
+// ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない
+var LH_PEERS_PROD_ON=false;  // 本番の Web: 本番 Worker に /cohort を入れ、ポリシーを改定したら true
+var LH_PEERS_NATIVE=false;   // iPhoneアプリ: App のプライバシーの表示を変えてから true
+var PC_KEY='lh_peers';
+var PC_DEV_URL='https://lifehub-dev-ai.y-atsuhisa7234.workers.dev';
+// 料理の辞書: [送る名前, 分類, 見分ける文字]。上から順に見る（細かいものを先に）
+var PC_DISH=[
+  ['麻婆豆腐','chu',/麻婆|マーボー/],['冷やし中華','men',/冷やし中華/],['中華丼','don',/中華丼/],['焼きそば','men',/焼きそば|焼そば/],['カツ丼','don',/カツ丼|かつ丼/],
+  ['親子丼','don',/親子丼/],['牛丼','don',/牛丼/],['海鮮丼','don',/海鮮丼|まぐろ丼|マグロ丼/],['天丼','don',/天丼/],['カレーライス','don',/カレー(?!うどん)/],['オムライス','yo',/オムライス/],
+  ['サラダチキン','p',/サラダチキン/],['ギリシャヨーグルト','p',/ギリシャ|オイコス/],['プロテイン','p',/プロテイン/],['鶏むね肉','p',/鶏むね|鶏胸|むね肉|胸肉/],['ささみ','p',/ささみ|ササミ/],
+  ['ゆで卵','p',/ゆで卵|ゆでたまご|茹で卵|ゆで玉子|味玉/],['ツナ','p',/ツナ/],
+  ['ラーメン','men',/ラーメン|らーめん|拉麺/],['うどん','men',/うどん/],['そば','men',/そば|蕎麦/],['パスタ','men',/パスタ|スパゲ|ペペロン|カルボナーラ|ナポリタン/],
+  ['餃子','chu',/餃子|ギョーザ|ぎょうざ/],['チャーハン','chu',/チャーハン|炒飯/],['回鍋肉','chu',/回鍋肉|ホイコーロー/],['青椒肉絲','chu',/青椒肉絲|チンジャオ/],['酢豚','chu',/酢豚/],
+  ['エビチリ','chu',/エビチリ|海老チリ/],['八宝菜','chu',/八宝菜/],['野菜炒め','chu',/野菜炒め/],['春巻き','chu',/春巻/],
+  ['寿司','wa',/寿司|すし|鮨/],['刺身','wa',/刺身|さしみ/],['焼き魚','wa',/焼き?魚|鮭|さけ|サーモン|サバ|鯖|さんま|ほっけ|ブリ|ぶり/],['味噌汁','wa',/味噌汁|みそ汁/],['納豆','wa',/納豆/],
+  ['豆腐','wa',/豆腐|冷奴|冷や奴/],['肉じゃが','wa',/肉じゃが/],['煮物','wa',/煮物|筑前煮|煮付け|煮つけ/],['生姜焼き','wa',/生姜焼|しょうが焼/],['焼き鳥','wa',/焼き鳥|焼鳥|やきとり/],
+  ['照り焼き','wa',/照り?焼/],['鍋','wa',/鍋|しゃぶしゃぶ|すき焼/],['天ぷら','wa',/天ぷら|てんぷら/],['とんかつ','wa',/とんかつ|豚カツ|トンカツ/],['唐揚げ','wa',/唐揚|から揚|からあげ/],
+  ['おにぎり','wa',/おにぎり|おむすび/],['卵焼き','wa',/卵焼|玉子焼|だし巻/],['ごはん','wa',/^(白)?ご飯|^ごはん|^白米|^ライス/],
+  ['ハンバーグ','yo',/ハンバーグ/],['ステーキ','yo',/ステーキ/],['グラタン','yo',/グラタン|ドリア/],['シチュー','yo',/シチュー/],['サンドイッチ','yo',/サンド/],['ハンバーガー','yo',/バーガー/],
+  ['ピザ','yo',/ピザ/],['パン','yo',/トースト|食パン|^パン|ロールパン|ベーグル/],['オートミール','light',/オートミール|オーツ/],['グラノーラ','yo',/グラノーラ/],['ヨーグルト','light',/ヨーグルト/],
+  ['サラダ','light',/サラダ/],['スープ','light',/スープ/],['バナナ','light',/バナナ/],['果物','light',/りんご|リンゴ|みかん|キウイ|フルーツ|果物|いちご|ぶどう/]
+];
+var PC_CARDIO=[[/ランニング|ジョギング|ラン|走/,'ランニング'],[/ウォーキング|ウォーク|歩/,'ウォーキング'],[/バイク|自転車|エアロ/,'バイク'],[/水泳|スイム|泳/,'水泳'],[/縄跳び|なわとび/,'縄跳び'],[/ステッパー|階段|ステップ/,'階段・ステッパー'],[/HIIT/i,'HIIT'],[/ヨガ/,'ヨガ']];
+var PC_LBL={
+  age:{'10s':'10代','20s':'20代','30s':'30代','40s':'40代','50p':'50代以上'},sex:{m:'男性',f:'女性'},
+  exp:{new:'経験 はじめて',lt6m:'経験 半年未満','6m2y':'経験 半年〜2年',gt2y:'経験 2年以上'},
+  body:{thin:'BMI 18.5未満',std:'BMI 18.5〜25',heavy:'BMI 25〜30',obese:'BMI 30以上'},
+  freq:{'1-2':'週1〜2日','3-4':'週3〜4日','5p':'週5日以上'},place:{gym:'ジム',home:'自宅'},
+  goal:{bulk:'目標 増量',cut:'目標 減量',maintain:'目標 維持',recomp:'目標 引き締め'},
+  style:{lift:'筋トレ中心',cardio:'有酸素中心',both:'筋トレ＋有酸素'},
+  taste:{wa:'和食が多い',yo:'洋食が多い',chu:'中華が多い',men:'麺が多い',don:'丼・ご飯ものが多い',p:'高たんぱく中心',light:'サラダ・軽め中心'}
+};
+
+function _pcNative(){try{return !!(window.Capacitor&&typeof Capacitor.isNativePlatform==='function'&&Capacitor.isNativePlatform());}catch(e){return false;}}
+function _pcTestEnv(){try{return (typeof lhIsStaging==='function'&&lhIsStaging())||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);}catch(e){return false;}}
+function lhPeersAvailable(){return _pcNative()?LH_PEERS_NATIVE:(_pcTestEnv()||LH_PEERS_PROD_ON);}
+function _pcUrl(){try{const o=localStorage.getItem('lh_cohort_url');if(o&&/^https:\/\//.test(o))return o+'/cohort';}catch(e){}return (_pcTestEnv()&&!_pcNative()?PC_DEV_URL:WORKER_URL)+'/cohort';}
+function lhPeersState(){try{return JSON.parse(localStorage.getItem(PC_KEY)||'null');}catch(e){return null;}}
+function _pcSave(s){try{if(s)localStorage.setItem(PC_KEY,JSON.stringify(s));else localStorage.removeItem(PC_KEY);}catch(e){}}
+function _pcRid(){return Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(36).padStart(2,'0')).join('');}
+async function _pcCall(body){
+  const res=await fetch(_pcUrl(),{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify(body)});
+  const d=await res.json().catch(()=>null);
+  if(!res.ok||!d||d.type==='error')throw new Error((d&&d.error&&d.error.type)||('HTTP '+res.status));
+  return d;
+}
+
+// ── 端末の記録から作るもの ──
+function _pcDs(d){return typeof fmt==='function'?fmt(d):d.toISOString().slice(0,10);}
+function _pcMon(ds){const d=new Date(ds+'T00:00:00');d.setDate(d.getDate()-(d.getDay()+6)%7);return _pcDs(d);}
+function _pcDays(n){const t=new Date(todayStr()+'T00:00:00'),out=[];for(let i=n-1;i>=0;i--){const d=new Date(t);d.setDate(t.getDate()-i);out.push(_pcDs(d));}return out;}
+function _pcHp(){return (db.settings&&db.settings.healthProfile)||{};}
+function _pcLift(){if(!window._pcLiftSet){window._pcLiftSet=new Set();try{Object.values(MM_LIB).forEach(a=>a.forEach(x=>window._pcLiftSet.add(x[0])));}catch(e){}}return window._pcLiftSet;}
+function lhPeersExName(e){
+  if(!e||!e.name)return '';
+  const n=String(e.name).replace(/[\s　]/g,'');
+  if(e.category==='cardio'){const m=PC_CARDIO.find(([re])=>re.test(n));return m?m[1]:'';}
+  return _pcLift().has(n)?n:'';
+}
+function lhPeersDish(name){
+  const n=String(name||'').replace(/[\s　]/g,'');if(!n)return null;
+  const m=PC_DISH.find(x=>x[2].test(n));return m?{name:m[0],cat:m[1]}:null;
+}
+function _pcMealItems(ds){const m=(db.meals||{})[ds]||{};return ['breakfast','lunch','dinner','snack'].flatMap(k=>m[k]||[]).filter(it=>it&&!it.rough);}
+function _pcWeight(ds){const w=+(((db.health||{})[ds]||{}).weight);return w>0?w:0;}
+function _pcLatestW(){const ds=Object.keys(db.health||{}).filter(d=>_pcWeight(d)).sort().pop();return ds?_pcWeight(ds):(+_pcHp().weight||0);}
+function lhPeersSeg(){
+  const h=_pcHp(),seg={};
+  const age=+h.age;if(age>0)seg.age=age<20?'10s':age<30?'20s':age<40?'30s':age<50?'40s':'50p';
+  if(h.sex==='m'||h.sex==='f')seg.sex=h.sex;
+  if(['new','lt6m','6m2y','gt2y'].includes(h.exp))seg.exp=h.exp;
+  const w=_pcLatestW(),ht=+h.height;
+  if(w>0&&ht>100){const bmi=w/Math.pow(ht/100,2);seg.body=bmi<18.5?'thin':bmi<25?'std':bmi<30?'heavy':'obese';}
+  const f=+h.gymFreq;if(f>0)seg.freq=f<=2?'1-2':f<=4?'3-4':'5p';
+  if(h.place==='gym'||h.place==='home')seg.place=h.place;
+  const g=h.goal||(typeof onbGoalOf==='function'&&h.purposes&&h.purposes.length?onbGoalOf(h.purposes):'');
+  if(['bulk','cut','maintain','recomp'].includes(g))seg.goal=g;
+  let lift=0,cardio=0;const tc={};
+  _pcDays(28).forEach(ds=>{
+    const wo=(db.workouts||{})[ds]||[];
+    if(wo.some(e=>e&&e.category==='cardio'))cardio++;
+    if(wo.some(e=>e&&e.category!=='cardio'))lift++;
+    _pcMealItems(ds).forEach(it=>{const d=lhPeersDish(it.name);if(d)tc[d.cat]=(tc[d.cat]||0)+1;});
+  });
+  if(lift||cardio)seg.style=!cardio||lift>=cardio*2?'lift':!lift||cardio>=lift*2?'cardio':'both';
+  const top=Object.entries(tc).sort((a,b)=>b[1]-a[1])[0];
+  if(top&&top[1]>=5)seg.taste=top[0];
+  return seg;
+}
+function _pcWeek(wk){
+  const days=[];for(let i=0;i<7;i++){const d=new Date(wk+'T00:00:00');d.setDate(d.getDate()+i);days.push(_pcDs(d));}
+  const t=todayStr();let wd=0,logged=0;const ws=[],kc=[],pr=[],lifts={};
+  days.filter(ds=>ds<=t).forEach(ds=>{
+    const wo=((db.workouts||{})[ds]||[]).filter(e=>e&&(e.sets||[]).length);
+    const items=_pcMealItems(ds),w=_pcWeight(ds),sl=(db.sleep||{})[ds]||{};
+    if(wo.length)wd++;
+    if(wo.length||items.length||w||(sl.bedtime&&sl.wakeTime))logged++;
+    if(w)ws.push(w);
+    const m=(db.meals||{})[ds]||{};
+    if(['breakfast','lunch','dinner'].filter(k=>(m[k]||[]).length).length>=2){kc.push(items.reduce((s,it)=>s+(+it.kcal||0),0));pr.push(items.reduce((s,it)=>s+(+it.protein||0),0));}
+    wo.forEach(e=>{
+      if(e.category==='cardio')return;const n=lhPeersExName(e);if(!n)return;
+      (e.sets||[]).forEach(s=>{const v=typeof woE1RM==='function'?woE1RM(s):0;if(v>(lifts[n]||0))lifts[n]=Math.round(v*10)/10;});
+    });
+  });
+  const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10:null;
+  return {wk,days:wd,logged,wt:avg(ws),kcal:kc.length&&avg(kc)>=300?avg(kc):null,prot:pr.length&&avg(pr)>0?avg(pr):null,lifts};
+}
+function lhPeersPayload(rid){
+  const cur=_pcMon(todayStr()),weeks=[];
+  for(let i=15;i>=0;i--){const d=new Date(cur+'T00:00:00');d.setDate(d.getDate()-i*7);const w=_pcWeek(_pcDs(d));if(w.logged)weeks.push(w);}
+  const first=Object.keys(db.workouts||{}).filter(ds=>((db.workouts[ds])||[]).length).sort()[0];
+  const ex={},dish={};
+  _pcDays(28).forEach(ds=>{
+    ((db.workouts||{})[ds]||[]).forEach(e=>{const n=lhPeersExName(e);if(n)ex[n]=(ex[n]||0)+1;});
+    _pcMealItems(ds).forEach(it=>{const d=lhPeersDish(it.name);if(d)dish[d.name]=(dish[d.name]||0)+1;});
+  });
+  const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,15).map(x=>x[0]);
+  return {action:'submit',rid,seg:lhPeersSeg(),start:first?_pcMon(first):'',weeks,menus:top(ex),meals:top(dish)};
+}
+async function lhPeersSync(force){
+  const s=lhPeersState();if(!s||!s.on||!lhPeersAvailable())return false;
+  if(!force&&s.sent&&Date.now()-s.sent<20*3600*1000)return false;
+  await _pcCall(lhPeersPayload(s.rid));
+  const s2=lhPeersState();if(s2&&s2.on){s2.sent=Date.now();_pcSave(s2);}
+  return true;
+}
+function lhPeersAuto(){try{if(typeof db!=='undefined')lhPeersSync(false).catch(()=>{});}catch(e){}}
+
+// ── 国などの目安と比べる（人数が足りない間・参加していない人） ──
+function lhPeersBase(){
+  const d4=_pcDays(28),tdays=d4.filter(ds=>((db.workouts||{})[ds]||[]).some(e=>e&&e.category!=='cardio'&&(e.sets||[]).length)).length;
+  const out=[{t:'筋トレの日数',v:`あなた（直近4週）: 週${Math.round(tdays/4*10)/10}日`,g:'国の目安: 筋トレは週2〜3日',c:'exercise'}];
+  const w=_pcLatestW(),pr=[];
+  d4.forEach(ds=>{const m=(db.meals||{})[ds]||{};if(['breakfast','lunch','dinner'].filter(k=>(m[k]||[]).length).length>=2)pr.push(_pcMealItems(ds).reduce((s,it)=>s+(+it.protein||0),0));});
+  if(w>0&&pr.length>=3){const gkg=pr.reduce((x,y)=>x+y,0)/pr.length/w;out.push({t:'たんぱく質',v:`あなた: 体重1kgあたり${Math.round(gkg*10)/10}g`,g:'運動する人の目安: 体重1kgあたり1.4〜2.0g',c:'protein'});}
+  const g=lhPeersSeg().goal;
+  if(g==='cut'){
+    const ws=Object.keys(db.health||{}).filter(ds=>ds>=d4[0]&&_pcWeight(ds)).sort();
+    if(ws.length>=2){const a=_pcWeight(ws[0]),b=_pcWeight(ws[ws.length-1]),wk=Math.max(1,(new Date(ws[ws.length-1])-new Date(ws[0]))/604800000);
+      out.push({t:'体重のペース',v:`あなた: 1週間に${Math.round((b-a)/a/wk*1000)/10}%`,g:'減量の目安: 1週間に体重の0.5〜1%まで',c:'weight'});}
+  }
+  return out;
+}
+function _pcBaseHtml(){
+  return `<div class="pc-sec"><div class="pc-h">📏 目安とくらべる</div>${lhPeersBase().map(x=>`<div class="pc-base"><b>${esc(x.t)}</b><div>${esc(x.v)}</div><small>${esc(x.g)} ${lhCite(x.c)}</small></div>`).join('')}</div>`;
+}
+
+// ── 画面 ──
+function lhPeersSegText(seg){const k=Object.keys(seg||{});return k.length?k.map(x=>(PC_LBL[x]||{})[seg[x]]||'').filter(Boolean).join('・'):'';}
+function _pcWho(r){const t=lhPeersSegText(r.seg);return `<div class="pc-who">${t?`あなたと同じ <b>${esc(t)}</b> の`:'参加している'} ${r.n}人</div>`;}
+function _pcWait(r,min){return `<div class="pc-wait">まだ集まっていません（${r&&r.n||0}人 / ${min}人で表示）</div>`;}
+function _pcSign(v){return v==null?'—':(v>0?'+':'')+v;}
+function lhPeersResultHtml(d){
+  const min=d.min||30,parts=[];
+  const c=d.cont||{};
+  parts.push(`<div class="pc-sec"><div class="pc-h">🔥 続けている割合</div>${c.seg?`${_pcWho(c)}<div class="pc-big">${c.rate}%<small>が、始めて2か月目も続けています</small></div>
+    <p class="pc-p">続いた人は、最初の1か月に<b>週${c.keptDays}日</b>トレーニングし、<b>週${c.keptLogged}日</b>記録していました（続かなかった人は 週${c.quitDays}日・週${c.quitLogged}日）。${c.myDays!=null?`あなたの最初の1か月は <b>週${c.myDays}日</b>。`:''}</p>`:_pcWait(c,min)}</div>`);
+  const dy=d.days||{};
+  parts.push(`<div class="pc-sec"><div class="pc-h">📅 週のトレーニング日数（直近4週）</div>${dy.seg?`${_pcWho(dy)}<div class="pc-row"><span>みんなの真ん中</span><b>週${dy.med}日</b></div><div class="pc-row"><span>あなた</span><b>週${dy.my}日</b></div><p class="pc-p">あなたは、この中の${dy.above}%の人より多くトレーニングしています。</p>`:_pcWait(dy,min)}</div>`);
+  const list=(r,ic,t,none)=>`<div class="pc-sec"><div class="pc-h">${ic} ${t}</div>${r&&r.seg?`${_pcWho(r)}${r.list&&r.list.length?`<ol class="pc-list">${r.list.map(x=>`<li><span>${esc(x.name)}${x.mine?' <em>あなたも</em>':''}</span><b>${x.pct}%</b></li>`).join('')}</ol><p class="pc-note">${d.menuMin||5}人以上が選んだものだけを出しています</p>`:`<p class="pc-p">${none}</p>`}`:_pcWait(r,min)}</div>`;
+  parts.push(list(d.menus,'🏋️','似た人がよく採用しているメニュー','まだ5人以上が選んだメニューがありません'));
+  parts.push(list(d.meals,'🍚','食の好みが似た人がよく食べているメニュー','まだ5人以上が食べたメニューがありません'));
+  const lf=d.lift||[];
+  parts.push(`<div class="pc-sec"><div class="pc-h">📈 重さの伸び（8週間・推定1RM）</div>${lf.length?lf.map(x=>x.seg?`<div class="pc-lift"><b>${esc(x.name)}</b>${_pcWho(x)}<div class="pc-row"><span>みんなの真ん中</span><b>${_pcSign(x.med)}%</b></div><div class="pc-row"><span>あなた</span><b>${_pcSign(x.my)}%</b></div></div>`:`<div class="pc-lift"><b>${esc(x.name)}</b>${_pcWait(x,min)}</div>`).join(''):'<p class="pc-p">同じ種目を2週以上記録すると出ます</p>'}</div>`);
+  const w=d.weight||{};
+  parts.push(`<div class="pc-sec"><div class="pc-h">⚖️ 体重の変化（4週間）</div>${w.seg?`${_pcWho(w)}<div class="pc-row"><span>みんなの真ん中</span><b>${_pcSign(w.medKg)}kg（${_pcSign(w.medPct)}%）</b></div><div class="pc-row"><span>あなた</span><b>${w.myKg==null?'記録が足りません':_pcSign(w.myKg)+'kg'}</b></div>`:_pcWait(w,min)}</div>`);
+  return parts.join('');
+}
+function _pcSheet(html){
+  document.getElementById('pc-ov')?.remove();
+  const ov=document.createElement('div');ov.className='aic-ov pc-ov';ov.id='pc-ov';
+  ov.innerHTML=`<div class="aic-sheet pc-sheet" role="dialog" aria-modal="true" aria-labelledby="pc-title">${html}</div>`;
+  ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();});
+  document.body.appendChild(ov);
+  ov.querySelector('[data-x]')?.addEventListener('click',()=>ov.remove());
+  return ov;
+}
+var PC_TITLE='<div class="training-sheet-title" id="pc-title">👥 似た人の結果<button class="training-sheet-close" data-x aria-label="閉じる">✕</button></div>';
+function openPeers(){
+  if(!lhPeersAvailable())return;
+  const s=lhPeersState();
+  if(!s||!s.on){_pcIntro();return;}
+  const ov=_pcSheet(`${PC_TITLE}<div class="pc-status">読み込んでいます…</div><div id="pc-body"></div>
+    <button type="button" class="pc-quit">参加をやめる（送った記録も消す）</button>`);
+  ov.querySelector('.pc-quit').onclick=lhPeersQuit;
+  (async()=>{
+    try{
+      await lhPeersSync(true);
+      const d=await _pcCall({action:'query',rid:s.rid,today:todayStr()});
+      if(!document.getElementById('pc-ov'))return;
+      const st=ov.querySelector('.pc-status'),body=ov.querySelector('#pc-body');
+      const enough=d.total>=(d.min||30);
+      st.textContent=enough?'似た人の記録と、あなたの記録をくらべています':`今の参加者は${d.total}人です。30人集まると、似た人の結果が出ます`;
+      body.innerHTML=lhPeersResultHtml(d)+(enough?'':_pcBaseHtml());
+    }catch(e){
+      if(!document.getElementById('pc-ov'))return;
+      ov.querySelector('.pc-status').textContent='つながりませんでした。いまは目安とくらべて出しています';
+      ov.querySelector('#pc-body').innerHTML=_pcBaseHtml();
+    }
+  })();
+}
+function _pcIntro(){
+  const ov=_pcSheet(`${PC_TITLE}
+    <p class="pc-lead"><b>あなたと似た人</b>（目標・経験・年代・やっている種目・食事など）が、どれくらい続けているか、どんなメニューを選んでいるかがわかります。</p>
+    <div class="pc-box"><div class="pc-box-h">くらべるもの</div><p>続けている割合・続いた人が最初の1か月にしていたこと／週のトレーニング日数／よく採用されているメニュー／よく食べられているメニュー／重さの伸び／体重の変化</p>
+      <div class="pc-box-h">送るもの（名前やIDとは結びつけません）</div><p>年代・性別・経験・BMIの区分・週の回数・ジムか自宅か・目標・筋トレか有酸素か・食事の傾向／週ごとのトレーニング日数・記録した日数・体重・カロリーとたんぱく質の平均・主な種目の推定1RM／辞書にある種目名と料理名</p>
+      <div class="pc-box-h">送らないもの</div><p>名前・メールアドレス・住んでいる所・ジム・けがや体調・写真・メモや自由に書いた文</p>
+      <p class="pc-note">30人以上のグループの時だけ結果を出します。ほかの人の記録を1人ずつ見ることはできません</p></div>
+    <label class="lg-agree"><input type="checkbox" id="pc-agree"><span>上の内容を送ることに同意する（<a href="${typeof legalUrl==='function'?legalUrl('privacy'):'#'}" target="_blank" rel="noopener">プライバシーポリシー</a>）</span></label>
+    <button type="button" class="aic-ok pc-join" disabled>参加する</button>
+    <p class="pc-note">いつでもやめられます。やめると、サーバーにある記録も消えます</p>
+    ${_pcBaseHtml()}`);
+  const ag=ov.querySelector('#pc-agree'),jb=ov.querySelector('.pc-join');
+  ag.onchange=()=>{jb.disabled=!ag.checked;};
+  jb.onclick=async()=>{
+    jb.disabled=true;jb.textContent='参加しています…';
+    _pcSave({on:1,rid:_pcRid(),at:new Date().toISOString()});
+    try{await lhPeersSync(true);renderPeersRow();openPeers();showToast('似た人の結果に参加しました');}
+    catch(e){_pcSave(null);jb.disabled=false;jb.textContent='参加する';showToast('つながりませんでした。時間をおいてお試しください');}
+  };
+}
+async function lhPeersQuit(){
+  const s=lhPeersState();if(!s)return;
+  if(!confirm('参加をやめて、サーバーにある記録を消しますか？'))return;
+  try{await _pcCall({action:'delete',rid:s.rid});}catch(e){showToast('つながりませんでした。時間をおいてお試しください');return;}
+  _pcSave(null);document.getElementById('pc-ov')?.remove();renderPeersRow();showToast('参加をやめました。記録を消しました');
+}
+function renderPeersRow(){
+  const row=document.querySelector('.me-row[data-me="peers"]');if(!row)return;
+  row.hidden=!lhPeersAvailable();
+  const v=document.getElementById('me-peers-val');if(v){const s=lhPeersState();v.textContent=s&&s.on?'参加中':'くらべてみる';}
+}
+setTimeout(lhPeersAuto,6000);
 // ── ホームの主役「今日のおすすめ」（v2.148.0・2026-12-11） ──
 // オーナー:「今日の筋トレメニュー、食事メニューやタイミング、睡眠時間のおすすめなどの情報は大きく表示したい。これがこのアプリの最大の特徴」
 //  ・3枚の大きなカード: トレーニング（種目・回数・前回の重さまで）／食事（次の1食を大きく・3食の時刻と量）／睡眠（布団に入る時刻 → 起きる時刻）
