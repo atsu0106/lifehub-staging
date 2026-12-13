@@ -2652,6 +2652,29 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 .ai-act-card.undone{background:var(--surface-2,#f3f4f6);border-color:var(--border,#d1d5db);}
 .ai-act-card.undone .ai-act-h{color:var(--text-2,#6b7280);}
 .ai-act-warn{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;}
+/* v2.156.0 トレーニング中の「▶ 動画」「📝 メモ」 */
+.wn-btns{display:flex;gap:6px;margin-left:auto;flex-shrink:0;}
+.wn-btn{min-height:44px;padding:0 12px;border-radius:22px;border:1px solid var(--border,#d1d5db);background:var(--surface,#fff);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.wn-btn.on{border-color:var(--accent);color:var(--accent);}
+.wn-prev{margin-top:6px;padding:8px 10px;border-radius:10px;background:rgba(79,70,229,.08);font-size:13px;line-height:1.5;color:var(--text);}
+.wn-prev b{display:block;font-size:12px;color:var(--accent);margin-bottom:2px;}
+.wn-prev.wn-today{background:var(--surface-2,#f3f4f6);}
+.wn-prev.wn-today b{color:var(--text-2,#6b7280);}
+.wn-panel{margin-top:8px;padding:10px;border-radius:12px;border:1px solid var(--border,#d1d5db);background:var(--surface,#fff);}
+.wn-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.wn-chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--border,#d1d5db);background:var(--surface,#fff);color:var(--text);font-size:14px;cursor:pointer;}
+.wn-chip.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.wn-panel textarea{width:100%;box-sizing:border-box;border:1px solid var(--border,#d1d5db);border-radius:10px;padding:8px;font-size:16px;background:var(--bg,#fff);color:var(--text);resize:vertical;}
+.wn-act{display:flex;gap:8px;align-items:center;margin-top:8px;}
+.wn-save{min-height:44px;padding:0 18px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-size:14px;font-weight:700;cursor:pointer;}
+.wn-note{display:block;margin-top:6px;color:var(--text-2,#6b7280);font-size:12px;}
+.wn-vq{display:flex;gap:8px;margin:8px 0;}
+.wn-vq input{flex:1;min-width:0;min-height:44px;border:1px solid var(--border,#d1d5db);border-radius:10px;padding:0 10px;font-size:16px;background:var(--bg,#fff);color:var(--text);}
+.wn-vgo{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:#dc2626;color:#fff;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;}
+.wn-vchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.wn-vchips button{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--border,#d1d5db);background:var(--surface,#fff);color:var(--text);font-size:13px;cursor:pointer;}
+.wn-vh{font-size:12px;font-weight:700;color:var(--text-2,#6b7280);margin:4px 0 6px;}
+.wn-muted{font-size:13px;color:var(--text-2,#6b7280);padding:6px 0;}
 </style>
 </head>
 <body>
@@ -4223,7 +4246,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='318a348131'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='46b5b3d187'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -7816,6 +7839,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.156.0',d:'トレーニング中の画面に「▶ 動画」と「📝 メモ」をつけました。動画はその種目のおすすめと YouTube の検索、メモは「軽かった」「重かった」などをワンタップで残せて、次にその種目をする時に出ます。メモは重さの提案と AI トレーナーにも使います'},
   {v:'v2.155.0',d:'AIトレーナーが「記録しました」と言ったのに記録されていないことがある不具合を直しました。本当に記録できた時は「✓ アプリに記録しました」のカードが出て、［見る］［取り消す］が使えます'},
   {v:'v2.154.0',d:'「似た人の結果」を準備しています（テスト版のみ）。目標・経験・年代・やっている種目・食事が似た人と、続けている割合やよく選ばれているメニューをくらべられます'},
   {v:'v2.153.0',d:'キッチンの調理器具と調味料を登録できるようになりました（写真からも）。食材からメニューが「今すぐ作れる」「あと1品買えば作れる」に分かれて出て、買うものはそのまま買い物リストに入れられます。写真を使う機能の今日の残りが、ボタンの近くに出るようになりました。ホームのいちばん上に「次にやること」が出て、押すと今日1日の段取り（食事・ジム・買い物・寝る時刻）が見られます'},
@@ -9320,7 +9344,7 @@ ${evLines}
 ${taskLines}
 【直近の筋トレ記録】
 ${recent}
-【すでに入っているトレーニング予定（置き換え対象）】
+${typeof wnContext==='function'?wnContext():''}【すでに入っているトレーニング予定（置き換え対象）】
 ${plan}
 ${typeof lhTodayPlanText==='function'?lhTodayPlanText()+'（今日の分はこの判断に合わせる。回復中の部位は翌日に続けない）':''}`};
 }
@@ -10468,6 +10492,7 @@ ${stoic?'・事実と数字だけを短く。励まし・絵文字・感嘆符�
 ・痛みや調子に合わせて今日のメニューを変えると答えた時も、同じ回で save_training_plan で今日のメニューを入れ替える（確認しない）
 ・「何を食べたらいい？」のように、おすすめを聞かれただけの時は保存しないで答えるだけにする。保存するかどうかの問いかけもしない（本人が頼んだ時に保存する）
 ・「記録しました」「追加しました」「保存しました」「入れました」と書いてよいのは、この回で実際にそのツールを使った時だけ。記録を頼まれたら、文を書く前に必ずツールを使う。前の会話に「記録しました」とあっても、（アプリのメモ）で記録していないとされた返事はまねしない。（アプリのメモ）の文は答えに書かない
+・本人がトレーニングの感想（軽かった・重かった・効いた・フォームが崩れた・どこかが痛かった）を話したら、add_workout_note で種目ごとに残す。【種目のメモ】は、次のメニューの重さと種目選びに使う（痛みがあった種目は、その部位に負担の少ない種目に変えるか軽くし、理由を1文で言う）
 ・種目名と重さ・回数だけが送られてきたら（例:「ベンチ60キロ8回3セット」）、今日の記録の依頼として log_workout を使う。回数がなければ前回の同じ種目の回数（なければ10回）、セット数がなければ1セット
 ・「〜を食べた」「〜をやった」も、すぐ記録のツールを使う。食材を買った・使い切ったは update_fridge。何を作るか迷っている時は suggest_recipes
 ・体調不良（熱・かぜ・インフルエンザなど）で休んだと聞いたら、set_sick_days で記録する。症状があった日と、症状はないのに外出を控えた日（出席停止など）は分ける。日付があいまいなら1回だけ聞く。記録の内容は画面に出るので、答えは「12/1〜12/2をインフルエンザの日として記録しました。」のように1文だけ
@@ -10916,7 +10941,7 @@ function lhAiRedoText(iss){return `（アプリの点検）今の答えはこの
 
 // ── v2.155.0 ① 「記録しました」と書いたのに、記録のツールを使っていない、をなくす ──
 // 記録のツールと、そのツールで変わる db の場所（取り消しに使う）
-var LH_ACT_KEYS={log_workout:['workouts'],log_meal:['meals'],log_sleep:['sleep'],log_health:['health'],add_task:['tasks'],edit_task:['tasks'],delete_task:['tasks'],complete_task:['tasks'],add_event:['events'],edit_event:['events'],delete_event:['events'],add_goal:['goals'],edit_goal:['goals'],achieve_goal:['goals'],update_goal_progress:['goals']};
+var LH_ACT_KEYS={log_workout:['workouts'],add_workout_note:['woNotes'],log_meal:['meals'],log_sleep:['sleep'],log_health:['health'],add_task:['tasks'],edit_task:['tasks'],delete_task:['tasks'],complete_task:['tasks'],add_event:['events'],edit_event:['events'],delete_event:['events'],add_goal:['goals'],edit_goal:['goals'],achieve_goal:['goals'],update_goal_progress:['goals']};
 var LH_WRITE_RE=/^(log_|add_|edit_|delete_|complete_|achieve_|set_|award_|save_|update_goal|update_memory$|update_fridge$|forget_memory$|remember$|rate_tip$)/;
 // 「記録した」と言っている文の種類 → それを記録するツール（上から順に見る）
 var LH_CLAIM_KIND=[
@@ -10926,9 +10951,10 @@ var LH_CLAIM_KIND=[
   [/体重|体脂肪|歩数|血圧|心拍|水分/,/^log_health$/],
   [/予定/,/_event$/],[/タスク/,/_task$/],[/目標/,/_goal$|^update_goal_progress$/],
   [/体調|熱|かぜ|風邪/,/^set_sick_days$/],
+  [/メモ|感想/,/^add_workout_note$/],
   [/セット|\d+\s*回|kg|キロ|種目|筋トレ|トレーニング|ランニング|ジョギング|ウォーキング|有酸素/,/^log_workout$/],
 ];
-var LH_CLAIM_RE=/(記録|登録|追加|保存|入力|反映)を?(し(ました|ておきました|ときました|といた)|済み|完了)|(入れ|つけ|書き込み)(ました|ておきました|といた)|覚えて?(おき)?ました|メモしました/;
+var LH_CLAIM_RE=/(記録|登録|追加|保存|入力|反映)を?(し(ました|ておきました|ときました|といた)|済み|完了)|(入れ|つけ|書き込み)(ました|ておきました|といた)|覚えて?(おき)?ました|メモしました|(メモ|記録)に?を?残し(ました|ておきました)/;
 var LH_CLAIM_SKIP=/前回|先週|先月|これまで|以前|過去|自己ベスト|最高記録|か[？?]|ましょう|てください|でしょう|アプリのメモ/;
 // 返事の中で「記録した」と言っているのに、合うツールを使っていない文を返す（なければ ''）
 function lhAiClaimMiss(fin,names){
@@ -10953,7 +10979,7 @@ function lhAiStripNote(s){return String(s||'').replace(/\n?（アプリのメモ
 function lhActSee(k){
   const key=(LH_ACT_KEYS[k]||[])[0];
   if(typeof window._lhCloseAi==='function')window._lhCloseAi();
-  const sub={workouts:'wo',meals:'meals',sleep:'sleep',health:'health'}[key];
+  const sub={workouts:'wo',woNotes:'wo',meals:'meals',sleep:'sleep',health:'health'}[key];
   if(sub){st.otherSub=sub;switchToTab('other');}
   else switchToTab(key==='tasks'?'tasks':'cal');
 }
@@ -10980,6 +11006,7 @@ function lhActSee(k){
     {name:'delete_event',description:'予定を削除する',input_schema:{type:'object',properties:{event_id:{type:'string',description:'予定のID（コンテキストの[id:...]）'}},required:['event_id']}},
     {name:'edit_task',description:'既存のタスクを編集する。変更したいフィールドだけ指定する',input_schema:{type:'object',properties:{task_id:{type:'string',description:'タスクのID（コンテキストの[id:...]）'},title:{type:'string'},priority:{type:'string',enum:['high','mid','low']},due:{type:'string',description:'YYYY-MM-DD、期限を消すなら空文字'},memo:{type:'string'}},required:['task_id']}},
     {name:'delete_task',description:'タスクを削除する',input_schema:{type:'object',properties:{task_id:{type:'string',description:'タスクのID（コンテキストの[id:...]）'}},required:['task_id']}},
+    {name:'add_workout_note',description:'種目の感想・体感のメモを残す。本人がトレーニングの感想（軽かった・重かった・効いた・フォームが崩れた・どこかが痛かった など）を話した時に使う。次にその種目をする時に本人に見せ、重さの提案にも使う',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},name:{type:'string',description:'種目名'},feel:{type:'array',items:{type:'string',enum:['light','heavy','good','form','pain']},description:'light=軽かった heavy=重かった good=効いた form=フォームが崩れた pain=痛みがあった'},note:{type:'string',description:'本人の言葉をそのまま短く（60字まで）'}},required:['name']}},
     {name:'log_workout',description:'筋トレ・運動を記録する。ユーザーが今日やったトレーニングを報告・口頭で教えてくれた時に代わりに記録する',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},name:{type:'string',description:'種目名（例: ベンチプレス、スクワット、ランニング）'},category:{type:'string',enum:['weight','bodyweight','cardio','stretch'],description:'weight=ウエイト, bodyweight=自重, cardio=有酸素, stretch=ストレッチ'},sets:{type:'array',description:'セット情報の配列',items:{type:'object',properties:{w:{type:'number',description:'重量(kg) ウエイト種目のみ'},r:{type:'number',description:'回数 ウエイト・自重種目のみ'},time:{type:'number',description:'時間(分) 有酸素のみ'},distance:{type:'number',description:'距離(km) 有酸素のみ'},speed:{type:'number',description:'時速(km/h) 有酸素のみ'},incline:{type:'number',description:'傾斜(%) ランニングマシンのみ'}}}}},required:['name','category','sets']}},
     {name:'update_goal_progress',description:'目標の進捗（達成率）を更新する',input_schema:{type:'object',properties:{goal_id:{type:'string',description:'目標のID（コンテキストの[id:...]）'},progress:{type:'number',description:'進捗 0〜100(%)'}},required:['goal_id','progress']}},
     {name:'achieve_goal',description:'目標を達成済みにする',input_schema:{type:'object',properties:{goal_id:{type:'string',description:'目標のID（コンテキストの[id:...]）'}},required:['goal_id']}},
@@ -11305,7 +11332,7 @@ function lhActSee(k){
     if(hp.dislikes)hpParts.push(`苦手な食材:${hp.dislikes}`);
     const hpStats=hpParts.length?hpParts.join(' / '):'未設定';
     const streakStats=typeof streakSummaryText==='function'?streakSummaryText():'なし';
-    return (typeof lhProfileContext==='function'?lhProfileContext():'')+(typeof lhLightContext==='function'?lhLightContext():'')+`【今日の日付】${today}\n${_lhPlanCtx()}${typeof lhFridgeContext==='function'?lhFridgeContext():''}${typeof lhKtContext==='function'?lhKtContext():''}【連続記録】${streakStats}\n【健康プロフィール】${hpStats}\n【使用目的】${useCaseStr}\n【今後14日間の予定】\n${evs}\n【未完了タスク】\n${tasks}\n【進行中の目標】\n${goals}\n【カレンダー一覧】\n${cals}\n【タスク達成状況】${taskStats}\n【筋トレ履歴（直近${AIDAYS}日${AIDAYS>7?'/最大90日遡及':''}）】\n${woStats}\n【睡眠の記録（直近${AIDAYS}日）】\n${sleepStats}\n【食事記録（過去7日間）】\n${mealStats}\n【今日の健康データ】${healthStats}\n【タスクフィードバック履歴】\n${fbStats}\n【動画への本人の評価・コメント（本人とAIだけが見る。好みに合わせた提案に使う）】\n${typeof vnContextText==='function'?vnContextText():'なし'}`;
+    return (typeof lhProfileContext==='function'?lhProfileContext():'')+(typeof lhLightContext==='function'?lhLightContext():'')+`【今日の日付】${today}\n${_lhPlanCtx()}${typeof lhFridgeContext==='function'?lhFridgeContext():''}${typeof lhKtContext==='function'?lhKtContext():''}【連続記録】${streakStats}\n【健康プロフィール】${hpStats}\n【使用目的】${useCaseStr}\n【今後14日間の予定】\n${evs}\n【未完了タスク】\n${tasks}\n【進行中の目標】\n${goals}\n【カレンダー一覧】\n${cals}\n【タスク達成状況】${taskStats}\n${typeof wnContext==='function'?wnContext():''}【筋トレ履歴（直近${AIDAYS}日${AIDAYS>7?'/最大90日遡及':''}）】\n${woStats}\n【睡眠の記録（直近${AIDAYS}日）】\n${sleepStats}\n【食事記録（過去7日間）】\n${mealStats}\n【今日の健康データ】${healthStats}\n【タスクフィードバック履歴】\n${fbStats}\n【動画への本人の評価・コメント（本人とAIだけが見る。好みに合わせた提案に使う）】\n${typeof vnContextText==='function'?vnContextText():'なし'}`;
   }
   async function executeTool(name,input){
     if(name==='add_event'){
@@ -11376,6 +11403,10 @@ function lhActSee(k){
       const title=db.tasks[idx].title;
       db.tasks.splice(idx,1);save(db);renderTasks();renderTodayTasks();
       return `「${title}」を削除しました。`;
+    }
+    if(name==='add_workout_note'){ // v2.156.0
+      const date=input.date||todayStr();const n=wnSet(input.name,date,input.feel||[],input.note||'',true);save(db);if(typeof wsRender==='function')try{wsRender();}catch(e){}
+      return n?`「${input.name}」のメモを残しました（${date}）: ${wnText(n)}`:'メモに残す内容がありませんでした。';
     }
     if(name==='log_workout'){
       const date=input.date||todayStr();
@@ -11554,6 +11585,7 @@ function lhActSee(k){
         if(i.reason)txt+=`・理由: ${i.reason}\n`;
         if(i.category&&!i.name){const cmap={travel:'✈️旅行',food:'🍽️食体験',learning:'💡学び',joy:'😊喜び',challenge:'⚡挑戦',other:'🌟その他',weight:'🏋️ウエイト',bodyweight:'💪自重',cardio:'🏃有酸素',stretch:'🤸ストレッチ'};txt+=`・カテゴリ: ${cmap[i.category]||i.category}\n`;}
         if(i.name)txt+=`・種目: ${i.name}\n`;
+        if(tool.name==='add_workout_note'){const T=Object.fromEntries(WN_TAGS);txt+=`・メモ: ${[...(i.feel||[]).map(k=>T[k]).filter(Boolean),i.note].filter(Boolean).join('・')}\n\n`;continue;}
         if(i.category&&i.name){const cmap={weight:'🏋️ウエイト',bodyweight:'💪自重',cardio:'🏃有酸素',stretch:'🤸ストレッチ'};txt+=`・カテゴリ: ${cmap[i.category]||i.category}\n`;}
         if(i.sets&&i.sets.length)txt+=`・${i.sets.length}セット: ${i.sets.map((s,j)=>`${j+1}セット${s.w!=null?s.w+'kg×':''}${s.r!=null?s.r+'回':''}${s.time!=null?s.time+'分':''}${s.distance!=null?s.distance+'km':''}`).join(' ')}\n`;
         if(i.progress!=null)txt+=`・進捗: ${i.progress}%\n`;
@@ -14714,8 +14746,10 @@ function _wsNextSet(o){
   if(o.cat==='bodyweight')return {r:(ps&&ps.length&&+ps[0].r)||target||10,why:''};
   if(ps&&ps.length){
     let w=+ps[0].w||0,r=target||+ps[0].r||10,why='';
-    const st=wsStep(o.name);
-    if(!light&&target&&w>0&&ps.every(x=>(+x.w||0)===w)&&ps.length>=o.sets&&ps.every(x=>(+x.r||0)>=target)){w=Math.round((w+st)*100)/100;why=`前回は全セット${target}回できた → +${st}kg`;}
+    const st=wsStep(o.name),nf=typeof wnFlags==='function'?wnFlags(o.name,p.date):null; // v2.156.0: 前回のメモ
+    if(nf&&(nf.pain||nf.form||nf.heavy)&&w>0)why=nf.pain?'前回「痛みがあった」→ 重さは上げない。痛むなら種目を変えよう':nf.form?'前回「フォームが崩れた」→ 同じ重さでフォームを優先':'前回「重かった」→ 同じ重さ';
+    else if(!light&&target&&w>0&&ps.every(x=>(+x.w||0)===w)&&ps.length>=o.sets&&ps.every(x=>(+x.r||0)>=target)){w=Math.round((w+st)*100)/100;why=`前回は全セット${target}回できた → +${st}kg`;}
+    else if(nf&&nf.light&&!light&&w>0){w=Math.round((w+st)*100)/100;why=`前回「軽かった」→ +${st}kg`;}
     if(light&&w&&typeof lhLightWeight==='function'){w=lhLightWeight(w);why='今日は軽めの日（前回の8割）';}
     return {w,r,why};
   }
@@ -14956,8 +14990,8 @@ function wsRender(){
   // v2.132.1: よく押すもの（種目の切り替え・±・できた）は下半分に。上は見るだけ
   const quick=o.cat==='weight'&&!(+p.w>0)?`<div class="ws-quick">${[20,30,40,50,60,80].map(v=>`<button type="button" data-qw="${v}">${v}</button>`).join('')}<span>kg</span></div>`:'';
   root.innerHTML=`<div class="ws-top">
-      <div class="ws-head">${typeof exPicHtml==='function'?exPicHtml(o.name,44):''}<div class="ws-title"><b>${esc(o.name)}</b><small>${o.reps?`${esc(lhRepsTxt(o.reps))} × `:''}${o.sets}セット</small></div></div>
-      ${prev}
+      <div class="ws-head">${typeof exPicHtml==='function'?exPicHtml(o.name,44):''}<div class="ws-title"><b>${esc(o.name)}</b><small>${o.reps?`${esc(lhRepsTxt(o.reps))} × `:''}${o.sets}セット</small></div>${typeof wnHeadBtns==='function'?wnHeadBtns(o):''}</div>
+      ${prev}${typeof wnPrevHtml==='function'?wnPrevHtml(o):''}${typeof wnPanelHtml==='function'?wnPanelHtml(o):''}
       ${rows?`<ol class="ws-sets">${rows}</ol>`:''}
       ${left<=0?`<div class="ws-clear">${esc(o.name)} クリア！${hasNext?'<button type="button" class="ws-next" data-act="next">次の種目へ ›</button>':''}</div>`:''}
       <div class="ws-rest" id="ws-rest" hidden></div>
@@ -15006,6 +15040,7 @@ function wsBind(root,s){
   });
   document.getElementById('ws-add-in')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();root.querySelector('[data-act="addgo"]')?.click();}});
   document.getElementById('ws-speak')?.addEventListener('change',e=>{db.settings.wsSpeak=e.target.checked;save(db);});
+  if(o&&typeof wnBind==='function')wnBind(root,s,o); // v2.156.0 動画・メモ
 }
 // 休憩タイマー（トレーニング画面の中に出す）
 function wsTickRest(){
@@ -15052,6 +15087,105 @@ document.addEventListener('visibilitychange',()=>{
   const s=wsGet(),mo=document.getElementById('mo-training');
   if(s&&s.voice&&mo&&!mo.hidden&&!document.getElementById('ws-review')){_wsV.on=false;wsSetVoice(true);}
 });
+// ── v2.156.0 トレーニング中の「▶ 動画」と「📝 メモ」 ─────────
+// オーナー「トレーニング画面上から簡単にYouTubeの動画を検索できるようにしてほしい」
+// オーナー「トレーニング中に感想や体感などをメモでき、次回その種目をする際にそのメモを確認できるように。
+//          トレーニングAIが確認して、次の時に種目の選択や重さに反映できるようにしたい」
+//  ・メモは種目ごと・日ごと（db.woNotes[種目名]=[{d,tags,t}]、1種目12件まで）
+//  ・ワンタップの言葉: 軽かった／重かった／効いた／フォームが崩れた／痛みがあった ＋ 自由に書く
+//  ・次の回: 前回のメモを種目の下に出す。重さの提案に使う（軽かった → +1段、重かった・崩れた・痛み → 上げない）
+//  ・AI: 直近のメモを【種目のメモ】として渡す（メニュー作り・チャット）。チャットで話した感想も log_workout の note で残す
+// ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない（TDZ回避）
+var WN_TAGS=[['light','軽かった'],['heavy','重かった'],['good','効いた'],['form','フォームが崩れた'],['pain','痛みがあった']];
+var WN_MAX=12;
+var WN_VQ=['フォーム','初心者','コツ','効かせ方','痛くない','自宅'];
+function wnList(name){const m=db.woNotes;return m&&Array.isArray(m[name])?m[name]:[];}
+function wnGet(name,ds){return wnList(name).find(n=>n.d===ds)||null;}
+function wnPrev(name,ds){return wnList(name).filter(n=>n.d<ds).sort((a,b)=>a.d<b.d?1:-1)[0]||null;}
+function wnSet(name,ds,tags,t,add){
+  name=String(name||'').trim();if(!name)return null;
+  if(!db.woNotes||typeof db.woNotes!=='object'||Array.isArray(db.woNotes))db.woNotes={};
+  const old=wnGet(name,ds);
+  tags=[...new Set((tags||[]).filter(k=>WN_TAGS.some(x=>x[0]===k)))];t=String(t||'').replace(/\s+/g,' ').trim();
+  if(add&&old){tags=[...new Set([...(old.tags||[]),...tags])];t=[old.t,t].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' / ');}
+  t=t.slice(0,200);
+  const L=wnList(name).filter(n=>n.d!==ds);
+  if(tags.length||t)L.push({d:ds,tags,t});
+  L.sort((a,b)=>a.d<b.d?-1:1);if(L.length>WN_MAX)L.splice(0,L.length-WN_MAX);
+  if(L.length)db.woNotes[name]=L;else delete db.woNotes[name];
+  return wnGet(name,ds);
+}
+function wnText(n){if(!n)return '';const T=Object.fromEntries(WN_TAGS);return [...(n.tags||[]).map(k=>T[k]).filter(Boolean),n.t].filter(Boolean).join('・');}
+// 前回のメモの言葉（重さの提案に使う）
+function wnFlags(name,ds){const n=wnList(name).find(x=>x.d===ds);const f={};((n&&n.tags)||[]).forEach(k=>{f[k]=1;});return n?f:null;}
+// 【種目のメモ】AIに渡す（直近30日・新しい順に10件）
+function wnContext(days){
+  const m=db.woNotes||{},cut=_atAdd(todayStr(),-(days||30)),L=[];
+  Object.keys(m).forEach(name=>wnList(name).forEach(n=>{if(n.d>=cut&&n.d<=todayStr())L.push({name,n});}));
+  L.sort((a,b)=>a.n.d<b.n.d?1:-1);
+  if(!L.length)return '';
+  return `【種目のメモ】（本人がトレーニング中に書いた感想。次のメニューの種目と重さに使う: 「軽かった」は重さを1段上げてよい、「重かった」「フォームが崩れた」は同じ重さ、「痛みがあった」はその部位に負担の少ない種目に変えるか軽くする）\n${L.slice(0,10).map(x=>`・${_atMD(x.n.d)} ${x.name}: ${wnText(x.n)}`).join('\n')}\n`;
+}
+
+// ── トレーニング画面に出す部品（wo-session.js の wsRender から呼ぶ） ──
+function wnHeadBtns(o){return `<div class="wn-btns"><button type="button" class="wn-btn" data-wn="video" aria-label="${esc(o.name)}の動画を探す">▶ 動画</button><button type="button" class="wn-btn${wnGet(o.name,_wsDay())?' on':''}" data-wn="memo" aria-label="${esc(o.name)}のメモ">📝 メモ</button></div>`;}
+function wnPrevHtml(o){
+  const p=wnPrev(o.name,_wsDay()),c=wnGet(o.name,_wsDay());
+  return (p?`<div class="wn-prev"><b>📝 前回のメモ（${_atMD(p.d)}）</b>${esc(wnText(p))}</div>`:'')+(c&&_wnOpen!==o.name?`<div class="wn-prev wn-today"><b>📝 今日のメモ</b>${esc(wnText(c))}</div>`:'');
+}
+var _wnOpen=false;
+function wnPanelHtml(o){
+  if(_wnOpen!==o.name)return '';
+  const c=wnGet(o.name,_wsDay())||{tags:[],t:''};
+  return `<div class="wn-panel" id="wn-panel"><div class="wn-chips">${WN_TAGS.map(([k,l])=>`<button type="button" class="wn-chip${(c.tags||[]).includes(k)?' on':''}" data-tag="${k}" aria-pressed="${(c.tags||[]).includes(k)}">${l}</button>`).join('')}</div>
+    <textarea id="wn-t" rows="2" maxlength="200" placeholder="例: 最後の2回は肩がすくんだ／右肩に違和感">${esc(c.t||'')}</textarea>
+    <div class="wn-act"><button type="button" class="wn-save" data-wn="save">メモを残す</button><button type="button" class="ws-link" data-wn="close">閉じる</button></div>
+    <small class="wn-note">次にこの種目をする時に出ます。AIトレーナーも見て、重さや種目に使います</small></div>`;
+}
+function wnBind(root,s,o){
+  root.querySelectorAll('[data-wn]').forEach(b=>b.onclick=()=>{
+    const a=b.dataset.wn;
+    if(a==='video'){openExVideo(o.name);return;}
+    if(a==='memo'){_wnOpen=_wnOpen===o.name?false:o.name;wsRender();if(_wnOpen)setTimeout(()=>document.getElementById('wn-panel')?.scrollIntoView({block:'nearest'}),30);return;}
+    if(a==='close'){_wnOpen=false;wsRender();return;}
+    if(a==='save'){
+      const tags=[...root.querySelectorAll('.wn-chip.on')].map(x=>x.dataset.tag),t=(document.getElementById('wn-t')||{}).value||'';
+      wnSet(o.name,_wsDay(),tags,t);save(db);_wnOpen=false;showToast(tags.length||t.trim()?'メモを残しました':'メモを消しました');wsRender();
+    }
+  });
+  root.querySelectorAll('.wn-chip').forEach(b=>b.addEventListener('click',()=>{b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'));}));
+}
+
+// ── 種目の動画（おすすめ＋YouTubeで検索） ──
+function _wnSheet(html){
+  document.getElementById('wn-ov')?.remove();
+  const ov=document.createElement('div');ov.className='aic-ov wn-ov';ov.id='wn-ov';
+  ov.innerHTML=`<div class="aic-sheet wn-sheet" role="dialog" aria-modal="true" aria-labelledby="wn-title">${html}</div>`;
+  ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();});
+  document.body.appendChild(ov);
+  ov.querySelector('[data-x]')?.addEventListener('click',()=>ov.remove());
+  return ov;
+}
+function wnYtUrl(q){return 'https://www.youtube.com/results?search_query='+encodeURIComponent(String(q||'').trim());}
+function openExVideo(name){
+  const ov=_wnSheet(`<div class="training-sheet-title" id="wn-title">▶ ${esc(name)} の動画<button class="training-sheet-close" data-x aria-label="閉じる">✕</button></div>
+    <div class="wn-vq"><input id="wn-vq" type="search" enterkeyhint="search" value="${esc(name)}" aria-label="YouTubeで探す言葉"><a id="wn-vgo" class="wn-vgo" target="_blank" rel="noopener">YouTubeで検索</a></div>
+    <div class="wn-vchips">${WN_VQ.map(x=>`<button type="button" data-add="${esc(x)}">＋${esc(x)}</button>`).join('')}</div>
+    <div class="wn-vh">おすすめ（みんなの「役に立った」順）</div>
+    <div id="wn-vlist" class="wn-vlist"><div class="wn-muted">探しています…</div></div>`);
+  const inp=ov.querySelector('#wn-vq'),go=ov.querySelector('#wn-vgo');
+  const upd=()=>{go.href=wnYtUrl(inp.value||name);go.textContent='YouTubeで検索';};upd();
+  inp.addEventListener('input',upd);
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go.click();}});
+  ov.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const w=b.dataset.add;if(!inp.value.includes(w))inp.value=(inp.value.trim()+' '+w).trim();upd();});
+  const list=ov.querySelector('#wn-vlist');
+  if(window._DEV_MODE||typeof fetchRecommendedVideos!=='function'){list.innerHTML='<div class="wn-muted">上の「YouTubeで検索」から探せます</div>';return ov;}
+  fetchRecommendedVideos(name,name+' やり方 フォーム',3).then(vs=>{
+    if(!document.body.contains(list))return;
+    list.innerHTML=(vs||[]).length?vs.map(v=>`<div class="vl-wrap"><a ${videoLinkAttrs(v)} class="menu-video-item"><img class="menu-video-thumb" src="${_vidEsc(v.thumbnail)}" alt="" onerror="this.style.display='none'"><div style="min-width:0;"><div class="menu-video-title">${_vidEsc(v.title)}</div><div class="lv-ch">${_vidEsc(v.channel||'')}</div></div></a>${typeof videoSaveBtn==='function'?videoSaveBtn(v):''}</div>`).join(''):'<div class="wn-muted">おすすめが見つかりませんでした。上の「YouTubeで検索」から探せます</div>';
+  }).catch(()=>{if(document.body.contains(list))list.innerHTML='<div class="wn-muted">おすすめを読み込めませんでした。上の「YouTubeで検索」から探せます</div>';});
+  return ov;
+}
 // ── 食事のメニュー（今日の食事メニュー）と冷蔵庫（v2.114.0） ─────────────
 // db.mealPlans[日付] = {breakfast, lunch, dinner, snack}（文字。週間プランナー・AIとの会話で入る）
 // db.fridge = [{id, name, qty, exp(YYYY-MM-DD|''), added}]
