@@ -4286,7 +4286,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='0d1ea2ad56'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='185a016ff9'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -7881,6 +7881,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.157.2',d:'iCloud の控えに、ヘルスケアから読んだ数字（歩数・心拍・睡眠の深さなど）を入れないようにしました。iCloud から戻した時は、ヘルスケアから読み直します'},
   {v:'v2.157.1',d:'「AIの方針」とトレーニング中の前回のメモに、健康情報の出典へのリンクをつけました'},
   {v:'v2.157.0',d:'プロフィールと分析に「AIの方針」をつけました。トレーニング・睡眠・食事ごとに、目標・AIがどう進めるか・その理由・方針を変える時・今週やることが見られます。「ここを変えたい」から AI トレーナーと相談して、決めた方針を残せます'},
   {v:'v2.156.0',d:'トレーニング中の画面に「▶ 動画」と「📝 メモ」をつけました。動画はその種目のおすすめと YouTube の検索、メモは「軽かった」「重かった」などをワンタップで残せて、次にその種目をする時に出ます。メモは重さの提案と AI トレーナーにも使います'},
@@ -16374,7 +16375,7 @@ function lhNativePlugin(name){
       localStorage.clear();
       Object.entries(b.data).forEach(([k,v])=>{if(typeof v==='string')localStorage.setItem(k,v);});
       localStorage.setItem(MARK,'c');localStorage.setItem(CLOUD_OK,'1');localStorage.setItem('lh_cloud_at',r.at||new Date().toISOString());
-      localStorage.setItem('lh_bk_restored',r.at||'1');
+      localStorage.setItem('lh_bk_restored',r.at||'1');localStorage.setItem('lh_hk_resync','1');
       location.reload();return true;
     }
     async function offerRestore(m){
@@ -16389,7 +16390,7 @@ function lhNativePlugin(name){
       try{
         // まだこの端末から一度も保存していない時に、iCloudの方が記録が多ければ上書きしない（入れ直し直後を守る）
         if(!localStorage.getItem('lh_cloud_at')&&!localStorage.getItem('lh_cloud_skip')&&!force){const m=await CL.info().catch(()=>({}));if(m&&m.days>days){await offerRestore(m);return {ok:false,reason:'newer'};}}
-        const data={};keys().forEach(k=>{data[k]=localStorage.getItem(k);});
+        const data={};keys().forEach(k=>{let v=localStorage.getItem(k);if(k.startsWith('lifehub2')&&typeof lhHkStrip==='function')v=lhHkStrip(v);data[k]=v;}); // v2.157.2: ヘルスケアの数字は iCloud に入れない（ガイドライン 5.1.3(ii)）
         const at=new Date().toISOString();
         const r=await CL.save({data:JSON.stringify({v:1,at,data}),at,days});
         if(r&&r.ok){localStorage.setItem('lh_cloud_at',at);localStorage.removeItem('lh_cloud_err');}else if(r&&r.reason)localStorage.setItem('lh_cloud_err',r.reason);
@@ -16407,7 +16408,7 @@ function lhNativePlugin(name){
       document.getElementById('st-cloud-row')?.addEventListener('click',async()=>{
         const m=await CL.info().catch(()=>({}));
         const el=_vlSheet('cloud-sheet',`<div class="training-sheet-title">☁️ iCloudの控え<button class="training-sheet-close" data-x>✕</button></div>
-          <p class="fr-lead">記録（写真をのぞく）を、あなたのiCloudに自動で控えています。アプリを消したり、iPhoneを買い替えたりしても、同じApple IDなら入れ直した時に戻せます。こちらのサーバーには送りません。</p>
+          <p class="fr-lead">記録（写真と、ヘルスケアから読んだ数字をのぞく）を、あなたのiCloudに自動で控えています。アプリを消したり、iPhoneを買い替えたりしても、同じApple IDなら入れ直した時に戻せます。こちらのサーバーには送りません。</p>
           <ul class="tp-list"><li>この端末から最後に保存: ${esc(localStorage.getItem('lh_cloud_at')?fmtAt(localStorage.getItem('lh_cloud_at')):'まだ')}</li><li>iCloudにある控え: ${esc(m&&m.at?fmtAt(m.at)+'・'+m.days+'日分':'なし')}</li></ul>
           <div class="tp-btns"><button type="button" class="vl-import-btn primary" id="cl-save">今すぐ保存</button><button type="button" class="vl-import-btn" id="cl-load">iCloudから戻す</button></div>`);
         el.querySelector('[data-x]').onclick=()=>el.remove();
@@ -16719,23 +16720,24 @@ async function lhHealthSync(force,days){
   const H=lhHealthPlugin(),s=_hsState();
   if(!H||!LH_HEALTH_NATIVE||!s.on)return 0;
   if(!force&&s.at&&Date.now()-s.at<30*60000)return 0; // 30分に1回まで
-  days=days||7;
+  days=days||7;if(localStorage.getItem('lh_hk_resync')){days=Math.max(days,120);localStorage.removeItem('lh_hk_resync');} // v2.157.2: iCloud から戻した後は、長めに読み直す
   const end=new Date(),start=new Date();start.setDate(start.getDate()-days);start.setHours(0,0,0,0);
   const range={startDate:start.toISOString(),endDate:end.toISOString()};
   let n=0;
   if(!db.health)db.health={};
   const hd=ds=>{if(!db.health[ds])db.health[ds]={};return db.health[ds];};
+  const hk=(h,k)=>{if(!Array.isArray(h.hk))h.hk=[];if(!h.hk.includes(k))h.hk.push(k);}; // v2.157.2: ヘルスケアから入れた項目の印（iCloud の控えには入れない）
   // 歩数（日ごとの合計）
   try{
     const {samples}=await H.queryAggregated(Object.assign({dataType:'steps',bucket:'day',aggregation:'sum'},range));
-    (samples||[]).forEach(x=>{const v=Math.round(+x.value||0);if(!v)return;const ds=fmt(new Date(x.startDate));const h=hd(ds);if(h.steps!==v){h.steps=v;n++;}});
+    (samples||[]).forEach(x=>{const v=Math.round(+x.value||0);if(!v)return;const ds=fmt(new Date(x.startDate));const h=hd(ds);if(h.steps!==v){h.steps=v;hk(h,'steps');n++;}});
   }catch(e){}
   // 体重・体脂肪（その日の最後の値。手で入れた値は残す）
   for(const [type,key] of [['weight','weight'],['bodyFat','bodyFat']]){
     try{
       const {samples}=await H.readSamples(Object.assign({dataType:type,limit:200},range));
       const last={};(samples||[]).forEach(x=>{const ds=fmt(new Date(x.startDate));if(!last[ds]||x.startDate>last[ds].startDate)last[ds]=x;});
-      Object.entries(last).forEach(([ds,x])=>{let v=+x.value;if(!v)return;if(key==='bodyFat'&&v<=1)v=v*100;v=Math.round(v*10)/10;const h=hd(ds);if(h[key]==null||h[key]===''){h[key]=v;n++;}});
+      Object.entries(last).forEach(([ds,x])=>{let v=+x.value;if(!v)return;if(key==='bodyFat'&&v<=1)v=v*100;v=Math.round(v*10)/10;const h=hd(ds);if(h[key]==null||h[key]===''){h[key]=v;hk(h,key);n++;}});
     }catch(e){}
   }
   // 睡眠（眠っていた区間をつなげて、ひと晩ごとに寝た時刻・起きた時刻）
@@ -16830,6 +16832,23 @@ function openHealthSync(){
 // 起動のあと・アプリに戻ったときに読み込む（30分に1回まで）
 setTimeout(()=>{try{renderHealthRow();}catch(e){}lhHealthSync(false).catch(()=>{});},3000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')lhHealthSync(false).catch(()=>{});});
+// v2.157.2: iCloud の控えに入れる前に、ヘルスケアから読んだ数字を外す（ガイドライン 5.1.3(ii)）。手で入れた記録は残す
+function lhHkStrip(raw){
+  try{
+    const d=JSON.parse(raw);if(!d||typeof d!=='object')return raw;
+    const H=d.health;
+    if(H&&typeof H==='object')Object.keys(H).forEach(ds=>{const h=H[ds];if(!h||typeof h!=='object')return;
+      ['hrv','rhr','resp','wristT','wk'].forEach(k=>delete h[k]);
+      if(Array.isArray(h.hk))h.hk.forEach(k=>delete h[k]);delete h.hk;
+      if(!Object.keys(h).length)delete H[ds];});
+    const S=d.sleep;
+    if(S&&typeof S==='object')Object.keys(S).forEach(ds=>{const s=S[ds];if(!s||typeof s!=='object')return;
+      delete s.stages;
+      if(s.src==='health'){delete s.bedtime;delete s.wakeTime;delete s.src;}
+      if(!Object.keys(s).length)delete S[ds];});
+    return JSON.stringify(d);
+  }catch(e){return raw;}
+}
 // ── 他のアプリから移る・いっしょに使う（v2.127.0） ─────────────────
 // ①スクショから取り込む（睡眠・食事・筋トレ）: ほかのアプリの画面のスクショを AI が読み、確認してから記録する
 //    データを書き出せないアプリ（睡眠アプリなど）と並行して使う人のため。手で入れた記録は上書きしない
