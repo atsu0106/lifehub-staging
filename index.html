@@ -701,6 +701,14 @@ body.lefty .hdr-gmail-btn{order:-2;}
 .ml-nut-btn{background:none;border:1.5px solid var(--border);border-radius:var(--r-s);padding:5px 10px;font-size:12px;font-family:inherit;color:var(--fg2);cursor:pointer;white-space:nowrap;}
 .ml-nut-btn:hover{color:var(--accent);border-color:var(--accent);}
 .meal-row-wrap{margin-bottom:2px;}
+.ml-src{flex-shrink:0;font-size:10px;line-height:1;padding:3px 6px;border-radius:6px;border:1px solid var(--border);color:var(--fg2);background:none;font-family:inherit;}
+.ml-src.off{border-color:var(--accent);color:var(--accent);font-weight:700;cursor:pointer;position:relative;}
+.ml-src.off::after{content:'';position:absolute;inset:-12px -6px;}
+.off-list{list-style:none;margin:8px 0;padding:0;}
+.off-list li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px;}
+.mla-off-btn{margin-top:8px;width:100%;min-height:40px;padding:8px 12px;background:none;border:1px solid var(--border);border-radius:var(--r-s);color:var(--fg2);font-size:13px;font-family:inherit;cursor:pointer;}
+.mla-off-status{font-size:12px;color:var(--fg2);margin-top:4px;min-height:14px;line-height:1.6;}
+.off-size{margin:4px 4px 0 0;min-height:36px;padding:6px 10px;border:1px solid var(--accent);border-radius:8px;background:none;color:var(--accent);font-size:12px;font-family:inherit;cursor:pointer;}
 .meal-row-nuts{display:flex;flex-wrap:wrap;gap:3px 8px;padding:2px 0 4px;padding-right:28px;}
 .meal-row-nut{font-size:11px;color:var(--fg2);}
 .nut-def-list{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;min-height:16px;}
@@ -4025,6 +4033,8 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
     <div class="m-field">
       <label>カロリー (kcal)</label>
       <input type="number" id="mla-kcal" min="0" placeholder="0">
+      <button type="button" id="mla-off-btn" class="mla-off-btn" onclick="lhMlaLookup()">🔎 店のメニューの公式の値を調べる</button>
+      <div id="mla-off-status" class="mla-off-status"></div>
     </div>
     <div id="mla-nut-fields"></div>
     <div class="m-actions">
@@ -4286,7 +4296,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='185a016ff9'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='9cd7247151'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -4570,6 +4580,7 @@ function addWorkoutSets(date,name,category,sets){
   let ex=db.workouts[date].find(e=>e.name===name);
   if(!ex){ex={id:uid(),name,category:category||'weight',sets:[]};db.workouts[date].push(ex);}
   ex.sets.push(...sets);
+  if(date===fmt(new Date())){const t=Date.now();if(!ex.t0)ex.t0=t;ex.t1=t;} // v2.158.0: 記録した時刻（ヘルスケアに筋トレを書く時の時間）
   return ex;
 }
 // v2.86.0: トレーニング画面の旧保存先 db.workoutLogs → db.workouts へ一度だけ移行
@@ -5103,6 +5114,279 @@ function lhNutText(){
   const sum=ds=>L.map(n=>{let t=0,c=0;['breakfast','lunch','dinner','snack'].forEach(k=>(((db.meals||{})[ds]||{})[k]||[]).forEach(it=>{const v=it.nutrients&&it.nutrients[n.id];if(v!=null&&v!==''){t+=+v||0;c++;}}));return c?`${n.name}${Math.round(t*10)/10}${n.unit||''}`:null;}).filter(Boolean).join('・');
   const t=sum(todayStr()),y=sum(_atAdd(todayStr(),-1));
   return `【記録する栄養素（本人が気にしているもの。log_meal では、すべての料理の nut にこの全部を入れる。ほとんど含まないものも 0 と書いて、省かない）】${L.map(n=>n.name+'('+(n.unit||'g')+')').join('、')}\n${t?`・今日ここまで: ${t}\n`:''}${y?`・昨日: ${y}\n`:''}`;
+}
+// ── 記録の言い直し・消す（v2.158.0・2026-12-19） ──
+// オーナー: 「ピザはマルゲリータ」と送ると「直して記録しました」と返るのに、前の記録が残って2件（1,200kcal）になっていた
+// 原因: 食事のツールが追加（log_meal）しかなく、直す・消すツールがなかった。返事の文はAIが自由に書くので、追加しただけでも「直した」と言えた
+// 直し方: ①edit_meal・delete_meal（筋トレも edit_workout・delete_workout）②言い直しなのに追加しようとしたらアプリが止める ③返事の点検（ai-talk.js）
+// ※トップレベルに const/let を置かない
+var LH_ML_LBL={breakfast:'朝食',lunch:'昼食',dinner:'夕食',snack:'間食'};
+function _mfNorm(s){return String(s||'').normalize('NFKC').toLowerCase().replace(/[\s・、,。.!！?？「」『』]/g,'');}
+function lhMealFind(id){
+  if(!id)return null;const M=db.meals||{};
+  for(const ds of Object.keys(M))for(const k of Object.keys(LH_ML_LBL)){const i=((M[ds]||{})[k]||[]).findIndex(x=>x&&x.id===id);if(i>=0)return {ds,k,i,it:M[ds][k][i]};}
+  return null;
+}
+// 今日と昨日の食事。新しく記録した順（記録した時刻 at がない古いものは、並びの後ろほど新しい）
+function lhMealRecent(){
+  const out=[];let n=0;
+  [_atAdd(todayStr(),-1),todayStr()].forEach(ds=>Object.keys(LH_ML_LBL).forEach(k=>(((db.meals||{})[ds]||{})[k]||[]).forEach(it=>{if(it&&it.id)out.push({ds,k,it,n:n++});})));
+  return out.sort((a,b)=>(b.it.at||0)-(a.it.at||0)||b.n-a.n);
+}
+var LH_MF_DEL=/(消|き)え?せ?て(い)?ない|消えてな|消せてな|消して|消しとい|削除して|取り消して|いらない(記録|やつ)/;
+var LH_MF_FIX=/間違|まちが|(に|へ)(直|変え|訂正|修正|変更)|(直|訂正|修正|変更)して|じゃな(く|い)|ではな(く|い)|やなくて|やなく|正しくは|本当は|ほんとは/;
+var LH_MF_ADD=/も(食べ|飲ん|食っ|追加)|追加で|追加して|もう(1|１|一|ひと)|あと(は)?、|おかわり/;
+var LH_MF_NOTFIX=/食べた|飲んだ|食った|何|いくら|どう|[?？]|おいし|美味|うま|まず|良|いい|だめ|ダメ|カロリー|高|低|多|少な|好き|嫌い|太|やめ|明日|今から/;
+// 今の文が、記録の言い直し・消す頼みか。{kind:'del'|'fix', strong, subj, cand:[記録]}／ちがえば null
+function lhMealFixIntent(text,now){
+  const s=String(text||'').normalize('NFKC').replace(/\s+/g,' ').trim();if(!s||s.length>80)return null;
+  if(LH_MF_DEL.test(s))return {kind:'del',strong:true,subj:'',cand:_mfCand('',s)};
+  const R=lhMealRecent();
+  // 「ピザはマルゲリータ」: 主語が、記録した食品の名前に入っている
+  const m=s.match(/^(?:さっきの|その|あの|今の|昼の|朝の|夜の|夕食の|昼食の|朝食の)?(.{1,20}?)(?:は|って)、?(.{1,40}?)(?:です|でした|だった|だよ|やった|や|だ)?(?:よ|ね|わ)*[。.!]*$/);
+  if(m&&_mfNorm(m[1]).length>=2&&!LH_MF_ADD.test(s)&&!LH_MF_NOTFIX.test(m[2])){
+    const c=_mfCand(m[1],s,R);
+    if(c.length){const fresh=c.some(x=>x.it.at&&(now||Date.now())-x.it.at<60*60000);return {kind:'fix',strong:fresh||LH_MF_FIX.test(s)||!/[\d一二三半]/.test(m[2]),subj:m[1],obj:m[2],cand:c};}
+  }
+  if(LH_MF_FIX.test(s)&&!LH_MF_ADD.test(s)){
+    const hit=R.filter(x=>{const n=_mfNorm(_mfBase(x.it.name));return n.length>=2&&_mfNorm(s).includes(n);});
+    return {kind:'fix',strong:true,subj:'',cand:hit.length?hit:_mfCand('',s,R)};
+  }
+  return null;
+}
+function _mfSlot(s){return /朝/.test(s)?'breakfast':/昼|ランチ/.test(s)?'lunch':/夕|夜|晩/.test(s)?'dinner':/間食|おやつ/.test(s)?'snack':'';}
+// 主語に合う記録。主語がなければ、最後にまとめて記録した食品
+function _mfCand(subj,s,R){
+  R=R||lhMealRecent();const k=_mfSlot(s);let L=R;
+  if(k)L=L.filter(x=>x.k===k);
+  if(subj){const n=_mfNorm(subj);return L.filter(x=>_mfNorm(x.it.name).includes(n)||(_mfNorm(_mfBase(x.it.name)).length>=2&&n.includes(_mfNorm(_mfBase(x.it.name)))));}
+  if(!L.length)return [];
+  const a=L[0];return a.it.at?L.filter(x=>x.it.at===a.it.at):L.filter(x=>x.ds===a.ds&&x.k===a.k);
+}
+// 「ピザ（通常サイズ）1/2枚」→ 名前と量に分ける
+function _mfBase(n){return String(n||'').replace(/[（(].*$/,'').replace(/\s*[\d０-９].*$/,'').trim()||String(n||'');}
+function _mfTail(n){return String(n||'').slice(_mfBase(n).length).trim();}
+function lhMealItemTxt(it){return it.name+(it.kcal?`(${it.kcal}kcal${it.source==='official'?'・公式':''})`:'');}
+function lhMealCtx(it){return `[id:${it.id}] ${lhMealItemTxt(it)}`;}
+function lhMealList(L){return L.slice(0,6).map(x=>`${_atMD(x.ds)}の${LH_ML_LBL[x.k]} ${lhMealCtx(x.it)}`).join('、');}
+function _mfSum(ds,k){const L=((db.meals||{})[ds]||{})[k]||[];return L.length?`${LH_ML_LBL[k]}は今 ${L.length}件・合計${L.reduce((a,x)=>a+(+x.kcal||0),0)}kcal`:`${LH_ML_LBL[k]}の記録はなくなりました`;}
+
+// AI から来た食品を、記録の形にする
+function lhMealMake(x,off){
+  const it={id:uid(),name:String(x.name||'食事'),kcal:Math.round(+x.kcal||0),nutrients:lhNutFromAi(x),source:'estimate',at:Date.now()};
+  if(off)lhOffApply(it,off,lhPortion(x.portion));
+  return it;
+}
+function lhPortion(v){v=+v;return v>0&&v<=10?v:1;}
+// 直したあとの姿を作る（確認の画面と保存で同じものを使う）。元の記録は変えない
+//   kind: detail=同じ物の種類や呼び方が分かっただけ（量・カロリーは残す）／amount=量を直す／swap=ちがう食べ物だった
+function lhMealEdited(old,x,off,text){
+  const n=JSON.parse(JSON.stringify(old)),kind=/^(detail|amount|swap|move)$/.test(x.kind||'')?x.kind:'detail';
+  const saidKcal=/\d\s*(kcal|キロカロリー|カロリー)/i.test(String(text||'').normalize('NFKC'));
+  if(x.name&&kind!=='move'){
+    let nm=String(x.name).trim();const tail=_mfTail(old.name);
+    if(kind==='detail'&&tail&&!_mfTail(nm))nm+=tail; // 「ピザ（通常サイズ）1/2枚」→「マルゲリータ（通常サイズ）1/2枚」
+    n.name=nm;
+  }
+  const scale=f=>{
+    n.kcal=Math.round((+n.kcal||0)*f);
+    Object.keys(n.nutrients||{}).forEach(k=>{const v=n.nutrients[k];if(v!=null&&v!=='')n.nutrients[k]=Math.round(v*f*10)/10;});
+    if(n.protein!=null)n.protein=Math.round(n.protein*f*10)/10;
+    if(n.off)n.off.por=Math.round((n.off.por||1)*f*1000)/1000;
+  };
+  if(kind==='amount'){
+    if(+x.times>0&&+x.times<=20)scale(+x.times);
+    else if(x.kcal!=null&&+n.kcal>0)scale(+x.kcal/+n.kcal);
+    else if(x.kcal!=null)n.kcal=Math.round(+x.kcal);
+  }else if(kind==='swap'){
+    if(x.kcal!=null)n.kcal=Math.round(+x.kcal)||0;
+    n.nutrients=lhNutFromAi(x);n.source='estimate';['off','nutEst','nutTried','protein','rough','fromPlan'].forEach(k=>delete n[k]);
+  }else if(kind==='detail'&&saidKcal&&x.kcal!=null&&+x.kcal!==+old.kcal){n.kcal=Math.round(+x.kcal);n.source='estimate';}
+  if(off)lhOffApply(n,off,x.portion!=null?lhPortion(x.portion):(n.off&&n.off.por)||lhAmountOf(n.name));
+  return n;
+}
+// 名前に書いてある量（1/2枚・半分）。分からなければ1
+function lhAmountOf(name){const s=String(name||'').normalize('NFKC');const m=s.match(/(\d+)\s*\/\s*(\d+)/);if(m&&+m[2])return Math.min(10,+m[1]/+m[2]);return /半分|ハーフ/.test(s)?0.5:1;}
+function lhMealEdit(x,off,text){
+  const f=lhMealFind(x.meal_id);if(!f)return 'その食事の記録が見つかりませんでした。【食事記録】の [id:…] を確かめてください。';
+  const n=lhMealEdited(f.it,x,off,text),ds=/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')?x.date:f.ds,k=LH_ML_LBL[x.meal_type]?x.meal_type:f.k;
+  const before=lhMealItemTxt(f.it);
+  if(ds===f.ds&&k===f.k)db.meals[ds][k][f.i]=n;
+  else{db.meals[f.ds][f.k].splice(f.i,1);const d=db.meals[ds]||(db.meals[ds]={breakfast:[],lunch:[],dinner:[],snack:[]});(d[k]=d[k]||[]).push(n);}
+  save(db);if(typeof lhNutFillDay==='function')lhNutFillDay(ds,k);if(typeof renderMeals==='function')renderMeals();
+  return `${_atMD(ds)}の${LH_ML_LBL[k]}の「${before}」を「${lhMealItemTxt(n)}」に置き換えました。${_mfSum(ds,k)} [id:${n.id}]`;
+}
+function lhMealDelete(x){
+  const ids=[].concat(x.meal_ids||[],x.meal_id||[]).filter(Boolean),done=[];let last=null;
+  ids.forEach(id=>{const f=lhMealFind(id);if(!f)return;db.meals[f.ds][f.k].splice(f.i,1);done.push(f);last=f;});
+  if(!done.length)return '消す食事の記録が見つかりませんでした。【食事記録】の [id:…] を確かめてください。';
+  save(db);if(typeof renderMeals==='function')renderMeals();
+  return `${_atMD(last.ds)}の${LH_ML_LBL[last.k]}から「${done.map(f=>lhMealItemTxt(f.it)).join('、')}」を削除しました。${_mfSum(last.ds,last.k)}`;
+}
+// 確認の画面の文
+function lhMealFixConfirm(tool,off,text){
+  const x=tool.input||{};
+  if(tool.name==='delete_meal'){const L=[].concat(x.meal_ids||[],x.meal_id||[]).map(lhMealFind).filter(Boolean);return L.length?L.map(f=>`・消す: ${lhMealItemTxt(f.it)}（${_atMD(f.ds)}の${LH_ML_LBL[f.k]}）\n`).join(''):'・（記録が見つかりません）\n';}
+  const f=lhMealFind(x.meal_id);if(!f)return '・（記録が見つかりません）\n';
+  const n=lhMealEdited(f.it,x,off,text);
+  return `・${_atMD(f.ds)}の${LH_ML_LBL[f.k]}\n・${lhMealItemTxt(f.it)}\n　→ ${lhMealItemTxt(n)}${x.meal_type&&x.meal_type!==f.k?'・'+(LH_ML_LBL[x.meal_type]||''):''}${x.date&&x.date!==f.ds?'・'+_atMD(x.date):''}\n・今の記録を置き換えます（増えません）\n`;
+}
+// 言い直し・消す頼みなのに、log_meal / log_workout で足そうとした時に止める
+//   返り値: {block:AIへの文} か {swap:代わりに使うツール} か null。st は1回の送信の中だけの覚え書き
+function lhFixGuard(tool,text,st){
+  if(tool.name==='log_meal'){
+    const q=lhMealFixIntent(text);if(!q||!q.cand.length)return null;
+    const names=(tool.input.items||[]).map(i=>_mfNorm(i.name));
+    st.n=(st.n||0)+1;
+    if(st.n===1)return {block:`まだ記録していません。本人の文は、前の記録の${q.kind==='del'?'削除':'言い直し'}のようです。log_meal で足すと二重になります。対象の候補: ${lhMealList(q.cand)}。${q.kind==='del'?'消すなら delete_meal':'言い直しなら edit_meal（同じ物の種類が分かっただけなら kind:"detail"）'}を使ってください。候補が複数あって決められない時は、どれのことかを1つだけ聞いてください。${q.strong?'':'新しく食べた別の物だと分かる時だけ、もう一度 log_meal を使ってください。'}`};
+    if(!q.strong)return null;
+    if(q.kind==='fix'&&q.cand.length===1&&names.length===1)return {swap:{name:'edit_meal',input:{meal_id:q.cand[0].it.id,name:tool.input.items[0].name,kind:'detail'}}};
+    return {block:'まだ何も変えていません。どの記録を直すか決められないので、ツールを使わずに、候補をあげて1つだけ聞いてください。候補: '+lhMealList(q.cand)};
+  }
+  if(tool.name==='log_workout'){
+    const s=String(text||'').normalize('NFKC'),d=tool.input.date||todayStr(),ex=((db.workouts||{})[d]||[]).find(e=>e.name===tool.input.name)||(LH_MF_FIX.test(s)?((db.workouts||{})[d]||[]).slice(-1)[0]:null);
+    if(!ex||!(LH_MF_DEL.test(s)||LH_MF_FIX.test(s))||LH_MF_ADD.test(s)||st.w)return null;
+    st.w=1;return {block:`まだ記録していません。本人の文は、${_atMD(d)}の「${ex.name}」（${lhWoSetsTxt(ex.sets)}）の言い直しのようです。log_workout で足すとセットが増えます。直すなら edit_workout（sets に正しい全部のセット）、消すなら delete_workout を使ってください。新しくやった分だと分かる時だけ、もう一度 log_workout を使ってください。`};
+  }
+  return null;
+}
+// ── 筋トレの言い直し・消す ──
+function lhWoSetsTxt(S){return (S||[]).map(s=>[s.w!=null?s.w+'kg':'',s.r!=null?s.r+'回':'',s.time!=null?(s.u==='s'?lhCdMinTxt(s.time):s.time+'分'):'',s.distance!=null?s.distance+'km':''].filter(Boolean).join('×')).join(' / ');}
+function lhWoSetsFromAi(S,cat){return (S||[]).map(s=>{const o={};if(s.w!=null)o.w=s.w;if(s.r!=null)o.r=s.r;if(s.time!=null){if(cat==='cardio'){o.time=Math.round(s.time*60);o.u='s';}else o.time=s.time;}if(s.distance!=null)o.distance=s.distance;if(s.speed!=null)o.speed=s.speed;if(s.incline!=null)o.incline=s.incline;return o;});}
+function lhWoFind(x){const d=/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')?x.date:todayStr(),L=(db.workouts||{})[d]||[],n=_mfNorm(x.name);const i=L.findIndex(e=>_mfNorm(e.name)===n);return {d,L,i,ex:L[i]};}
+function lhWoEdit(x){
+  const f=lhWoFind(x);if(!f.ex)return `${_atMD(f.d)}の「${x.name}」の記録が見つかりませんでした。`;
+  const before=`${f.ex.name} ${lhWoSetsTxt(f.ex.sets)}`;
+  if(x.new_name){const o=f.L.find(e=>e!==f.ex&&_mfNorm(e.name)===_mfNorm(x.new_name));if(o&&!(x.sets||[]).length){o.sets.push(...f.ex.sets);f.L.splice(f.i,1);f.ex=o;}else f.ex.name=x.new_name;}
+  if((x.sets||[]).length)f.ex.sets=lhWoSetsFromAi(x.sets,f.ex.category);
+  save(db);_mfWoDraw();
+  return `${_atMD(f.d)}の「${before}」を「${f.ex.name} ${lhWoSetsTxt(f.ex.sets)}」に置き換えました。`;
+}
+function lhWoDelete(x){
+  const f=lhWoFind(x);if(!f.ex)return `${_atMD(f.d)}の「${x.name}」の記録が見つかりませんでした。`;
+  const no=Math.round(+x.set_no||0);
+  if(no>0){if(!f.ex.sets||!f.ex.sets[no-1])return `「${f.ex.name}」の${no}セット目が見つかりませんでした。`;f.ex.sets.splice(no-1,1);if(!f.ex.sets.length)f.L.splice(f.i,1);}
+  else f.L.splice(f.i,1);
+  if(!f.L.length)delete db.workouts[f.d];
+  save(db);_mfWoDraw();
+  return `${_atMD(f.d)}の「${f.ex.name}」${no>0?`の${no}セット目`:''}を削除しました。`;
+}
+function _mfWoDraw(){['renderWo','renderHomeHero','renderStreaks'].forEach(f=>{try{if(typeof window[f]==='function')window[f]();}catch(e){}});}
+function lhWoFixConfirm(tool){
+  const x=tool.input||{},f=lhWoFind(x);if(!f.ex)return '・（記録が見つかりません）\n';
+  const b=`${f.ex.name} ${lhWoSetsTxt(f.ex.sets)}`;
+  if(tool.name==='delete_workout')return `・消す: ${+x.set_no>0?`${f.ex.name}の${+x.set_no}セット目（${lhWoSetsTxt([(f.ex.sets||[])[+x.set_no-1]||{}])}）`:b}（${_atMD(f.d)}）\n`;
+  return `・${_atMD(f.d)}\n・${b}\n　→ ${x.new_name||f.ex.name} ${lhWoSetsTxt((x.sets||[]).length?lhWoSetsFromAi(x.sets,f.ex.category):f.ex.sets)}\n・今の記録を置き換えます（増えません）\n`;
+}
+// ── 公式の栄養成分（v2.158.0・2026-12-19） ──
+// オーナー: 鎌倉パスタのハモンセラーノは公式706kcalなのに、AIの推定750kcalが保存されていた。店名とメニュー名が分かる食事は公式を先に探し、あればその値をそのまま保存する
+// 値はAIに書き写させない。Worker の /nutrition が公式ページから読んだ数字を、アプリがそのまま item に入れる
+// item.source: 'official'|'estimate'（ない＝前の版の記録＝推定として見せる。前の記録は書き換えない。item.src は別の意味で使っているので使わない）
+// item.off: {shop,name,size,por:食べた割合,url,page,at,kcal:1人前,nut:[{n,v,u}]}  公式表の項目は全部（登録していない栄養素も）残す
+// ※トップレベルに const/let を置かない
+var LH_OFF_DEV_URL='https://lifehub-dev-ai.y-atsuhisa7234.workers.dev'; // 本番の Worker にまだ入口がない間（404）、テスト版だけこちらを使う
+var LH_OFF_TEST=('__LH_TESTFLIGHT__'==='1'); // prepare-www.mjs が TestFlight 用のビルドだけ '1' にする
+var _offMem=new Map(),_offAt=new WeakMap(); // _offAt: AIのツールの食品 → 公式の値（AIには送らない控え）
+function lhOffIs(it){return !!(it&&it.source==='official'&&it.off);}
+function _offDevOk(){return LH_OFF_TEST||(/^http/.test(location.protocol)&&/^(localhost|127\.)/.test(location.hostname))||/staging/.test(location.pathname);}
+async function lhOffLookup(q){
+  const key=JSON.stringify([q.shop||'',q.menu||'',q.size||'',q.q||'']);if(_offMem.has(key))return _offMem.get(key);
+  const b=Object.assign({},q),id=typeof lhDeviceId==='function'?lhDeviceId():null,tok=typeof lhProToken==='function'?lhProToken():null;if(id)b.lh_dev=id;if(tok)b.lh_pro=tok;
+  const post=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);try{return await fetch(u+'/nutrition',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify(b),signal:c.signal});}finally{clearTimeout(t);}};
+  let r=null;
+  try{let res=await post(WORKER_URL);if(res.status===404&&_offDevOk())res=await post(LH_OFF_DEV_URL);if(res.ok)r=await res.json();}catch(e){}
+  if(!r||typeof r!=='object')return {found:false,reason:'offline'};
+  if(r.found&&!(+r.kcal>=0&&Array.isArray(r.items)&&/^https:\/\//.test(r.url||'')))r={found:false,reason:'bad'};
+  if(!/quota|budget|error|unavailable|search_failed/.test(r.reason||''))_offMem.set(key,r);
+  return r;
+}
+// 公式の値を記録に入れる（por＝食べた割合。半分なら0.5）
+function lhOffApply(it,r,por){
+  por=por>0?por:1;
+  it.source='official';it.kcal=Math.round(r.kcal*por);
+  it.off={shop:r.shop,name:r.name,size:r.size||'',por,url:r.url,page:r.page||'',at:r.at||todayStr(),kcal:r.kcal,nut:r.items.map(x=>({n:x.name,v:x.value,u:x.unit}))};
+  const keep=Object.assign({},it.nutrients);(db.nutrients||[]).forEach(n=>delete keep[n.id]);
+  it.nutrients=Object.assign(keep,lhNutFromAi({nut:lhOffNut(it.off)})); // 公式表にない栄養素は空のまま（あとで目安を「約」で入れる）
+  delete it.nutEst;delete it.nutTried;delete it.rough;if(it.protein!=null){const p=it.off.nut.find(x=>/たんぱく|タンパク/.test(x.n));if(p)it.protein=Math.round(p.v*por*10)/10;else delete it.protein;}
+  return it;
+}
+// 登録した栄養素に合わせるための並び（ナトリウムは食塩とは別の数字なので、食塩には入れない。食塩がなければ換算する）
+function lhOffNut(off){
+  const por=off.por||1,L=off.nut.filter(x=>!/ナトリウム|エネルギー|カロリー|熱量/.test(x.n)).map(x=>({name:x.n,value:x.v*por}));
+  const na=off.nut.find(x=>/ナトリウム/.test(x.n));
+  if(na&&!L.some(x=>/食塩|塩分/.test(x.name)))L.push({name:'食塩相当量',value:(/^g$/i.test(na.u)?na.v*1000:na.v)*2.54/1000*por});
+  return L;
+}
+// AIのツールの中の食品について、公式の値を先に調べる。サイズが必要なら block（AIへの文）を返す
+async function lhOffPrep(tool,onBusy){
+  const L=tool.name==='log_meal'?(tool.input.items||[]):tool.name==='edit_meal'&&/^(detail|swap)$/.test(tool.input.kind||'detail')?[tool.input]:[];
+  const ask=[];
+  for(const x of L){
+    if(!x||!x.shop||!(x.menu||x.name))continue;
+    if(onBusy)onBusy();
+    const dunno=/不明|わから|分から/.test(x.size||'');
+    const r=await lhOffLookup({shop:x.shop,menu:x.menu||x.name,size:dunno?'通常':x.size||''});
+    if(r.found){if(dunno)_offAt.set(x,Object.assign({},r,{est:1}));else _offAt.set(x,r);}
+    else if(r.needSize)ask.push(`「${r.name}」はサイズで値が大きく変わります（${r.options.map(o=>`${o.size} ${o.kcal}kcal`).join('・')}）。どのサイズかを1つだけ聞いてください。本人が分からないと言ったら size:"不明" で記録します`);
+    else if(r.candidates&&r.candidates.length)ask.push(`「${x.menu||x.name}」は公式の表に同じ名前がなく、近いのは ${r.candidates.map(c=>`「${c}」`).join('・')} です。どれのことかを1つだけ聞いてください。どれでもなければ shop を書かずに推定で記録します`);
+  }
+  return ask.length?'まだ記録していません。'+ask.join('／'):'';
+}
+function lhOffOf(x){const r=x&&_offAt.get(x);return r&&!r.est?r:null;}
+// サイズが分からない時: 通常サイズの数字を目安に使うが、「推定」のままにする
+function lhOffEst(x){const r=x&&_offAt.get(x);return r&&r.est?r:null;}
+function lhOffMeal(x){
+  const it=lhMealMake(x,lhOffOf(x)),e=lhOffEst(x);
+  if(e){lhOffApply(it,e,lhPortion(x.portion));it.source='estimate';delete it.off;}
+  return it;
+}
+function lhOffTxt(x){const r=lhOffOf(x),e=lhOffEst(x),k=r||e?Math.round((r||e).kcal*lhPortion(x.portion)):x.kcal;return (x.name||'')+(k!=null&&k!==0?`(${Math.round(k)}kcal・${r?'公式':'推定'})`:'');}
+
+// ── 表示 ──
+function lhSrcBadge(it,k){
+  if(lhOffIs(it))return `<button type="button" class="ml-src off" data-off-k="${k}" data-off-id="${esc(it.id)}" aria-label="公式の栄養成分を見る">公式</button>`;
+  return '<span class="ml-src">推定</span>';
+}
+function lhOffSheet(it){
+  if(!lhOffIs(it))return;const o=it.off,p=o.por||1,f=v=>Math.round(v*100)/100;
+  const el=_vlSheet('off-sheet',`<div class="training-sheet-title">公式の栄養成分<button class="training-sheet-close" data-x aria-label="閉じる">✕</button></div>
+    <p class="fr-lead"><b>${esc(o.shop)}</b>　${esc(o.name)}${o.size?`（${esc(o.size)}）`:''}${p!==1?`<br>食べた量: ${f(p)}人前（1人前 ${o.kcal}kcal × ${f(p)}）`:''}</p>
+    <ul class="off-list">${o.nut.map(x=>`<li><span>${esc(x.n)}</span><b>${f(x.v*p)}${esc(x.u)}</b></li>`).join('')}</ul>
+    <p class="lg-note">出典: <a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.page||o.url)} ›</a>（${esc(o.at)} に確認）。店によって実際の値は少し変わります</p>`);
+  el.querySelector('[data-x]').onclick=()=>el.remove();
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-off-id]');if(!b)return;const f=lhMealFind(b.dataset.offId);if(f)lhOffSheet(f.it);});
+
+// ── 手で入れる画面 ──
+// 画面を開いた時・閉じた時に控えを消す。公式の値を入れたあとで数字を直したら「推定」に戻す
+function lhMlaSet(src){window._mlaSrc=src?JSON.parse(JSON.stringify(src)):null;const s=document.getElementById('mla-off-status');if(s)s.textContent=src&&src.off?`公式の値（${src.off.shop} ${src.off.size||''}）`:'';}
+function _mlaNuts(){const o={};(db.nutrients||[]).forEach(n=>{const v=document.getElementById('mla-nut-'+n.id);if(v&&v.value!=='')o[n.id]=parseFloat(v.value)||0;});return o;}
+// 今の入力が、控えの公式の値のままか
+function _mlaSame(src){
+  if(!src||!src.off)return false;if((parseInt(document.getElementById('mla-kcal').value)||0)!==(+src.kcal||0))return false;
+  const a=_mlaNuts(),b=src.nutrients||{};return (db.nutrients||[]).every(n=>(a[n.id]==null?null:+a[n.id])===(b[n.id]==null||b[n.id]===''?null:+b[n.id]));
+}
+// 保存する時: 登録していない項目と出どころを残す
+function lhMlaApply(it,nutVals,isNew){
+  const src=window._mlaSrc,known=new Set((db.nutrients||[]).map(n=>n.id)),keep={};
+  Object.entries(it.nutrients||{}).forEach(([k,v])=>{if(!known.has(k))keep[k]=v;});
+  it.nutrients=Object.assign(keep,nutVals);
+  if(_mlaSame(src)){it.source='official';it.off=JSON.parse(JSON.stringify(src.off));}
+  else if(it.source==='official'||isNew)it.source='estimate'; // 前の版の記録（source なし）はそのまま
+  return it;
+}
+async function lhMlaLookup(){
+  const st=document.getElementById('mla-off-status'),name=document.getElementById('mla-name').value.trim();
+  if(name.length<4){st.textContent='名前に「店名 メニュー名」を入れてください（例: 鎌倉パスタ ○○のパスタ 通常サイズ）';return;}
+  if(typeof aiRequireConsent==='function'&&!await aiRequireConsent())return;
+  const btn=document.getElementById('mla-off-btn');btn.disabled=true;st.textContent='公式の栄養成分を調べています…';
+  const put=r=>{const it=lhOffApply({nutrients:{}},r,lhAmountOf(name));document.getElementById('mla-kcal').value=String(it.kcal);(db.nutrients||[]).forEach(n=>{const f=document.getElementById('mla-nut-'+n.id);if(f)f.value=it.nutrients[n.id]!=null?String(it.nutrients[n.id]):'';});lhMlaSet(it);};
+  const r=await lhOffLookup({q:name});btn.disabled=false;
+  if(r.found){put(r);return;}
+  if(r.needSize){
+    st.innerHTML=`サイズは？ ${r.options.map(o=>`<button type="button" class="off-size" data-s="${esc(o.size)}">${esc(o.size)}（${o.kcal}kcal）</button>`).join('')}`;
+    st.querySelectorAll('.off-size').forEach(b=>b.onclick=async()=>{st.textContent='調べています…';const x=await lhOffLookup({shop:r.shop,menu:r.name,size:b.dataset.s});if(x.found)put(x);else st.textContent='公式の値が見つかりませんでした';});return;}
+  st.textContent=r.reason==='unknown_shop'?'対応している店の名前が見つかりませんでした':r.reason==='quota'?'今日の公式の検索の回数を使い切りました':r.candidates?`近い名前: ${r.candidates.join('・')}`:'公式の値が見つかりませんでした（推定で記録できます）';
 }
 // ── キーボードと入力欄が重ならないようにする（v2.123.1 → v2.129.0 → v2.139.0） ─────────────────
 // キーボードの高さを CSS の --kb に入れ、lhKbHeight() で AI の画面にも渡す。
@@ -7881,6 +8165,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.158.0',d:'AIトレーナーで、前の記録を言い直した時（「ピザはマルゲリータ」「〇〇の間違い」）に、足さずに置き換えるようにしました。「消して」「消せてない」で記録を消せます。筋トレの記録も同じです。店の名前とメニューが分かる食事は、公式の栄養成分を先に調べて、その値で保存します。食事の記録に「公式」「推定」の印がつき、「公式」を押すと成分表の全部の項目と出典が見られます'},
   {v:'v2.157.2',d:'iCloud の控えに、ヘルスケアから読んだ数字（歩数・心拍・睡眠の深さなど）を入れないようにしました。iCloud から戻した時は、ヘルスケアから読み直します'},
   {v:'v2.157.1',d:'「AIの方針」とトレーニング中の前回のメモに、健康情報の出典へのリンクをつけました'},
   {v:'v2.157.0',d:'プロフィールと分析に「AIの方針」をつけました。トレーニング・睡眠・食事ごとに、目標・AIがどう進めるか・その理由・方針を変える時・今週やることが見られます。「ここを変えたい」から AI トレーナーと相談して、決めた方針を残せます'},
@@ -9491,7 +9776,7 @@ function renderMeals(){
       const nutHtml=nutParts.length?`<div class="meal-row-nuts">${nutParts.map(n=>`<span class="meal-row-nut">${n.name}: ${(item.nutEst||[]).includes(n.id)?'約':''}${item.nutrients[n.id]}${n.unit}</span>`).join('')}</div>`:'';
       return `<div class="meal-row-wrap">
         <div class="meal-row">
-          <span class="meal-row-name">${esc(item.name)}</span>
+          <span class="meal-row-name">${esc(item.name)}</span>${typeof lhSrcBadge==='function'?lhSrcBadge(item,mt.k):''}
           <span class="meal-row-cal">${item.kcal?item.kcal+' kcal':''}</span>
           <button class="edit-item-btn" data-k="${mt.k}" data-id="${item.id}">✎</button>
           <button class="del-btn" data-k="${mt.k}" data-id="${item.id}">×</button>
@@ -9939,14 +10224,14 @@ function _fillMlModal(k,item){
   setTimeout(()=>document.getElementById('mla-name').focus(),50);
 }
 function openMlAdd(k){
-  editingMealId=null;window._mlaFile=null;
+  editingMealId=null;window._mlaFile=null;lhMlaSet(null);
   document.getElementById('mla-title').textContent=(MEAL_DEF.find(m=>m.k===k)?.l||'食事')+'に追加';
   document.getElementById('mla-name').value='';
   document.getElementById('mla-kcal').value='';
   _fillMlModal(k,null);
 }
 function openMlEdit(k,item){
-  editingMealId=item.id;
+  editingMealId=item.id;lhMlaSet(lhOffIs(item)?item:null);
   document.getElementById('mla-title').textContent=(MEAL_DEF.find(m=>m.k===k)?.l||'食事')+'を編集';
   document.getElementById('mla-name').value=item.name;
   document.getElementById('mla-kcal').value=item.kcal||'';
@@ -10007,9 +10292,9 @@ document.getElementById('mla-ok').onclick=()=>{
   });
   if(editingMealId){
     const item=(dm[addingMealK]||[]).find(i=>i.id===editingMealId);
-    if(item){item.name=name;item.kcal=parseInt(document.getElementById('mla-kcal').value)||0;item.nutrients=nutVals;}
+    if(item){item.name=name;item.kcal=parseInt(document.getElementById('mla-kcal').value)||0;lhMlaApply(item,nutVals);}
   } else {
-    dm[addingMealK].push({id:uid(),name,kcal:parseInt(document.getElementById('mla-kcal').value)||0,nutrients:nutVals});
+    dm[addingMealK].push(lhMlaApply({id:uid(),name,kcal:parseInt(document.getElementById('mla-kcal').value)||0,nutrients:{},at:Date.now()},nutVals,true));
     if(typeof lhNutFillDay==='function')setTimeout(()=>lhNutFillDay(st.mlDate,addingMealK),0); // v2.147.0 空いている栄養素は AI が目安を入れる
     window._mlFbPending=true; // v2.115.0 記録直後の反応
     const pf=window._mlaFile,pd=st.mlDate,pk=addingMealK;window._mlaFile=null;
@@ -10549,6 +10834,9 @@ ${stoic?'・事実と数字だけを短く。励まし・絵文字・感嘆符�
 ・日付を指定した記録の質問（例:「11/25の昼食」）は、get_day_records でその日の記録を確かめてから答える
 ・睡眠の date は「寝た夜」の日付。12/10の夜に寝て12/11の朝に起きたら 12/10。日付が変わって夜中の1時に寝た時も 12/10
 ・「今日」「明日」「昨日」は【今】をもとに正しい日付に直す
+・前の記録の言い直し（「ピザはマルゲリータ」「〇〇の間違い」「〇〇に直して」「半分だった」）は、足さずに直す。食事は edit_meal、筋トレは edit_workout。直す記録は【食事記録】の [id:…]・【筋トレ履歴】の種目名で選ぶ。「消して」「消せてない」「二重になってる」は delete_meal・delete_workout。どの記録か決められない時は、使わずに1つだけ聞く。[id:…] は答えに書かない
+・「直しました」「消しました」と書いてよいのは、直すツール・消すツールを使って成功した時だけ。log_meal・log_workout は足すだけなので、それで「直しました」と書かない
+・外食・テイクアウト・コンビニで、店の名前とメニューの名前が分かる食事は、log_meal の品ごとに shop と menu を書く（一緒に食べた別の品は別の item にする）。公式の栄養成分があれば、アプリがその数字で保存する。結果に「公式」とあれば、その数字のまま伝える（自分の推定を書かない）。サイズを聞くように言われたら、記録せずに1つだけ聞く
 ・削除・書き換え・完了は、頼まれた時だけ使う。ツールを使ったら、何をしたかを1文で伝える
 
 【このアプリでできること】
@@ -10987,34 +11275,44 @@ function lhAiRedoText(iss){return `（アプリの点検）今の答えはこの
 
 // ── v2.155.0 ① 「記録しました」と書いたのに、記録のツールを使っていない、をなくす ──
 // 記録のツールと、そのツールで変わる db の場所（取り消しに使う）
-var LH_ACT_KEYS={log_workout:['workouts'],add_workout_note:['woNotes'],set_policy:['aiPolicy'],log_meal:['meals'],log_sleep:['sleep'],log_health:['health'],add_task:['tasks'],edit_task:['tasks'],delete_task:['tasks'],complete_task:['tasks'],add_event:['events'],edit_event:['events'],delete_event:['events'],add_goal:['goals'],edit_goal:['goals'],achieve_goal:['goals'],update_goal_progress:['goals']};
+var LH_ACT_KEYS={log_workout:['workouts'],add_workout_note:['woNotes'],set_policy:['aiPolicy'],log_meal:['meals'],edit_meal:['meals'],delete_meal:['meals'],edit_workout:['workouts'],delete_workout:['workouts'],log_sleep:['sleep'],log_health:['health'],add_task:['tasks'],edit_task:['tasks'],delete_task:['tasks'],complete_task:['tasks'],add_event:['events'],edit_event:['events'],delete_event:['events'],add_goal:['goals'],edit_goal:['goals'],achieve_goal:['goals'],update_goal_progress:['goals']};
 var LH_WRITE_RE=/^(log_|add_|edit_|delete_|complete_|achieve_|set_|award_|save_|update_goal|update_memory$|update_fridge$|forget_memory$|remember$|rate_tip$)/;
 // 「記録した」と言っている文の種類 → それを記録するツール（上から順に見る）
 var LH_CLAIM_KIND=[
   [/方針/,/^set_policy$/],
   [/メニュー/,/^save_|^log_|^add_/],
   [/睡眠|寝た|就寝|起床|起きた/,/^log_sleep$|^set_sick_days$|^set_rest_day$/],
-  [/朝食|昼食|夕食|間食|朝ごはん|昼ごはん|晩ごはん|夜ごはん|ご飯|ランチ|食事|食べ|kcal|キロカロリー/,/^log_meal$/],
+  [/朝食|昼食|夕食|間食|朝ごはん|昼ごはん|晩ごはん|夜ごはん|ご飯|ランチ|食事|食べ|kcal|キロカロリー/,/^(log|edit|delete)_meal$/],
   [/体重|体脂肪|歩数|血圧|心拍|水分/,/^log_health$/],
   [/予定/,/_event$/],[/タスク/,/_task$/],[/目標/,/_goal$|^update_goal_progress$/],
   [/体調|熱|かぜ|風邪/,/^set_sick_days$/],
   [/メモ|感想/,/^add_workout_note$/],
-  [/セット|\d+\s*回|kg|キロ|種目|筋トレ|トレーニング|ランニング|ジョギング|ウォーキング|有酸素/,/^log_workout$/],
+  [/セット|\d+\s*回|kg|キロ|種目|筋トレ|トレーニング|ランニング|ジョギング|ウォーキング|有酸素/,/^(log|edit|delete)_workout$/],
 ];
 var LH_CLAIM_RE=/(記録|登録|追加|保存|入力|反映)を?(し(ました|ておきました|ときました|といた)|済み|完了)|(入れ|つけ|書き込み)(ました|ておきました|といた)|覚えて?(おき)?ました|メモしました|(メモ|記録)に?を?残し(ました|ておきました)|方針[^。！？!?\n]*(にしました|に変えました|を変えました|を決めました|を更新しました)/;
 var LH_CLAIM_SKIP=/前回|先週|先月|これまで|以前|過去|自己ベスト|最高記録|か[？?]|ましょう|てください|でしょう|アプリのメモ/;
+// v2.158.0: 「直した」「消した」は、直すツール・消すツールを本当に使った時だけ（追加しただけで「直しました」と書くのを止める）
+var LH_FIXED_RE=/(直し|変え|変更し|修正し|訂正し|更新し|置き換え|書き換え|差し替え)(て(記録|保存|登録)し)?(ました|ておきました|ときました|といた)(?!よ?ね|か)/;
+var LH_DELED_RE=/(消し|削除し|取り消し)(ました|ておきました|ときました|といた)(?!よ?ね|か)/;
+var LH_FIX_TOOL=/^(edit_|update_|set_|save_|complete_|achieve_|delete_|forget_memory$|log_sleep$|log_health$|rate_tip$)/,LH_DEL_TOOL=/^(delete_|edit_|forget_memory$|update_fridge$|set_|save_)/;
+function lhAiFixClaim(x){return LH_DELED_RE.test(x)?'del':LH_FIXED_RE.test(x)?'fix':'';}
+// 実際にしたことだけを言う文
+function lhAiFixTruth(acts){return acts&&acts.length?acts.map(a=>String(a.s||'').replace(/。?$/,'。')).join(''):'まだ記録は変えていません。どの記録を直すか教えてください。';}
 // 返事の中で「記録した」と言っているのに、合うツールを使っていない文を返す（なければ ''）
 function lhAiClaimMiss(fin,names){
   names=names||[];
   const S=String(fin||'').replace(/（アプリのメモ[^）]*）/g,'').match(/[^。！？!?\n]+[。！？!?]?/g)||[];
   for(const x of S){
-    if(!LH_CLAIM_RE.test(x)||LH_CLAIM_SKIP.test(x))continue;
+    if(LH_CLAIM_SKIP.test(x))continue;
+    const fx=lhAiFixClaim(x);
+    if(fx&&!names.some(n=>(fx==='del'?LH_DEL_TOOL:LH_FIX_TOOL).test(n)))return x.trim();
+    if(fx||!LH_CLAIM_RE.test(x))continue;
     const k=LH_CLAIM_KIND.find(([re])=>re.test(x));
     if(k?!names.some(n=>k[1].test(n)):!names.some(n=>LH_WRITE_RE.test(n)))return x.trim();
   }
   return '';
 }
-function lhAiClaimRedoText(x){return `（アプリの点検）今の答えの「${String(x).slice(0,40)}」について: この回ではツールを使っていないので、アプリには何も記録されていません。本人が記録を頼んでいるなら、今すぐ合うツールを使って記録してください（使えば確認の画面が出ます）。記録しないなら「記録しました」とは書かずに答え直してください。点検のことや、おわびは書かない。`;}
+function lhAiClaimRedoText(x){const fx=lhAiFixClaim(x);if(fx)return `（アプリの点検）今の答えの「${String(x).slice(0,40)}」について: この回では${fx==='del'?'消す':'直す'}ツールを使っていないので、前の記録はそのまま残っています。本人が頼んでいるなら、今すぐ${fx==='del'?' delete_meal・delete_workout など':' edit_meal・edit_workout など'}の合うツールを、【ユーザーのデータ】の [id:…] で使ってください（使えば確認の画面が出ます）。どの記録か決められない時は、1つだけ聞いてください。使わないなら「${fx==='del'?'消しました':'直しました'}」とは書かない。点検のことや、おわびは書かない。`;return `（アプリの点検）今の答えの「${String(x).slice(0,40)}」について: この回ではツールを使っていないので、アプリには何も記録されていません。本人が記録を頼んでいるなら、今すぐ合うツールを使って記録してください（使えば確認の画面が出ます）。記録しないなら「記録しました」とは書かずに答え直してください。点検のことや、おわびは書かない。`;}
 // 会話の履歴に、その返事で実際に何を記録したかの印をつける（acts がある返事だけ。前の版の返事にはつけない）
 function lhAiActNote(m){
   if(!m||m.role!=='assistant'||!Array.isArray(m.acts))return '';
@@ -11056,7 +11354,9 @@ function lhActSee(k){
     {name:'delete_task',description:'タスクを削除する',input_schema:{type:'object',properties:{task_id:{type:'string',description:'タスクのID（コンテキストの[id:...]）'}},required:['task_id']}},
     {name:'set_policy',description:'本人と合意した方針を「AIの方針」の画面に残す。本人が方針を変えたいと言い、あなたの案に本人が合意した時だけ使う（合意の前に使わない）。area: train=トレーニング sleep=睡眠 food=食事。text は決めた方針を1〜2文（60字ほど）。決めた方針をやめる時は空',input_schema:{type:'object',properties:{area:{type:'string',enum:['train','sleep','food']},text:{type:'string'}},required:['area','text']}},
     {name:'add_workout_note',description:'種目の感想・体感のメモを残す。本人がトレーニングの感想（軽かった・重かった・効いた・フォームが崩れた・どこかが痛かった など）を話した時に使う。次にその種目をする時に本人に見せ、重さの提案にも使う',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},name:{type:'string',description:'種目名'},feel:{type:'array',items:{type:'string',enum:['light','heavy','good','form','pain']},description:'light=軽かった heavy=重かった good=効いた form=フォームが崩れた pain=痛みがあった'},note:{type:'string',description:'本人の言葉をそのまま短く（60字まで）'}},required:['name']}},
-    {name:'log_workout',description:'筋トレ・運動を記録する。ユーザーが今日やったトレーニングを報告・口頭で教えてくれた時に代わりに記録する',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},name:{type:'string',description:'種目名（例: ベンチプレス、スクワット、ランニング）'},category:{type:'string',enum:['weight','bodyweight','cardio','stretch'],description:'weight=ウエイト, bodyweight=自重, cardio=有酸素, stretch=ストレッチ'},sets:{type:'array',description:'セット情報の配列',items:{type:'object',properties:{w:{type:'number',description:'重量(kg) ウエイト種目のみ'},r:{type:'number',description:'回数 ウエイト・自重種目のみ'},time:{type:'number',description:'時間(分) 有酸素のみ'},distance:{type:'number',description:'距離(km) 有酸素のみ'},speed:{type:'number',description:'時速(km/h) 有酸素のみ'},incline:{type:'number',description:'傾斜(%) ランニングマシンのみ'}}}}},required:['name','category','sets']}},
+    {name:'log_workout',description:'筋トレ・運動を新しく足す（前の記録の言い直しは edit_workout、消すのは delete_workout）。ユーザーが今日やったトレーニングを報告・口頭で教えてくれた時に代わりに記録する',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},name:{type:'string',description:'種目名（例: ベンチプレス、スクワット、ランニング）'},category:{type:'string',enum:['weight','bodyweight','cardio','stretch'],description:'weight=ウエイト, bodyweight=自重, cardio=有酸素, stretch=ストレッチ'},sets:{type:'array',description:'セット情報の配列',items:{type:'object',properties:{w:{type:'number',description:'重量(kg) ウエイト種目のみ'},r:{type:'number',description:'回数 ウエイト・自重種目のみ'},time:{type:'number',description:'時間(分) 有酸素のみ'},distance:{type:'number',description:'距離(km) 有酸素のみ'},speed:{type:'number',description:'時速(km/h) 有酸素のみ'},incline:{type:'number',description:'傾斜(%) ランニングマシンのみ'}}}}},required:['name','category','sets']}},
+    {name:'edit_workout',description:'記録ずみの筋トレを直す（置き換える）。「70kgの間違い」「8回だった」「ベンチじゃなくてダンベルプレス」など、前の記録の言い直しの時に使う（log_workout で足すとセットが増える）',input_schema:{type:'object',properties:{date:{type:'string',description:'YYYY-MM-DD 省略時は今日'},name:{type:'string',description:'記録に入っている種目名（【筋トレ履歴】のとおり）'},new_name:{type:'string',description:'種目名を直す時だけ'},sets:{type:'array',description:'直したあとの全部のセット（変わらないセットも書く）。種目名だけ直す時は書かない',items:{type:'object',properties:{w:{type:'number',description:'重量(kg)'},r:{type:'number',description:'回数'},time:{type:'number',description:'時間(分)'},distance:{type:'number'},speed:{type:'number'},incline:{type:'number'}}}}},required:['name']}},
+    {name:'delete_workout',description:'記録ずみの筋トレを消す。「消して」「二重になってる」「それはやってない」の時に使う',input_schema:{type:'object',properties:{date:{type:'string',description:'YYYY-MM-DD 省略時は今日'},name:{type:'string',description:'記録に入っている種目名'},set_no:{type:'number',description:'1セットだけ消す時の番号（1から）。種目ごと消す時は書かない'}},required:['name']}},
     {name:'update_goal_progress',description:'目標の進捗（達成率）を更新する',input_schema:{type:'object',properties:{goal_id:{type:'string',description:'目標のID（コンテキストの[id:...]）'},progress:{type:'number',description:'進捗 0〜100(%)'}},required:['goal_id','progress']}},
     {name:'achieve_goal',description:'目標を達成済みにする',input_schema:{type:'object',properties:{goal_id:{type:'string',description:'目標のID（コンテキストの[id:...]）'}},required:['goal_id']}},
     {name:'edit_goal',description:'目標を編集する。変更したいフィールドだけ指定する',input_schema:{type:'object',properties:{goal_id:{type:'string',description:'目標のID（コンテキストの[id:...]）'},title:{type:'string'},level:{type:'string',enum:['high','mid','low'],description:'重要度'},due:{type:'string',description:'YYYY-MM-DD、期限を消すなら空文字'}},required:['goal_id']}},
@@ -11065,7 +11365,9 @@ function lhActSee(k){
     {name:'set_kitchen',description:'キッチンの調理器具（ある・ない）、コンロの口数、常備の調味料を登録する。本人が「うちは電子レンジしかない」「コンロは1口」「ごま油はある」「みりんは切らしてる」と話した時に使う（remember では保存しない）',input_schema:{type:'object',properties:{have:{type:'array',description:'ある調理器具。次の中にあればその名前で: '+lhKtTools().join('、'),items:{type:'string'}},not:{type:'array',description:'ないと言われた調理器具',items:{type:'string'}},stove:{type:'integer',description:'コンロの口数（言われた時だけ）'},seasonings:{type:'array',description:'常備している調味料',items:{type:'string'}},seasonings_not:{type:'array',description:'ない・切らしたと言われた調味料',items:{type:'string'}}}}},
     {name:'set_rest_day',description:'今日を「今日は休み」と記録する・取り消す。本人が「今日はジム休む」「今日は休みにする」と言った時に使う（体調が悪い時は set_sick_days）',input_schema:{type:'object',properties:{on:{type:'boolean',description:'true=休みにする／false=取り消す'}},required:['on']}},
     {name:'log_sleep',description:'睡眠を記録する。寝た時刻・起きた時刻を話した時、「今から寝る」と言った時に使う。まちがいを直す時も使う（同じ夜の記録を書きかえる）',input_schema:{type:'object',properties:{date:{type:'string',description:'寝た夜の日付（YYYY-MM-DD）。12/10の夜に寝て12/11の朝に起きたら12/10。夜中の1時に寝た時も前の日'},bedtime:{type:'string',description:'就寝時刻（HH:MM）省略可'},wake_time:{type:'string',description:'起床時刻（HH:MM）省略可'}},required:['date']}},
-    {name:'log_meal',description:'食事を記録する。朝食・昼食・夕食・間食を記録できる。ユーザーが食べたものを教えてくれた時に使う。カロリーや栄養素は推定値でOK',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},meal_type:{type:'string',enum:['breakfast','lunch','dinner','snack'],description:'朝食=breakfast, 昼食=lunch, 夕食=dinner, 間食=snack'},items:{type:'array',description:'食事アイテムの配列',items:{type:'object',properties:{name:{type:'string',description:'食べたものの名前'},kcal:{type:'number',description:'カロリー（kcal）推定値でOK'},protein:{type:'number',description:'タンパク質（g）推定値でOK'},carbs:{type:'number',description:'炭水化物（g）推定値でOK'},fat:{type:'number',description:'脂質（g）推定値でOK'},nut:{type:'array',description:'【記録する栄養素】に書いた栄養素を全部、推定値で（v2.147.0）',items:{type:'object',properties:{name:{type:'string',description:'栄養素の名前（【記録する栄養素】のとおり）'},value:{type:'number',description:'その単位での量'}},required:['name','value']}}},required:['name','kcal','nut']}}},required:['meal_type','items']}},
+    {name:'log_meal',description:'食事を新しく足す。朝食・昼食・夕食・間食を記録できる。新しく食べたものを教えてくれた時だけ使う（前の記録の言い直し・訂正は edit_meal、消すのは delete_meal。log_meal で直すと二重になる）。カロリーや栄養素は推定値でOK（店の名前が分かる時は shop と menu も書く。公式の値があればアプリがそれで保存する）',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},meal_type:{type:'string',enum:['breakfast','lunch','dinner','snack'],description:'朝食=breakfast, 昼食=lunch, 夕食=dinner, 間食=snack'},items:{type:'array',description:'食事アイテムの配列',items:{type:'object',properties:{name:{type:'string',description:'食べたものの名前'},kcal:{type:'number',description:'カロリー（kcal）推定値でOK'},protein:{type:'number',description:'タンパク質（g）推定値でOK'},carbs:{type:'number',description:'炭水化物（g）推定値でOK'},fat:{type:'number',description:'脂質（g）推定値でOK'},nut:{type:'array',description:'【記録する栄養素】に書いた栄養素を全部、推定値で（v2.147.0）',items:{type:'object',properties:{name:{type:'string',description:'栄養素の名前（【記録する栄養素】のとおり）'},value:{type:'number',description:'その単位での量'}},required:['name','value']}},shop:{type:'string',description:'店・チェーンの名前（外食・テイクアウト・コンビニで、本人の話から分かる時だけ。例: 鎌倉パスタ）。書くとアプリが公式の栄養成分を調べて、その値で保存する'},menu:{type:'string',description:'shop を書いた時の、メニューの名前（店名・量・サイズは入れない）'},size:{type:'string',description:'shop を書いた時のサイズ（通常・大盛・Mサイズなど。本人が言った時だけ。分からないと言われたら 不明）'},portion:{type:'number',description:'食べた割合。1人前で1、半分で0.5（shop を書いた時だけ）'}},required:['name','kcal','nut']}}},required:['meal_type','items']}},
+    {name:'edit_meal',description:'記録ずみの食事を直す（置き換える。件数は増えない）。「ピザはマルゲリータ」「〇〇の間違い」「〇〇に直して」「半分しか食べてない」「それは夕食」など、前の記録の言い直しの時に使う。meal_id は【食事記録】の [id:…]。どの記録のことか決められない時は、使わずに聞く',input_schema:{type:'object',properties:{meal_id:{type:'string',description:'直す食事のID（【食事記録】の [id:…]）'},kind:{type:'string',enum:['detail','amount','swap','move'],description:'detail=同じ物の種類や呼び方が分かっただけ（ピザ→マルゲリータ。量とカロリーは残る）／amount=量を直す（times か kcal）／swap=ちがう食べ物だった（kcal と nut も書く）／move=日付や朝昼夕を直す'},name:{type:'string',description:'直したあとの名前'},times:{type:'number',description:'amount の時: 今の記録の何倍か（半分なら0.5、2倍なら2）'},kcal:{type:'number',description:'swap の時は必ず。amount で本人がカロリーを言った時も'},nut:{type:'array',description:'swap の時: 【記録する栄養素】を全部、推定値で',items:{type:'object',properties:{name:{type:'string'},value:{type:'number'}},required:['name','value']}},meal_type:{type:'string',enum:['breakfast','lunch','dinner','snack'],description:'move の時'},date:{type:'string',description:'move の時 YYYY-MM-DD'},shop:{type:'string',description:'店・チェーンの名前（外食・テイクアウト・コンビニで、本人の話から分かる時だけ。例: 鎌倉パスタ）。書くとアプリが公式の栄養成分を調べて、その値で保存する'},menu:{type:'string',description:'shop を書いた時の、メニューの名前（店名・量・サイズは入れない）'},size:{type:'string',description:'shop を書いた時のサイズ（通常・大盛・Mサイズなど。本人が言った時だけ。分からないと言われたら 不明）'},portion:{type:'number',description:'食べた割合。1人前で1、半分で0.5（shop を書いた時だけ）'}},required:['meal_id','kind']}},
+    {name:'delete_meal',description:'記録ずみの食事を消す。「消して」「消せてない」「二重になってる」「それは食べてない」の時に使う。meal_ids は【食事記録】の [id:…]',input_schema:{type:'object',properties:{meal_ids:{type:'array',items:{type:'string'},description:'消す食事のID'}},required:['meal_ids']}},
     {name:'log_health',description:'健康データを記録する。体重・体脂肪率・歩数・心拍数・水分摂取量など。ユーザーが測定値を話してくれた時に使う',input_schema:{type:'object',properties:{date:{type:'string',description:'日付（YYYY-MM-DD）省略時は今日'},weight:{type:'number',description:'体重(kg)'},body_fat:{type:'number',description:'体脂肪率(%)'},steps:{type:'number',description:'歩数'},heart_rate:{type:'number',description:'心拍数(bpm)'},systolic:{type:'number',description:'血圧 収縮期(mmHg)'},diastolic:{type:'number',description:'血圧 拡張期(mmHg)'},water:{type:'number',description:'水分摂取量(ml)'}},required:['date']}},
     {name:'suggest_recipes',description:'手元の食材からおすすめのメニューを3つ提案し、レシピ動画も表示する。ユーザーが冷蔵庫にある食材・余っている食材を伝えて、何を作るか迷っている時に使う。アレルギーと苦手な食材は自動で除外される',input_schema:{type:'object',properties:{ingredients:{type:'string',description:'手元の食材（例: "鶏むね肉、卵、ブロッコリー"）'},max_minutes:{type:'number',description:'調理時間の上限（分）。指定がなければ省略'}},required:['ingredients']}},
     {name:'search_videos',description:'筋トレ・トレーニング関連のYouTube動画を検索する。ユーザーが種目のやり方・フォーム・メニューを知りたい時や、動画を見たい時に使う',input_schema:{type:'object',properties:{query:{type:'string',description:'検索キーワード（例: "ベンチプレス フォーム", "スクワット 初心者"）'},max_results:{type:'number',description:'取得件数（1〜5、デフォルト3）'}},required:['query']}},
@@ -11354,7 +11656,7 @@ function lhActSee(k){
     // 食事記録（過去7日間）
     const mealTypeLabel={breakfast:'朝食',lunch:'昼食',dinner:'夕食',snack:'間食'};
     const mealDayLines=[];
-    for(let i=0;i<7;i++){const d=new Date(todayD);d.setDate(d.getDate()-i);const ds=fmt(d);const dm=db.meals?.[ds]||{};const lines=Object.entries(mealTypeLabel).map(([k,label])=>{const items=(dm[k]||[]);if(!items.length)return null;const totalKcal=items.reduce((s,it)=>s+(it.kcal||0),0);return `  ${label}: ${items.map(it=>it.name+(it.kcal?`(${it.kcal}kcal)`:'')).join('、')}${totalKcal?' 合計'+totalKcal+'kcal':''}`;}).filter(Boolean);if(lines.length){const _sc=typeof lhMealScore==='function'?lhMealScore(ds):null;mealDayLines.push(`[${ds}（${['日','月','火','水','木','金','土'][d.getDay()]}${i===0?'・今日':i===1?'・昨日':''}）${_sc?` 点数${_sc.score}`:''}]\n${lines.join('\n')}`);}}
+    for(let i=0;i<7;i++){const d=new Date(todayD);d.setDate(d.getDate()-i);const ds=fmt(d);const dm=db.meals?.[ds]||{};const lines=Object.entries(mealTypeLabel).map(([k,label])=>{const items=(dm[k]||[]);if(!items.length)return null;const totalKcal=items.reduce((s,it)=>s+(it.kcal||0),0);return `  ${label}: ${items.map(lhMealCtx).join('、')}${totalKcal?' 合計'+totalKcal+'kcal':''}`;}).filter(Boolean);if(lines.length){const _sc=typeof lhMealScore==='function'?lhMealScore(ds):null;mealDayLines.push(`[${ds}（${['日','月','火','水','木','金','土'][d.getDay()]}${i===0?'・今日':i===1?'・昨日':''}）${_sc?` 点数${_sc.score}`:''}]\n${lines.join('\n')}`);}}
     const mealStats=(mealDayLines.length?mealDayLines.join('\n'):'記録なし')+'\n'+lhNutText(); // v2.147.0 気にする栄養素
     // 健康データ（今日）
     const todayHealth=db.health?.[today]||{};
@@ -11523,17 +11825,18 @@ function lhActSee(k){
       if(!db.meals)db.meals={};
       if(!db.meals[date])db.meals[date]={breakfast:[],lunch:[],dinner:[],snack:[]};
       ['breakfast','lunch','dinner','snack'].forEach(k=>{if(!db.meals[date][k])db.meals[date][k]=[];});
-      const items=(input.items||[]).map(item=>{
-        const nutVals=lhNutFromAi(item); // v2.147.0 登録した栄養素を全部
-        return {id:UID(),name:item.name,kcal:item.kcal||0,nutrients:nutVals};
-      });
+      const items=(input.items||[]).map(lhOffMeal); // v2.158.0: 公式の値があればそれで、なければ推定で
       db.meals[date][mt].push(...items);
       save(db);lhNutFillDay(date,mt); // v2.147.0 AI が入れ忘れた栄養素を埋める
       if(typeof renderMeals==='function')renderMeals();
       const tl={breakfast:'朝食',lunch:'昼食',dinner:'夕食',snack:'間食'};
       const totalKcal=items.reduce((s,i)=>s+(i.kcal||0),0);
-      return `${tl[mt]||mt}を記録しました（${date}）: ${items.map(i=>i.name+(i.kcal?`(${i.kcal}kcal)`:'')).join('、')}${totalKcal?' 合計'+totalKcal+'kcal':''}`;
+      return `${tl[mt]||mt}を記録しました（${date}）: ${items.map(lhMealItemTxt).join('、')}${totalKcal?' 合計'+totalKcal+'kcal':''} [id:${items.map(i=>i.id).join(',')}]`;
     }
+    if(name==='edit_meal')return lhMealEdit(input,lhOffOf(input),window._lhUserText); // v2.158.0
+    if(name==='delete_meal')return lhMealDelete(input);
+    if(name==='edit_workout')return lhWoEdit(input);
+    if(name==='delete_workout')return lhWoDelete(input);
     if(name==='log_health'){
       const date=input.date||todayStr();
       if(!db.health)db.health={};
@@ -11612,7 +11915,7 @@ function lhActSee(k){
     return `不明なツール: ${name}`;
   }
   function showToolConfirm(toolUseBlocks){
-    const TLABEL={add_event:'📅 予定を追加',add_task:'✅ タスクを追加',complete_task:'☑ タスクを完了',add_goal:'🎯 目標を追加',award_event_xp:'⭐ 予定にXPを付与',award_xp:'🌟 体験にXPを付与',edit_event:'✏️ 予定を編集',delete_event:'🗑 予定を削除',edit_task:'✏️ タスクを編集',delete_task:'🗑 タスクを削除',log_workout:'💪 筋トレを記録',update_goal_progress:'📊 目標進捗を更新',achieve_goal:'🏆 目標を達成済みに',edit_goal:'✏️ 目標を編集',set_sick_days:'🤒 体調が悪い日を記録',log_sleep:'💤 睡眠を記録',log_meal:'🍱 食事を記録',log_health:'❤️ 健康データを記録',search_videos:'🎬 動画を検索',save_training_plan:'📋 トレーニングメニューを保存'};
+    const TLABEL={add_event:'📅 予定を追加',add_task:'✅ タスクを追加',complete_task:'☑ タスクを完了',add_goal:'🎯 目標を追加',award_event_xp:'⭐ 予定にXPを付与',award_xp:'🌟 体験にXPを付与',edit_event:'✏️ 予定を編集',delete_event:'🗑 予定を削除',edit_task:'✏️ タスクを編集',delete_task:'🗑 タスクを削除',log_workout:'💪 筋トレを記録',update_goal_progress:'📊 目標進捗を更新',achieve_goal:'🏆 目標を達成済みに',edit_goal:'✏️ 目標を編集',set_sick_days:'🤒 体調が悪い日を記録',log_sleep:'💤 睡眠を記録',log_meal:'🍱 食事を追加',edit_meal:'✏️ 食事の記録を直す',delete_meal:'🗑 食事の記録を消す',edit_workout:'✏️ 筋トレの記録を直す',delete_workout:'🗑 筋トレの記録を消す',log_health:'❤️ 健康データを記録',search_videos:'🎬 動画を検索',save_training_plan:'📋 トレーニングメニューを保存'};
     return new Promise(resolve=>{
       const wrap=document.getElementById('ai-messages');
       const div=document.createElement('div');div.className='ai-msg ai';
@@ -11620,6 +11923,8 @@ function lhActSee(k){
       for(const tool of toolUseBlocks){
         txt+=`【${TLABEL[tool.name]||tool.name}】\n`;
         const i=tool.input;
+        if(/^(edit|delete)_meal$/.test(tool.name)){txt+=lhMealFixConfirm(tool,lhOffOf(i),window._lhUserText)+'\n';continue;} // v2.158.0: 何が何に変わるかを出す
+        if(/^(edit|delete)_workout$/.test(tool.name)){txt+=lhWoFixConfirm(tool)+'\n';continue;}
         if(i.title)txt+=`・${i.title}\n`;
         if(tool.name==='log_sleep'){txt+=lhSleepConfirmText(i)+'\n';continue;} // v2.145.0: どの夜の記録か・書きかえかを出す
         if(i.date)txt+=`・日付: ${/^\d{4}-\d{2}-\d{2}$/.test(i.date)?_atMD(i.date)+(i.date===todayStr()?' 今日':i.date===_atAdd(todayStr(),-1)?' 昨日':''):i.date}\n`;
@@ -11642,7 +11947,7 @@ function lhActSee(k){
         if(i.bedtime)txt+=`・就寝: ${i.bedtime}\n`;
         if(i.wake_time)txt+=`・起床: ${i.wake_time}\n`;
         if(i.meal_type){const ml={breakfast:'朝食',lunch:'昼食',dinner:'夕食',snack:'間食'};txt+=`・食事タイプ: ${ml[i.meal_type]||i.meal_type}\n`;}
-        if(i.items&&i.items.length)txt+=`・内容: ${i.items.map(it=>it.name+(it.kcal?`(${it.kcal}kcal)`:'')).join('、')}\n`;
+        if(i.items&&i.items.length)txt+=`・内容: ${i.items.map(lhOffTxt).join('、')}\n`;if(i.meal_type){const had=((db.meals||{})[i.date||todayStr()]||{})[i.meal_type]||[];if(had.length)txt+=`・今ある記録に足します（今: ${had.map(lhMealItemTxt).join('、')}）\n`;}
         if(i.weight!=null)txt+=`・体重: ${i.weight}kg\n`;
         if(i.body_fat!=null)txt+=`・体脂肪率: ${i.body_fat}%\n`;
         if(i.steps!=null)txt+=`・歩数: ${i.steps}歩\n`;
@@ -11748,7 +12053,8 @@ function lhActSee(k){
         // v2.139.0: ツールと一緒に書いた答えの文を取っておく（ツールのあとの返事が空だと「応答を取得できませんでした」になっていた）
         document.querySelectorAll('.ai-sick-card[data-now]').forEach(x=>{delete x.dataset.now;});
         let preText='';const usedTools=[];let redo=false; // v2.153.0: 点検で落ちたら1回だけ書き直し
-        const acts=[],snap={};_lhTurnActs={acts,snap};let claimRedo=false;window._lhClaimMiss=''; // v2.155.0: 実際に記録したもの・取り消し用の控え・「記録しました」の点検
+        const guard={},acts=[],snap={};_lhTurnActs={acts,snap}; // v2.158.0 guard: 言い直しの見張り
+        let claimRedo=false;window._lhClaimMiss=''; // v2.155.0: 実際に記録したもの・取り消し用の控え・「記録しました」の点検
         while(true){
           const res=await fetch(workerUrl,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify(reqBody)});
           if(!res.ok)throw new Error('HTTP '+res.status);
@@ -11775,25 +12081,35 @@ function lhActSee(k){
             {const tx=(data.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n').trim();if(tx)preText=(preText?preText+'\n\n':'')+tx;toolUseBlocks.forEach(t=>usedTools.push(t.name));}
             if(toolUseBlocks.some(t=>t.name==='save_training_plan'))window._lhSavedPlan=true;
             // v2.116.0: 記録・追加・消す・書き換える・完了は確認する。メニューの保存・冷蔵庫・検索はすぐ実行
-            const needConfirm=toolUseBlocks.filter(t=>/^(delete_|edit_|log_|add_)|^(complete_task|achieve_goal)$/.test(t.name));
+            // v2.158.0: ①言い直しなのに足そうとしたら止める ②店の名前があれば公式の栄養成分を先に調べる（確認の画面に公式の値を出す）
+            const blocked={},runAs={};
+            for(const t of toolUseBlocks){
+              const g=lhFixGuard(t,text,guard);
+              if(g&&g.block){blocked[t.id]=g.block;continue;}
+              const u=g&&g.swap?Object.assign({id:t.id},g.swap):t;runAs[t.id]=u;
+              const ask=await lhOffPrep(u,()=>{thinkingEl.innerHTML='<div class="ran-inline-state"><img class="ran-inline-img" src="assets/characters/Ran_thinking.png" onerror="this.style.display=\'none\'"><span class="ran-inline-label">公式の栄養成分を調べています…</span></div>';});
+              if(ask)blocked[t.id]=ask;
+            }
+            const live=toolUseBlocks.filter(t=>!blocked[t.id]).map(t=>runAs[t.id]);
+            const needConfirm=live.filter(t=>/^(delete_|edit_|log_|add_)|^(complete_task|achieve_goal)$/.test(t.name));
             let confirmed=true;
             if(needConfirm.length){thinkingEl.textContent='確認が必要です';thinkingEl.className='ai-msg ai';confirmed=await showToolConfirm(needConfirm);}
-            const autoT=toolUseBlocks.filter(t=>!needConfirm.includes(t)&&!/^(search_videos|suggest_recipes|set_sick_days|get_day_records|set_policy)$/.test(t.name));
+            const autoT=live.filter(t=>!needConfirm.includes(t)&&!/^(search_videos|suggest_recipes|set_sick_days|get_day_records|set_policy)$/.test(t.name));
             if(autoT.length){const AL={set_equipment:'🏢 器具を登録',set_kitchen:'🍳 キッチンを登録',rate_tip:'💡 コツの感想を記録',remember:'🧠 覚えました',update_memory:'🧠 書き換えました',forget_memory:'🧠 消しました',add_event:'📅 予定を追加',add_task:'✅ タスクを追加',add_goal:'🎯 目標を追加',award_event_xp:'⭐ XPを付与',award_xp:'🌟 XPを付与',log_workout:'💪 筋トレを記録',update_goal_progress:'📊 目標の進み具合を更新',set_rest_day:'「今日は休み」を記録',log_sleep:'💤 睡眠を記録',log_meal:'🍱 食事を記録',log_health:'❤️ 体のデータを記録',save_training_plan:'📋 トレーニングメニューを保存',save_meal_plan:'🍽 食事メニューを保存',update_fridge:'🧊 冷蔵庫を更新'};const n=document.createElement('div');n.className='ai-msg ai ai-done-note';n.textContent=autoT.map(t=>AL[t.name]||t.name).join('・')+'しました';thinkingEl.before(n);}
             thinkingEl.innerHTML='<div class="ran-inline-state"><img class="ran-inline-img" src="assets/characters/Ran_thinking.png" onerror="this.style.display=\'none\'"><span class="ran-inline-label">考え中…</span></div>';thinkingEl.className='ai-msg ai thinking';
             const run=t=>confirmed||!needConfirm.includes(t);
-            toolUseBlocks.filter(run).forEach(t=>(LH_ACT_KEYS[t.name]||[]).forEach(k=>{if(!(k in snap))snap[k]=JSON.stringify(db[k]===undefined?null:db[k]);}));
-            const toolResults=await Promise.all(toolUseBlocks.map(async tool=>{const r=run(tool),c=r?await executeTool(tool.name,tool.input):'ユーザーがキャンセルしました';if(r&&LH_WRITE_RE.test(tool.name)&&!/見つかりませんでした|使えません|できませんでした/.test(String(c)))acts.push({k:tool.name,s:String(c).slice(0,140)});return {type:'tool_result',tool_use_id:tool.id,content:c};}));
+            live.filter(run).forEach(t=>(LH_ACT_KEYS[t.name]||[]).forEach(k=>{if(!(k in snap))snap[k]=JSON.stringify(db[k]===undefined?null:db[k]);}));
+            const toolResults=await Promise.all(toolUseBlocks.map(async t0=>{if(blocked[t0.id])return {type:'tool_result',tool_use_id:t0.id,content:blocked[t0.id]};const tool=runAs[t0.id],r=run(tool),c=r?await executeTool(tool.name,tool.input):'ユーザーがキャンセルしました';if(r&&LH_WRITE_RE.test(tool.name)&&!/見つかりませんでした|使えません|できませんでした|ありませんでした/.test(String(c)))acts.push({k:tool.name,s:String(c).replace(/ ?\[id:[^\]]*\]/g,'').slice(0,160)});return {type:'tool_result',tool_use_id:tool.id,content:c};}));
             if(toolUseBlocks.some(t=>t.name==='set_sick_days')){thinkingEl.parentNode.querySelectorAll('.ai-sick-card[data-now]').forEach(x=>x.remove());const sc=lhSickCard();sc.dataset.now='1';thinkingEl.before(sc);} // v2.150.0: 記録した結果と［直す］を見せる
             // v2.145.0: キャンセルされたら、理由を推測せずに聞くだけ
             if(!confirmed){reply='記録はしていません。どこを直しますか？';break;}
             apiMessages.push({role:'user',content:toolResults});
             reqBody.messages=apiMessages;reqBody.lh_feature='chat_tool'; // v2.103.0: 同じ質問の中のツールの続きは回数に数えない
           } else {
-            const fin=(data.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n').trim();
-            const miss=fin&&typeof lhAiClaimMiss==='function'?lhAiClaimMiss(fin,usedTools):''; // v2.155.0: 記録していないのに「記録しました」
+            let fin=(data.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n').trim();
+            const miss=fin&&typeof lhAiClaimMiss==='function'?lhAiClaimMiss(fin,acts.map(a=>a.k)):''; // v2.155.0: 記録していないのに「記録しました」
             if(miss&&!claimRedo){claimRedo=true;apiMessages.push({role:'assistant',content:[{type:'text',text:fin}]});apiMessages.push({role:'user',content:lhAiClaimRedoText(miss)});reqBody.messages=apiMessages;reqBody.lh_feature='chat_tool';delete reqBody.tool_choice;continue;}
-            window._lhClaimMiss=miss;
+            window._lhClaimMiss=miss;if(miss&&lhAiFixClaim(miss)){fin=fin.replace(miss,lhAiFixTruth(acts));window._lhClaimMiss='';} // v2.158.0: 作り直しても「直した・消した」が本当でない時は、実際にしたことに書きかえる
             const iss=!redo&&fin&&!usedTools.some(n=>/^save_/.test(n))&&typeof lhAiIssues==='function'?lhAiIssues(fin,text):[];
             if(iss.length){redo=true;apiMessages.push({role:'assistant',content:[{type:'text',text:fin}]});apiMessages.push({role:'user',content:lhAiRedoText(iss)});reqBody.messages=apiMessages;reqBody.lh_feature='chat_tool';reqBody.tool_choice={type:'none'};continue;}
             reply=lhAiFinish(preText,fin,usedTools,text)||(usedTools.length?lhToolDoneText(usedTools):'応答を取得できませんでした'); // v2.145.0: 点検してから出す
@@ -11829,7 +12145,7 @@ function lhActSee(k){
     const val=k=>JSON.stringify(db[k]===undefined?null:db[k]);
     const keys=snap?Object.keys(snap):[],after=Object.fromEntries(keys.map(k=>[k,val(k)]));
     const d=document.createElement('div');d.className='ai-act-card';
-    d.innerHTML=`<div class="ai-act-h">✓ アプリに記録しました</div>${L.map(a=>`<div class="ai-act-l">${safeHtml(String(a.s||'').replace(/を(記録|追加|更新)しました/,'').replace(/^(.{90}).+$/,'$1…'))}</div>`).join('')}<div class="ai-act-b"><button type="button" data-a="see">見る</button>${keys.length?'<button type="button" data-a="undo">取り消す</button>':''}</div>`;
+    d.innerHTML=`<div class="ai-act-h">${L.every(a=>/^delete_/.test(a.k))?'✓ 記録を消しました':L.every(a=>/^(edit|delete)_/.test(a.k))?'✓ 記録を直しました':'✓ アプリに記録しました'}</div>${L.map(a=>`<div class="ai-act-l">${safeHtml(String(a.s||'').replace(/を(記録|追加|更新)しました/,'').replace(/^(.{90}).+$/,'$1…'))}</div>`).join('')}<div class="ai-act-b"><button type="button" data-a="see">見る</button>${keys.length?'<button type="button" data-a="undo">取り消す</button>':''}</div>`;
     d.addEventListener('click',e=>{
       const b=e.target.closest('button');if(!b)return;
       if(b.dataset.a==='see'){lhActSee(L[0].k);return;}
@@ -11850,7 +12166,7 @@ function lhActSee(k){
   }
   // v2.139.0: 答えの文がなくツールだけ使った時の一言
   function lhToolDoneText(names){
-    const m={save_training_plan:'今日のメニューを入れ替えました。',save_meal_plan:'食事のメニューを入れました。',remember:'覚えておきました。',log_workout:'筋トレを記録しました。',log_meal:'食事を記録しました。',log_sleep:'睡眠を記録しました。',log_health:'体のデータを記録しました。',set_sick_days:'体調の記録をしました。',set_rest_day:'今日は休み、で記録しました。',set_equipment:'器具を登録しました。',rate_tip:'コツの感想を記録しました。'};
+    const m={save_training_plan:'今日のメニューを入れ替えました。',save_meal_plan:'食事のメニューを入れました。',remember:'覚えておきました。',log_workout:'筋トレを記録しました。',log_meal:'食事を記録しました。',edit_meal:'食事の記録を直しました。',delete_meal:'食事の記録を消しました。',edit_workout:'筋トレの記録を直しました。',delete_workout:'筋トレの記録を消しました。',log_sleep:'睡眠を記録しました。',log_health:'体のデータを記録しました。',set_sick_days:'体調の記録をしました。',set_rest_day:'今日は休み、で記録しました。',set_equipment:'器具を登録しました。',rate_tip:'コツの感想を記録しました。'};
     const L=[...new Set(names.map(n=>m[n]).filter(Boolean))];
     return L.length?L.join(''):'できました。';
   }
@@ -12846,7 +13162,7 @@ function rcpLogMenu(m,mt){
   if(!db.meals[ds])db.meals[ds]={breakfast:[],lunch:[],dinner:[],snack:[]};
   if(!db.meals[ds][mt])db.meals[ds][mt]=[];
   const nut=lhNutFromAi(m); // v2.147.0 登録した栄養素を全部
-  db.meals[ds][mt].push({id:uid(),name:m.name,kcal:m.kcal|0,nutrients:nut});
+  db.meals[ds][mt].push({id:uid(),name:m.name,kcal:m.kcal|0,nutrients:nut,source:'estimate',at:Date.now()});
   setTimeout(()=>lhNutFillDay(ds,mt),0);
   save(db);
   if(typeof renderMeals==='function'&&document.getElementById('ml-list'))renderMeals();
@@ -15270,7 +15586,7 @@ function renderMlPlan(){
     el.querySelectorAll('.mp-add').forEach(b=>b.onclick=()=>{
       const k=b.dataset.k,t=plan[k];
       if(!db.meals[ds])db.meals[ds]={breakfast:[],lunch:[],dinner:[],snack:[]};
-      (db.meals[ds][k]=db.meals[ds][k]||[]).push({id:uid(),name:_mpName(t)||t.slice(0,60),kcal:_mpKcal(t),nutrients:{},fromPlan:true});
+      (db.meals[ds][k]=db.meals[ds][k]||[]).push({id:uid(),name:_mpName(t)||t.slice(0,60),kcal:_mpKcal(t),nutrients:{},fromPlan:true,source:'estimate',at:Date.now()});
       save(db);renderMeals();if(typeof lhNutFillDay==='function')lhNutFillDay(ds,k); // v2.147.0 献立の名前から栄養素の目安
       if(typeof lhMealFeedback==='function')lhMealFeedback(ds);else showToast('記録に入れました');
     });
@@ -15529,13 +15845,14 @@ function lhRenderFav(){
     document.getElementById('mla-name').value=it.name;
     document.getElementById('mla-kcal').value=it.kcal||'';
     (db.nutrients||[]).forEach(n=>{const f=document.getElementById('mla-nut-'+n.id);if(f)f.value=it.nutrients&&it.nutrients[n.id]!=null?it.nutrients[n.id]:'';});
+    lhMlaSet(lhOffIs(it)?it:null); // v2.158.0
   });
 }
 function lhSameAsYesterday(k){
   const ds=st.mlDate,yd=_egDs(-1,ds);
   const src=((db.meals||{})[yd]||{})[k]||[];if(!src.length)return;
   if(!db.meals[ds])db.meals[ds]={breakfast:[],lunch:[],dinner:[],snack:[]};
-  src.forEach(it=>(db.meals[ds][k]=db.meals[ds][k]||[]).push({id:uid(),name:it.name,kcal:it.kcal||0,nutrients:Object.assign({},it.nutrients||{})}));
+  src.forEach(it=>(db.meals[ds][k]=db.meals[ds][k]||[]).push(Object.assign({id:uid(),name:it.name,kcal:it.kcal||0,nutrients:Object.assign({},it.nutrients||{}),at:Date.now()},it.nutEst?{nutEst:it.nutEst.slice()}:{},lhOffIs(it)?{source:'official',off:JSON.parse(JSON.stringify(it.off))}:{source:'estimate'}))); // v2.158.0: 出どころもコピー
   save(db);renderMeals();lhMealFeedback(ds);
 }
 
@@ -15764,7 +16081,7 @@ function lhDayRecordsText(ds){
   const ML={breakfast:'朝食',lunch:'昼食',dinner:'夕食',snack:'間食'};
   const pid=typeof _pmProtId==='function'?_pmProtId():null;
   const dm=(db.meals||{})[ds]||{};
-  const meals=Object.keys(ML).map(k=>{const it=dm[k]||[];if(!it.length)return `${ML[k]}: 記録なし`;return `${ML[k]}: `+it.map(i=>`${i.name}${i.kcal?`(${i.kcal}kcal${pid&&i.nutrients&&i.nutrients[pid]!=null?`・たんぱく質${i.nutrients[pid]}g`:''})`:''}`).join('、');}).join('\n');
+  const meals=Object.keys(ML).map(k=>{const it=dm[k]||[];if(!it.length)return `${ML[k]}: 記録なし`;return `${ML[k]}: `+it.map(i=>`${i.id?`[id:${i.id}] `:''}${i.name}${i.kcal?`(${i.kcal}kcal${lhOffIs(i)?'・公式':''}${pid&&i.nutrients&&i.nutrients[pid]!=null?`・たんぱく質${i.nutrients[pid]}g`:''})`:''}`).join('、');}).join('\n');
   const ms=lhMealScore(ds);
   const wo=((db.workouts||{})[ds]||[]).map(e=>`${e.name} `+(e.sets||[]).map(s=>[s.w!=null?s.w+'kg':'',s.r!=null?s.r+'回':'',s.time!=null?(e.category==='cardio'?lhCdMinTxt(lhCdSec(s)):s.time+'分'):''].filter(Boolean).join('×')).join(', ')).join('\n')||'記録なし';
   const sl=(db.sleep||{})[ds]||{},ss=lhSleepScore(ds);
@@ -16920,7 +17237,7 @@ function lhShotSave(kind,rows){
       const d=db.meals[r.ds]||(db.meals[r.ds]={breakfast:[],lunch:[],dinner:[],snack:[]});
       const arr=d[r.slot]||(d[r.slot]=[]);
       if(arr.some(x=>x.name===r.name&&(+x.kcal||0)===(+r.kcal||0)))return; // 同じ物は二重に入れない
-      arr.push(Object.assign({id:(typeof uid==='function'?uid():Math.random().toString(36).slice(2)),name:r.name,src:'shot'},r.kcal!=null?{kcal:r.kcal}:{},r.protein!=null?{protein:r.protein,nutrients:lhNutFromAi({protein:r.protein})}:{}));n++;if(typeof lhNutFillDay==='function')setTimeout(()=>lhNutFillDay(r.ds,r.slot),0); // v2.147.0
+      arr.push(Object.assign({id:(typeof uid==='function'?uid():Math.random().toString(36).slice(2)),name:r.name,src:'shot',source:'estimate',at:Date.now()},r.kcal!=null?{kcal:r.kcal}:{},r.protein!=null?{protein:r.protein,nutrients:lhNutFromAi({protein:r.protein})}:{}));n++;if(typeof lhNutFillDay==='function')setTimeout(()=>lhNutFillDay(r.ds,r.slot),0); // v2.147.0
     });
   }else{
     rows.forEach(r=>{
@@ -17311,7 +17628,7 @@ function lhRoughRecord(ds,k,size){
   if(!db.meals)db.meals={};
   if(!db.meals[ds])db.meals[ds]={breakfast:[],lunch:[],dinner:[],snack:[]};
   if(!db.meals[ds][k])db.meals[ds][k]=[];
-  const it={id:uid(),name:`${LH_MU_WIN[k]?LH_MU_WIN[k][2]:'食事'}（${lbl}・目安）`,kcal:e.kcal,protein:e.p,rough:size,nutrients:Object.assign({},e.nu||{},pid?{[pid]:e.p}:{}),nutEst:(db.nutrients||[]).map(n=>n.id)};
+  const it={id:uid(),name:`${LH_MU_WIN[k]?LH_MU_WIN[k][2]:'食事'}（${lbl}・目安）`,kcal:e.kcal,source:'estimate',at:Date.now(),protein:e.p,rough:size,nutrients:Object.assign({},e.nu||{},pid?{[pid]:e.p}:{}),nutEst:(db.nutrients||[]).map(n=>n.id)};
   db.meals[ds][k].push(it);save(db);
   if(ds===todayStr()){_muMark(k);_muSkipSet(k,false);}
   try{if(typeof renderMeals==='function')renderMeals();if(typeof renderHomeHero==='function')renderHomeHero();}catch(x){}
@@ -17335,7 +17652,7 @@ function lhUsualRecord(k,c){
   if(!db.meals[ds])db.meals[ds]={breakfast:[],lunch:[],dinner:[],snack:[]};
   if(!db.meals[ds][k])db.meals[ds][k]=[];
   _muSkipSet(k,false);
-  c.items.forEach(it=>{const x=Object.assign({},it,{id:uid()});Object.keys(x).forEach(f=>{if(/photo|img|image/i.test(f))delete x[f];});if(it.nutrients)x.nutrients=Object.assign({},it.nutrients);db.meals[ds][k].push(x);});
+  c.items.forEach(it=>{const x=Object.assign({},it,{id:uid(),at:Date.now()});if(it.off)x.off=JSON.parse(JSON.stringify(it.off));Object.keys(x).forEach(f=>{if(/photo|img|image/i.test(f))delete x[f];});if(it.nutrients)x.nutrients=Object.assign({},it.nutrients);db.meals[ds][k].push(x);});
   save(db);_muMark(k);
   try{if(typeof renderMeals==='function')renderMeals();if(typeof renderHomeHero==='function')renderHomeHero();}catch(e){}
   if(typeof lhMealFeedback==='function')lhMealFeedback(ds);else showToast('記録しました');
@@ -18386,7 +18703,7 @@ function lhDayDone(id){
     const ds=p.ds;if(!db.meals[ds])db.meals[ds]={breakfast:[],lunch:[],dinner:[],snack:[]};
     const its=db.meals[ds][x.mk]||(db.meals[ds][x.mk]=[]);
     const raw=((db.mealPlans||{})[ds]||{})[x.mk]||x.menu; // 献立の元の文（「親子丼 600kcal」）からカロリーも
-    if(!its.some(i=>i.fromPlan)){its.push({id:uid(),name:typeof _mpName==='function'?_mpName(raw):raw,kcal:typeof _mpKcal==='function'?_mpKcal(raw):0,nutrients:{},fromPlan:true});if(typeof lhNutFillDay==='function')setTimeout(()=>lhNutFillDay(ds,x.mk),0);}
+    if(!its.some(i=>i.fromPlan)){its.push({id:uid(),name:typeof _mpName==='function'?_mpName(raw):raw,kcal:typeof _mpKcal==='function'?_mpKcal(raw):0,nutrients:{},fromPlan:true,source:'estimate',at:Date.now()});if(typeof lhNutFillDay==='function')setTimeout(()=>lhNutFillDay(ds,x.mk),0);}
   }
   if(x.k==='shop'){const L=typeof lhShoppingList==='function'?lhShoppingList():[];if(L.length&&typeof lhUpdateFridge==='function'){lhUpdateFridge({add:L.filter(i=>!i.done).map(i=>({name:i.name,qty:i.qty}))});db.shopping=[];}}
   if(x.k==='go'){const g=p.items.find(i=>i.k==='gym');if(g&&!g.t0)g.t0=g.t;}
