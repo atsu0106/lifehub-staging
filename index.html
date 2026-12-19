@@ -708,6 +708,17 @@ body.lefty .hdr-gmail-btn{order:-2;}
 .off-list li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px;}
 .mla-off-btn{margin-top:8px;width:100%;min-height:40px;padding:8px 12px;background:none;border:1px solid var(--border);border-radius:var(--r-s);color:var(--fg2);font-size:13px;font-family:inherit;cursor:pointer;}
 .mla-off-status{font-size:12px;color:var(--fg2);margin-top:4px;min-height:14px;line-height:1.6;}
+.hx-card{padding:14px 16px;}
+.hx-h{font-weight:700;font-size:14px;margin-bottom:8px;}
+.hx-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.hx-c{background:var(--surface2);border-radius:10px;padding:10px 12px;}
+.hx-c small{display:block;font-size:11px;color:var(--fg2);margin-bottom:2px;}
+.hx-c b,.hx-card .off-list b{font-size:17px;font-variant-numeric:tabular-nums;margin-right:2px;}
+.hx-card .off-list b{font-size:14px;}
+.hx-card em{font-style:normal;font-size:12px;color:var(--fg2);}
+.hx-card summary{cursor:pointer;padding:12px 0 4px;font-size:13px;color:var(--accent);min-height:24px;}
+.hx-sw{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:14px;}
+.hx-sw input{width:22px;height:22px;}
 .off-size{margin:4px 4px 0 0;min-height:36px;padding:6px 10px;border:1px solid var(--accent);border-radius:8px;background:none;color:var(--accent);font-size:12px;font-family:inherit;cursor:pointer;}
 .meal-row-nuts{display:flex;flex-wrap:wrap;gap:3px 8px;padding:2px 0 4px;padding-right:28px;}
 .meal-row-nut{font-size:11px;color:var(--fg2);}
@@ -3062,6 +3073,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
           </div>
         </div>
       </div>
+      <div id="hlt-hk" class="card hx-card" hidden></div><!-- v2.159.0 ヘルスケア -->
       <button id="hlt-chart-toggle" class="health-chart-toggle">グラフ ▼</button>
       <div id="hlt-charts" hidden></div>
     </div>
@@ -4296,7 +4308,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='9cd7247151'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='236f5049b2'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -4456,7 +4468,7 @@ const KEY='lifehub2_'+window._LH_PID;
 function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null;}catch(e){return null;}}
 function save(d){
   const put=()=>localStorage.setItem(KEY,JSON.stringify(d));
-  try{put();if(typeof lhStreakSoon==='function')lhStreakSoon();return true;} // v2.152.0: ホームの連続記録を合わせる
+  try{put();if(typeof lhStreakSoon==='function')lhStreakSoon();if(typeof lhHxSoon==='function')lhHxSoon();return true;} // v2.152.0: ホームの連続記録を合わせる
   catch(e){
     if(e.name!=='QuotaExceededError'&&e.name!=='NS_ERROR_DOM_QUOTA_REACHED')return false;
     // v2.149.0: 入りきらない時は、会話の写真・取り直せるもの・古い会話の順に場所を空けてやり直す（記録は消さない。storage.js）
@@ -8165,6 +8177,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.159.0',d:'iPhoneアプリのヘルスケア連携で読める項目をふやしました（消費カロリー・運動した時間・距離・心拍数・血中酸素・VO2max・体の測定値・ほかのアプリで入れた栄養素など。記録がない項目は「データなし」）。LifeWith に入れた食事の栄養素・筋トレ・睡眠・体重・体脂肪率・水分を、ヘルスケアに書き込めるようになりました。記録を直す・消すとヘルスケアも変わり、種類ごとにオフにできます。使うには、プロフィールの「ヘルスケア」で追加の許可が必要です'},
   {v:'v2.158.0',d:'AIトレーナーで、前の記録を言い直した時（「ピザはマルゲリータ」「〇〇の間違い」）に、足さずに置き換えるようにしました。「消して」「消せてない」で記録を消せます。筋トレの記録も同じです。店の名前とメニューが分かる食事は、公式の栄養成分を先に調べて、その値で保存します。食事の記録に「公式」「推定」の印がつき、「公式」を押すと成分表の全部の項目と出典が見られます'},
   {v:'v2.157.2',d:'iCloud の控えに、ヘルスケアから読んだ数字（歩数・心拍・睡眠の深さなど）を入れないようにしました。iCloud から戻した時は、ヘルスケアから読み直します'},
   {v:'v2.157.1',d:'「AIの方針」とトレーニング中の前回のメモに、健康情報の出典へのリンクをつけました'},
@@ -9983,6 +9996,7 @@ function renderHealth(){
     const el=document.getElementById(id);
     el.value=h[key]!=null?h[key]:'';
   });
+  if(typeof lhHxRender==='function')lhHxRender(healthDs); // v2.159.0
   document.getElementById('hlt-chart-toggle').textContent=healthChartOpen?'グラフ ▲':'グラフ ▼';
   document.getElementById('hlt-charts').hidden=!healthChartOpen;
   if(healthChartOpen) renderHealthCharts();
@@ -10086,7 +10100,7 @@ function renderHealthCharts(){
 function saveHealth(){
   if(!db.health[healthDs])db.health[healthDs]={};
   const h=db.health[healthDs];
-  const num=v=>v===''?null:(isNaN(parseFloat(v))?null:parseFloat(v));
+  const num=v=>v===''?null:(isNaN(parseFloat(v))?null:parseFloat(v)),was=Object.assign({},h);
   h.weight=num(document.getElementById('hlt-weight').value);
   h.bodyFat=num(document.getElementById('hlt-bodyfat').value);
   h.steps=num(document.getElementById('hlt-steps').value);
@@ -10094,6 +10108,7 @@ function saveHealth(){
   h.systolic=num(document.getElementById('hlt-systolic').value);
   h.diastolic=num(document.getElementById('hlt-diastolic').value);
   h.water=num(document.getElementById('hlt-water').value);
+  if(h.hk)h.hk=h.hk.filter(k=>h[k]===was[k]); // v2.159.0: 手で直した物は、手で入れた物として扱う
   const hasData=Object.values(h).some(v=>v!==null);
   if(!hasData)delete db.health[healthDs];
   save(db);
@@ -11683,7 +11698,7 @@ function lhActSee(k){
     if(hp.dislikes)hpParts.push(`苦手な食材:${hp.dislikes}`);
     const hpStats=hpParts.length?hpParts.join(' / '):'未設定';
     const streakStats=typeof streakSummaryText==='function'?streakSummaryText():'なし';
-    return (typeof lhProfileContext==='function'?lhProfileContext():'')+(typeof lhLightContext==='function'?lhLightContext():'')+`【今日の日付】${today}\n${_lhPlanCtx()}${typeof lhFridgeContext==='function'?lhFridgeContext():''}${typeof lhKtContext==='function'?lhKtContext():''}【連続記録】${streakStats}\n【健康プロフィール】${hpStats}\n【使用目的】${useCaseStr}\n【今後14日間の予定】\n${evs}\n【未完了タスク】\n${tasks}\n【進行中の目標】\n${goals}\n【カレンダー一覧】\n${cals}\n【タスク達成状況】${taskStats}\n${typeof lhPolicyContext==='function'?lhPolicyContext():''}${typeof wnContext==='function'?wnContext():''}【筋トレ履歴（直近${AIDAYS}日${AIDAYS>7?'/最大90日遡及':''}）】\n${woStats}\n【睡眠の記録（直近${AIDAYS}日）】\n${sleepStats}\n【食事記録（過去7日間）】\n${mealStats}\n【今日の健康データ】${healthStats}\n【タスクフィードバック履歴】\n${fbStats}\n【動画への本人の評価・コメント（本人とAIだけが見る。好みに合わせた提案に使う）】\n${typeof vnContextText==='function'?vnContextText():'なし'}`;
+    return (typeof lhProfileContext==='function'?lhProfileContext():'')+(typeof lhLightContext==='function'?lhLightContext():'')+`【今日の日付】${today}\n${_lhPlanCtx()}${typeof lhFridgeContext==='function'?lhFridgeContext():''}${typeof lhKtContext==='function'?lhKtContext():''}【連続記録】${streakStats}\n【健康プロフィール】${hpStats}\n【使用目的】${useCaseStr}\n【今後14日間の予定】\n${evs}\n【未完了タスク】\n${tasks}\n【進行中の目標】\n${goals}\n【カレンダー一覧】\n${cals}\n【タスク達成状況】${taskStats}\n${typeof lhPolicyContext==='function'?lhPolicyContext():''}${typeof wnContext==='function'?wnContext():''}【筋トレ履歴（直近${AIDAYS}日${AIDAYS>7?'/最大90日遡及':''}）】\n${woStats}\n【睡眠の記録（直近${AIDAYS}日）】\n${sleepStats}\n【食事記録（過去7日間）】\n${mealStats}\n【今日の健康データ】${healthStats}\n${typeof lhHxText==='function'?lhHxText():''}【タスクフィードバック履歴】\n${fbStats}\n【動画への本人の評価・コメント（本人とAIだけが見る。好みに合わせた提案に使う）】\n${typeof vnContextText==='function'?vnContextText():'なし'}`;
   }
   async function executeTool(name,input){
     if(name==='add_event'){
@@ -11849,6 +11864,7 @@ function lhActSee(k){
       if(input.systolic!=null)h.systolic=input.systolic;
       if(input.diastolic!=null)h.diastolic=input.diastolic;
       if(input.water!=null)h.water=input.water;
+      if(h.hk)h.hk=h.hk.filter(k=>!(k==='weight'&&input.weight!=null||k==='bodyFat'&&input.body_fat!=null||k==='steps'&&input.steps!=null)); // v2.159.0
       save(db);
       const parts=[];
       if(input.weight!=null)parts.push(`体重:${input.weight}kg`);
@@ -17001,10 +17017,204 @@ async function lgShare(code){
   // 記録を保存したらホームのカードの数字を直す（少しまとめてから）
   if(typeof save==='function'){const orig=save;let t=0;save=function(){const r=orig.apply(this,arguments);clearTimeout(t);t=setTimeout(()=>{try{renderLeagueCard();}catch(e){}},400);return r;};}
 })();
+// ── ヘルスケアの項目をふやす・LifeWith から書き込む（v2.159.0・2026-12-19） ──
+// オーナー: 「フィットネス（Appleヘルスケア）連携で、扱えるデータを全部にしたい」「書き込みは食事・筋トレ・睡眠・体重の全部。種類ごとにオフにできる」
+// 自作の部品 LWHealth.swift を使う（iPhoneアプリ版だけ）。今までの読み取り（歩数・睡眠・体重など）は health-sync.js のまま
+// 決まり:
+//  ・値がない項目は入れない（0 と区別する。画面は「データなし」）
+//  ・読む時は LifeWith が書いた値を数えない（二重にしない）。Apple Watch などの運動と時間が重なる筋トレは書かない
+//  ・書くのは、つないだ日（s.wsince）からの記録。1件ごとに印（LWID）をつけ、直したら置き換え、消したらヘルスケアからも消す
+//  ・読んだ数字は iCloud の控えに入れない（lhHkStrip が db.health[日].x を外す）
+// ※トップレベルに const/let を置かない
+// [キー, HealthKit の名前, 読む単位, 集め方, 表示名, 表示の単位, 分類, 倍率, 小数]
+var LH_HX=[
+  ['aen','ActiveEnergyBurned','kcal','sum','活動で使ったカロリー','kcal','運動',1,0],
+  ['ben','BasalEnergyBurned','kcal','sum','安静時のカロリー','kcal','運動',1,0],
+  ['exm','AppleExerciseTime','min','sum','運動した時間','分','運動',1,0],
+  ['stm','AppleStandTime','min','sum','立っていた時間','分','運動',1,0],
+  ['dst','DistanceWalkingRunning','km','sum','歩いた・走った距離','km','運動',1,2],
+  ['cyc','DistanceCycling','km','sum','自転車の距離','km','運動',1,2],
+  ['swm','DistanceSwimming','m','sum','泳いだ距離','m','運動',1,0],
+  ['flr','FlightsClimbed','count','sum','上った階数','階','運動',1,0],
+  ['vo2','VO2Max','ml/kg*min','last','心肺の力（VO2max）','','運動',1,1],
+  ['hr','HeartRate','count/min','avg','心拍数（1日の平均）','bpm','心拍・呼吸',1,0],
+  ['whr','WalkingHeartRateAverage','count/min','avg','歩いている時の心拍数','bpm','心拍・呼吸',1,0],
+  ['hrr','HeartRateRecoveryOneMinute','count/min','last','運動後1分で下がった心拍数','bpm','心拍・呼吸',1,0],
+  ['o2','OxygenSaturation','%','avg','血中酸素','%','心拍・呼吸',100,1],
+  ['lbm','LeanBodyMass','kg','last','除脂肪体重','kg','体',1,1],
+  ['bmi','BodyMassIndex','count','last','BMI','','体',1,1],
+  ['wst','WaistCircumference','cm','last','腹囲','cm','体',1,1],
+  ['hgt','Height','cm','last','身長','cm','体',1,1],
+  ['dwa','DietaryWater','mL','sum','水分','mL','ほかのアプリで入れた食事',1,0]
+];
+// 食事の栄養素: [HealthKit の名前(Dietary…), 単位, 表示名, LifeWith の候補の key, 公式表の項目名, 小数]
+var LH_HN=[
+  ['EnergyConsumed','kcal','カロリー','',/エネルギー|カロリー|熱量/,0],['Protein','g','たんぱく質','protein',/たんぱく|タンパク|蛋白/,1],['FatTotal','g','脂質','fat',/^脂質/,1],['Carbohydrates','g','炭水化物','carbs',/^炭水化物/,1],
+  ['Sodium','mg','ナトリウム','salt',/ナトリウム/,0],['Fiber','g','食物繊維','fiber',/食物繊維/,1],['Sugar','g','糖類','sugars',/糖類/,1],['FatSaturated','g','飽和脂肪酸','satfat',/^飽和脂肪/,2],['FatMonounsaturated','g','一価不飽和脂肪酸','',/一価不飽和/,2],['FatPolyunsaturated','g','多価不飽和脂肪酸','',/多価不飽和/,2],['Cholesterol','mg','コレステロール','chol',/コレステロール/,0],
+  ['Calcium','mg','カルシウム','ca',/カルシウム/,0],['Iron','mg','鉄','fe',/^鉄/,1],['Potassium','mg','カリウム','k',/^カリウム/,0],['Magnesium','mg','マグネシウム','mg',/マグネシウム/,0],['Zinc','mg','亜鉛','zn',/亜鉛/,1],['Phosphorus','mg','リン','',/^リン$/,0],['Copper','mg','銅','',/^銅/,2],['Manganese','mg','マンガン','',/マンガン/,2],['Iodine','mcg','ヨウ素','',/ヨウ素/,0],['Selenium','mcg','セレン','',/セレン/,0],['Chromium','mcg','クロム','',/^クロム/,0],['Molybdenum','mcg','モリブデン','',/モリブデン/,0],['Chloride','mg','塩化物','',/塩化物/,0],
+  ['VitaminA','mcg','ビタミンA','va',/ビタミン\s*A/i,0],['VitaminD','mcg','ビタミンD','vd',/ビタミン\s*D/i,1],['VitaminE','mg','ビタミンE','',/ビタミン\s*E/i,1],['VitaminK','mcg','ビタミンK','',/ビタミン\s*K/i,0],['VitaminC','mg','ビタミンC','vc',/ビタミン\s*C/i,0],['Thiamin','mg','ビタミンB1','vb1',/ビタミン\s*B1(?!\d)/i,2],['Riboflavin','mg','ビタミンB2','',/ビタミン\s*B2/i,2],['Niacin','mg','ナイアシン','',/ナイアシン/,1],['PantothenicAcid','mg','パントテン酸','',/パントテン酸/,1],['VitaminB6','mg','ビタミンB6','',/ビタミン\s*B6/i,2],['VitaminB12','mcg','ビタミンB12','vb12',/ビタミン\s*B12/i,1],['Folate','mcg','葉酸','folate',/葉酸/,0],['Biotin','mcg','ビオチン','',/ビオチン/,0],
+  ['Caffeine','mg','カフェイン','caf',/カフェイン/,0]
+];
+var LH_HX_MAIN=['aen','exm','hr','vo2'];
+var LH_HW=[['meal','食事の栄養素'],['wo','筋トレ・運動'],['sleep','手で入れた睡眠'],['body','手で入れた体重・体脂肪率'],['water','手で入れた水分']];
+// ワークアウトの種類（HKWorkoutActivityType の番号）
+var LH_WK_NAME={1:'アメフト',4:'バドミントン',5:'野球',6:'バスケットボール',8:'ボクシング',9:'クライミング',11:'クロストレーニング',13:'サイクリング',14:'ダンス',16:'エリプティカル',20:'機能的な筋トレ',21:'ゴルフ',24:'ハイキング',28:'武道',35:'ローイング',37:'ランニング',41:'サッカー',44:'階段',46:'水泳',47:'卓球',48:'テニス',50:'筋トレ',51:'バレーボール',52:'ウォーキング',57:'ヨガ',59:'体幹トレーニング',62:'柔軟',63:'HIIT',64:'なわとび',65:'キックボクシング',66:'ピラティス',68:'階段',73:'有酸素',77:'ダンス',80:'クールダウン'};
+var LH_WK_STR=[11,20,50,59,63];
+function lhHxPlugin(){try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.LWHealth||null;}catch(e){return null;}}
+function lhHxReadIds(){return ['StepCount','sleep','workouts','BodyMass','BodyFatPercentage','HeartRateVariabilitySDNN','RestingHeartRate','RespiratoryRate','AppleSleepingWristTemperature'].concat(LH_HX.map(x=>x[1]),LH_HN.map(x=>'Dietary'+x[0]));}
+function lhHxWriteIds(){return LH_HN.map(x=>'Dietary'+x[0]).concat(['DietaryWater','BodyMass','BodyFatPercentage','sleep','workouts']);}
+// 許可は1回でまとめて聞く（読む物と書く物を全部）。許可されない項目があっても、ほかは動く
+async function lhHxAuthorize(){
+  const X=lhHxPlugin();if(!X)return false;
+  await X.authorize({read:lhHxReadIds(),write:lhHxWriteIds()});
+  const s=_hsState();s.v=2;s.w=Object.assign({meal:1,wo:1,sleep:1,body:1,water:1},s.w||{});s.wsince=s.wsince||todayStr();_hsSave(s);
+  try{const i=await X.info({write:lhHxWriteIds()});s.bid=i.bundleId;_hsSave(s);}catch(e){}
+  return true;
+}
+// LifeWith が書いた値を外す（今までの部品で読んだ物から）
+function lhHxNotMine(L){const b=_hsState().bid||'com.lifewith.app';return (L||[]).filter(x=>!x||x.sourceId!==b);}
+function _hxR(v,d){const p=Math.pow(10,d||0);return Math.round(v*p)/p;}
+
+// ── 読む ──
+async function lhHxRead(start,end){
+  const X=lhHxPlugin();if(!X||_hsState().v!==2)return 0;let n=0;
+  const hd=ds=>{if(!db.health[ds])db.health[ds]={};return db.health[ds];};
+  try{
+    const defs=LH_HX.map(x=>({id:x[1],unit:x[2],how:x[3]})).concat(LH_HN.map(x=>({id:'Dietary'+x[0],unit:x[1],how:'sum'})));
+    const {days}=await X.daily({start:start.toISOString(),end:end.toISOString(),items:defs}),by={};
+    const put=(d,k,v)=>{if(v==null||!isFinite(v))return;(by[d]||(by[d]={}))[k]=v;};
+    LH_HX.forEach(x=>((days||{})[x[1]]||[]).forEach(r=>{put(r.d,x[0],_hxR(r.v*x[7],x[8]));if(x[0]==='hr'){put(r.d,'hrMin',r.min==null?null:Math.round(r.min));put(r.d,'hrMax',r.max==null?null:Math.round(r.max));}}));
+    LH_HN.forEach(x=>((days||{})['Dietary'+x[0]]||[]).forEach(r=>put(r.d,'d'+x[0],_hxR(r.v,x[5]))));
+    for(let d=fmt(start);d<=fmt(end);d=_atAdd(d,1)){const v=by[d],h=db.health[d];if(v){if(JSON.stringify((h||{}).x)!==JSON.stringify(v)){hd(d).x=v;n++;}}else if(h&&h.x){delete h.x;if(!Object.keys(h).length)delete db.health[d];n++;}}
+  }catch(e){}
+  try{
+    const {workouts}=await X.workouts({start:start.toISOString(),end:end.toISOString()}),by={};
+    (workouts||[]).forEach(w=>{const a=new Date(w.s),o={type:LH_WK_NAME[w.type]||'運動',min:Math.round((+w.sec||0)/60),str:LH_WK_STR.includes(w.type),s:a.getTime(),e:new Date(w.e).getTime()};
+      o.kcal=w.kcal==null?null:Math.round(w.kcal);if(w.km!=null)o.km=_hxR(w.km,2);if(w.hr!=null)o.hr=Math.round(w.hr);if(w.hrMax!=null)o.hrMax=Math.round(w.hrMax);const ds=fmt(a);(by[ds]||(by[ds]=[])).push(o);});
+    Object.entries(by).forEach(([ds,L])=>{const h=hd(ds);if(JSON.stringify(h.wk)!==JSON.stringify(L)){h.wk=L;n++;}});
+  }catch(e){}
+  return n;
+}
+
+// ── 書く ──
+function _hxOutKey(){return 'lh_hk_out_'+(window._LH_PID||'');}
+function _hxOut(){try{return JSON.parse(localStorage.getItem(_hxOutKey())||'{}')||{};}catch(e){return {};}}
+function _hxOutSave(o){try{localStorage.setItem(_hxOutKey(),JSON.stringify(o));}catch(e){}}
+function _hxAt(ds,hm){const [h,m]=hm.split(':').map(Number);return new Date(+ds.slice(0,4),+ds.slice(5,7)-1,+ds.slice(8),h,m,0,0).getTime();}
+// 食べた時刻: 記録した時刻が同じ日ならそれ。ちがえば、食事ごとのふつうの時刻
+function _hxMealAt(ds,k,it,now){
+  if(it.at&&fmt(new Date(it.at))===ds)return Math.min(it.at,now);
+  return Math.min(_hxAt(ds,{breakfast:'07:30',lunch:'12:30',dinner:'19:00',snack:'15:00'}[k]),now);
+}
+// 1つの食品の栄養素。分かっている物だけ（分からない物は書かない）
+function lhHxMealNuts(it){
+  const out=[],off=typeof lhOffIs==='function'&&lhOffIs(it)?it.off:null,por=off?off.por||1:1;
+  LH_HN.forEach(([id,u,,key,re])=>{
+    let v=null;
+    if(id==='EnergyConsumed'){if(off||+it.kcal>0)v=+it.kcal;}
+    else if(id==='Sodium'){ // ヘルスケアには「食塩」がないので、ナトリウムに直す（食塩 = ナトリウム × 2.54）
+      const na=off&&off.nut.find(x=>/ナトリウム/.test(x.n)),sa=off&&off.nut.find(x=>/食塩|塩分/.test(x.n));
+      if(na)v=(/^g$/i.test(na.u)?na.v*1000:na.v)*por;else if(sa)v=sa.v*por/2.54*1000;
+      else{const n=lhNutList().find(n=>(lhNutCatOf(n)||{}).k==='salt'),g=n&&it.nutrients&&it.nutrients[n.id];if(g!=null&&g!=='')v=/ナトリウム/.test(n.name)?(/mg/i.test(n.unit)?+g:+g*1000):+g/2.54*1000;}
+    }else{
+      const o=off&&off.nut.find(x=>re.test(x.n));
+      if(o){const f={g:1,mg:1e-3,'µg':1e-6,'μg':1e-6,ug:1e-6,mcg:1e-6},a=f[String(o.u).toLowerCase()]||f[u],b=f[u];v=o.v*por*a/b;}
+      else if(key){const n=lhNutList().find(n=>(lhNutCatOf(n)||{}).k===key),g=n&&it.nutrients&&it.nutrients[n.id];if(g!=null&&g!=='')v=+g;}
+    }
+    if(v!=null&&isFinite(v)&&v>=0)out.push({id:'Dietary'+id,unit:u,v:_hxR(v,3)});
+  });
+  return out;
+}
+// 今の記録から、ヘルスケアにあるべき物を全部作る: {key:{h:中身の印, samples:[…]}}
+function lhHxWanted(from,now){
+  now=now||Date.now();const s=_hsState(),w=s.w||{},out={},iso=t=>new Date(t).toISOString(),to=fmt(new Date(now));
+  const add=(key,samples)=>{if(samples.length)out[key]={h:_hxHash(JSON.stringify(samples)),samples};};
+  for(let ds=from;ds<=to;ds=_atAdd(ds,1)){
+    if(w.meal)Object.keys(LH_ML_LBL).forEach(k=>(((db.meals||{})[ds]||{})[k]||[]).forEach(it=>{
+      if(!it||!it.id)return;const t=iso(_hxMealAt(ds,k,it,now)),nm=String(it.name||'').slice(0,80);
+      add('m:'+it.id,lhHxMealNuts(it).map(x=>Object.assign({t:'q',s:t,e:t,name:nm,src:lhOffIs(it)?'official':'estimate'},x)));
+    }));
+    const h=(db.health||{})[ds]||{},mine=k=>h[k]!=null&&h[k]!==''&&!(h.hk||[]).includes(k),t0=iso(Math.min(_hxAt(ds,'08:00'),now));
+    if(w.body){const L=[];if(mine('weight'))L.push({t:'q',id:'BodyMass',unit:'kg',v:+h.weight,s:t0,e:t0});if(mine('bodyFat'))L.push({t:'q',id:'BodyFatPercentage',unit:'%',v:+h.bodyFat/100,s:t0,e:t0});add('b:'+ds,L);}
+    if(w.water&&mine('water'))add('w:'+ds,[{t:'q',id:'DietaryWater',unit:'mL',v:+h.water,s:t0,e:t0}]);
+    const sl=(db.sleep||{})[ds]||{};
+    if(w.sleep&&sl.bedtime&&sl.wakeTime&&!sl.bedGuess&&sl.src!=='health'&&!sl.stages){ // ヘルスケアに実測がある夜は書かない
+      const a=_hxAt(+sl.bedtime.slice(0,2)<12?_atAdd(ds,1):ds,sl.bedtime);let b=_hxAt(_atAdd(ds,1),sl.wakeTime);
+      if(b>a&&b-a<=16*3600000&&b<=now)add('s:'+ds,[{t:'sleep',s:iso(a),e:iso(b)}]);
+    }
+    if(w.wo)lhHxWorkouts(ds).forEach(x=>add('t:'+ds+':'+x.kind,[{t:'workout',kind:x.kind,s:iso(x.s),e:iso(x.e)}]));
+  }
+  return out;
+}
+// その日の運動のうち、時間が分かる物だけ（あとからまとめて入れた記録は時間が分からないので書かない）
+function lhHxWorkouts(ds){
+  const E=(db.workouts||{})[ds]||[],wk=((db.health||{})[ds]||{}).wk||[],out=[];
+  const st=E.filter(e=>e.t0&&e.t1&&e.category!=='cardio'&&e.category!=='stretch');
+  if(st.length){const s=Math.min(...st.map(e=>e.t0)),e=Math.max(...st.map(x=>x.t1));if(e-s>=5*60000&&e-s<=4*3600000)out.push({kind:'strength',s,e});}
+  const cd=E.filter(e=>e.t1&&e.category==='cardio').map(e=>({e:e.t1,sec:(e.sets||[]).reduce((a,x)=>a+(lhCdSec(x)||0),0),n:e.name})).filter(x=>x.sec>=60&&x.sec<=6*3600);
+  if(cd.length){const x=cd.sort((a,b)=>b.sec-a.sec)[0];out.push({kind:/ラン|走|ジョグ|トレッドミル/.test(x.n)?'run':/ウォーク|ウォーキング|歩/.test(x.n)?'walk':/バイク|自転車|サイクル/.test(x.n)?'bike':'cardio',s:x.e-x.sec*1000,e:x.e});}
+  return out.filter(x=>fmt(new Date(x.s))===ds&&!wk.some(w=>w.s==null?w.str===(x.kind==='strength'):w.s<x.e&&w.e>x.s)); // Apple Watch などと重なる物は書かない
+}
+function _hxHash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h^s.charCodeAt(i))>>>0;return h.toString(36)+s.length.toString(36);}
+var _hxBusy=false;
+// 前に書いた物とくらべて、ちがう物だけ書く・なくなった物は消す
+async function lhHxWrite(now){
+  const X=lhHxPlugin(),s=_hsState();if(!X||!s.on||s.v!==2||_hxBusy||!s.wsince)return 0;
+  _hxBusy=true;let n=0;
+  try{
+    now=now||Date.now();const lim=_atAdd(fmt(new Date(now)),-30),from=s.wsince>lim?s.wsince:lim; // 30日より前は、もう見直さない
+    const want=lhHxWanted(from,now),out=_hxOut(),types=lhHxWriteIds();
+    const gone=Object.keys(out).filter(k=>!want[k]&&(out[k].d||'')>=from);
+    if(gone.length){const r=await X.remove({keys:gone,types});if(r&&r.ok){gone.forEach(k=>delete out[k]);n+=gone.length;_hxOutSave(out);}}
+    const ch=Object.keys(want).filter(k=>!out[k]||out[k].h!==want[k].h);
+    for(let i=0;i<ch.length;i+=20){
+      const part=ch.slice(i,i+20),r=await X.put({types,objs:part.map(k=>({key:k,samples:want[k].samples}))});
+      ((r&&r.done)||[]).forEach(k=>{out[k]={h:want[k].h,d:fmt(new Date(want[k].samples[0].s))};n++;});_hxOutSave(out);
+    }
+    // 移した食事で日付が範囲から外れても消し忘れないように、記録がない古い控えは30日で忘れる
+    Object.keys(out).forEach(k=>{if((out[k].d||'')<_atAdd(lim,-5))delete out[k];});_hxOutSave(out);
+  }catch(e){}
+  _hxBusy=false;return n;
+}
+// 書いた物を全部消す（LifeWith が書いた物だけ）
+async function lhHxEraseAll(){
+  const X=lhHxPlugin(),out=_hxOut(),keys=Object.keys(out);if(!X)return false;if(!keys.length)return true;
+  const r=await X.remove({keys,types:lhHxWriteIds()});if(r&&r.ok){_hxOutSave({});return true;}return false;
+}
+// 記録を変えたあと、少し待って書く
+var _hxT=null;
+function lhHxSoon(){if(!lhHxPlugin())return;const s=_hsState();if(!s.on||s.v!==2)return;clearTimeout(_hxT);_hxT=setTimeout(()=>{lhHxWrite().catch(()=>{});},8000);}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&_hxT){clearTimeout(_hxT);_hxT=null;lhHxWrite().catch(()=>{});}});
+
+// ── 見せる ──
+function _hxV(v,u,d){return v==null?'<em>データなし</em>':`<b>${Number(v).toLocaleString('ja-JP',{maximumFractionDigits:d==null?2:d})}</b>${esc(u||'')}`;}
+function lhHxRender(ds){
+  const el=document.getElementById('hlt-hk');if(!el)return;
+  const s=_hsState();if(!lhHxPlugin()||!s.on){el.hidden=true;return;}el.hidden=false;
+  if(s.v!==2){el.innerHTML='<div class="hx-h">❤️ ヘルスケア</div><p class="mm-hint">消費カロリー・心拍数・運動時間・栄養素なども読めるようになりました。LifeWith の食事や筋トレを、ヘルスケアに書き込むこともできます</p><button type="button" class="aic-ok" id="hx-up">追加の項目を許可する</button>';el.querySelector('#hx-up').onclick=()=>openHealthSync();return;}
+  const h=(db.health||{})[ds]||{},x=h.x||{},st=((db.sleep||{})[_atAdd(ds,-1)]||{}).stages,row=(l,v)=>`<li><span>${esc(l)}</span><span>${v}</span></li>`,D=k=>LH_HX.find(a=>a[0]===k);
+  const main=LH_HX_MAIN.map(k=>{const a=D(k);return `<div class="hx-c"><small>${esc(a[4])}</small><span>${_hxV(x[k],a[5],a[8])}</span></div>`;}).join('');
+  const G={};LH_HX.forEach(a=>{(G[a[6]]=G[a[6]]||[]).push(row(a[4],_hxV(x[a[0]],a[5],a[8])));});
+  G['心拍・呼吸'].splice(1,0,row('心拍数（いちばん低い・高い）',x.hrMin==null||x.hrMax==null?'<em>データなし</em>':`<b>${x.hrMin}〜${x.hrMax}</b>bpm`));
+  G['心拍・呼吸'].push(row('安静時の心拍数',_hxV(h.rhr,'bpm',0)),row('心拍の変動（HRV）',_hxV(h.hrv,'ms',0)),row('呼吸数',_hxV(h.resp,'回/分',1)),row('睡眠中の手首の温度',_hxV(h.wristT,'℃',2)));
+  G['睡眠（前の夜）']=[['deep','深い睡眠'],['light','浅い睡眠'],['rem','レム睡眠'],['awake','途中で起きた時間']].map(([k,l])=>row(l,_hxV(st?st[k]:null,'分',0)));
+  G['ほかのアプリで入れた食事'].unshift(...LH_HN.map(a=>row(a[2],_hxV(x['d'+a[0]],a[1]==='mcg'?'µg':a[1],a[5]))));
+  const wk=(h.wk||[]).map(w=>row(w.type,[`<b>${w.min}</b>分`,w.kcal!=null?`${w.kcal}kcal`:'',w.km!=null?`${w.km}km`:'',w.hr!=null?`平均${w.hr}bpm`:''].filter(Boolean).join('・'))).join('');
+  const op=el.querySelector('details')?.open;
+  el.innerHTML=`<div class="hx-h">❤️ ヘルスケアから</div><div class="hx-g">${main}</div>${wk?`<ul class="off-list">${wk}</ul>`:''}<details${op?' open':''}><summary>すべて見る</summary>${['運動','心拍・呼吸','睡眠（前の夜）','体','ほかのアプリで入れた食事'].map(g=>`<div class="nu-g">${g}</div><ul class="off-list">${G[g].join('')}</ul>`).join('')}</details>`;
+}
+// AI に渡す1行（つないでいる人だけ・値がある物だけ）
+function lhHxText(){
+  if(!_hsState().on)return '';const one=ds=>{const h=(db.health||{})[ds]||{},x=h.x||{},p=[];
+    [['aen','活動','kcal'],['exm','運動','分'],['hr','平均心拍','bpm'],['o2','血中酸素','%'],['vo2','VO2max','']].forEach(([k,l,u])=>{if(x[k]!=null)p.push(l+x[k]+u);});
+    if(h.resp!=null)p.push('呼吸'+h.resp+'回/分');(h.wk||[]).forEach(w=>p.push(`${w.type}${w.min}分${w.kcal!=null?w.kcal+'kcal':''}`));return p.join('・');};
+  const a=one(todayStr()),b=one(_atAdd(todayStr(),-1));return a||b?`【ヘルスケア】${a?'今日（途中）: '+a:''}${a&&b?' / ':''}${b?'昨日: '+b:''}\n`:'';
+}
 // ── ヘルスケア（Apple Health）から歩数・睡眠・体重を読む（v2.124.0・iPhoneアプリ 1.1 で出す） ─────────────────
+// v2.159.0: 項目をふやすのと、LifeWith からの書き込みは health-more.js と LWHealth.swift（1.1.0 から）。ここは今までの読み取りと、つなぐ画面
 // 部品: @capgo/capacitor-health（無料・Capacitor 8）。iPhoneアプリ版だけ。Web版では何もしない
 // 1.0 ではオフ（LH_HEALTH_NATIVE=false）。1.1 の準備は tools/release/prepare-1.1.mjs（部品・HealthKit の権限・Info.plist・このフラグ）
-// 読むだけ（書き込まない）。読んだ値は端末の中の記録（db.health / db.sleep）に入れるだけで、サーバーには送らない
+// 読んだ値は端末の中の記録（db.health / db.sleep）に入れるだけで、サーバーには送らない
 //   - 歩数: その日の合計で上書き（ヘルスケアが正しい）
 //   - 体重・体脂肪: その日に手で入れた値がなければ入れる
 //   - 睡眠: その夜の記録がなければ、寝た時刻と起きた時刻を入れる（db.sleep の日付＝寝始めた夜の日付）
@@ -17023,7 +17233,7 @@ async function lhHealthConnect(){
   const H=lhHealthPlugin();if(!H)return false;
   try{
     const av=await H.isAvailable();if(av&&av.available===false){showToast('この iPhone ではヘルスケアを使えません');return false;}
-    await H.requestAuthorization({read:LH_HS_READ,write:[]});
+    if(lhHxPlugin())await lhHxAuthorize();else await H.requestAuthorization({read:LH_HS_READ,write:[]}); // v2.159.0: 読む物と書く物を、1回でまとめて聞く
     const s=_hsState();s.on=true;s.since=s.since||new Date().toISOString();_hsSave(s);
     const n=await lhHealthSync(true);
     showToast(n?`ヘルスケアから ${n}件 読み込みました`:'ヘルスケアとつなぎました');
@@ -17053,19 +17263,19 @@ async function lhHealthSync(force,days){
   for(const [type,key] of [['weight','weight'],['bodyFat','bodyFat']]){
     try{
       const {samples}=await H.readSamples(Object.assign({dataType:type,limit:200},range));
-      const last={};(samples||[]).forEach(x=>{const ds=fmt(new Date(x.startDate));if(!last[ds]||x.startDate>last[ds].startDate)last[ds]=x;});
+      const last={};lhHxNotMine(samples).forEach(x=>{const ds=fmt(new Date(x.startDate));if(!last[ds]||x.startDate>last[ds].startDate)last[ds]=x;});
       Object.entries(last).forEach(([ds,x])=>{let v=+x.value;if(!v)return;if(key==='bodyFat'&&v<=1)v=v*100;v=Math.round(v*10)/10;const h=hd(ds);if(h[key]==null||h[key]===''){h[key]=v;hk(h,key);n++;}});
     }catch(e){}
   }
   // 睡眠（眠っていた区間をつなげて、ひと晩ごとに寝た時刻・起きた時刻）
   try{
     const {samples}=await H.readSamples(Object.assign({dataType:'sleep',limit:1000},range));
-    const asleep=(samples||[]).filter(x=>!x.sleepState||!/awake|inBed|in_bed/i.test(String(x.sleepState))).map(x=>({s:new Date(x.startDate),e:new Date(x.endDate)})).filter(x=>x.e>x.s).sort((a,b)=>a.s-b.s);
+    const own=lhHxNotMine(samples),asleep=own.filter(x=>!x.sleepState||!/awake|inBed|in_bed/i.test(String(x.sleepState))).map(x=>({s:new Date(x.startDate),e:new Date(x.endDate)})).filter(x=>x.e>x.s).sort((a,b)=>a.s-b.s);
     const merge=L=>{const N=[];L.forEach(x=>{const l=N[N.length-1];if(l&&x.s-l.e<3*3600000){if(x.e>l.e)l.e=x.e;}else N.push({s:x.s,e:x.e});});return N.filter(x=>x.e-x.s>=2*3600000);};
     const nights=merge(asleep);
     // v2.141.3: Apple Watch がない iPhone だけの人は「ベッドにいた時間」（睡眠スケジュール）しかない → 眠っていた記録がない夜はそれを使う
     const keyOf=x=>fmt(new Date(x.s.getTime()-12*3600000)),have=new Set(nights.map(keyOf));
-    merge((samples||[]).filter(x=>/inBed|in_bed/i.test(String(x.sleepState||''))).map(x=>({s:new Date(x.startDate),e:new Date(x.endDate)})).filter(x=>x.e>x.s).sort((a,b)=>a.s-b.s)).forEach(x=>{if(!have.has(keyOf(x)))nights.push(x);});
+    merge(own.filter(x=>/inBed|in_bed/i.test(String(x.sleepState||''))).map(x=>({s:new Date(x.startDate),e:new Date(x.endDate)})).filter(x=>x.e>x.s).sort((a,b)=>a.s-b.s)).forEach(x=>{if(!have.has(keyOf(x)))nights.push(x);});
     nights.forEach(x=>{
       const key=fmt(new Date(x.s.getTime()-12*3600000)); // 寝始めた夜の日付（夜中の1時に寝ても前の日）
       if(!db.sleep)db.sleep={};
@@ -17079,7 +17289,7 @@ async function lhHealthSync(force,days){
   try{
     const {samples}=await H.readSamples(Object.assign({dataType:'sleep',limit:2000},range));
     const st={};
-    (samples||[]).forEach(x=>{
+    lhHxNotMine(samples).forEach(x=>{
       const add=(stage,a,b)=>{const k=/deep/i.test(stage)?'deep':/rem/i.test(stage)?'rem':/light|core/i.test(stage)?'light':/awake/i.test(stage)?'awake':null;if(!k)return;const mins=(b-a)/60000;if(!(mins>0))return;const key=fmt(new Date(a-12*3600000));(st[key]||(st[key]={deep:0,rem:0,light:0,awake:0}))[k]+=mins;};
       const a=new Date(x.startDate).getTime(),b=new Date(x.endDate).getTime();
       if(x.sleepState)add(String(x.sleepState),a,b);
@@ -17105,13 +17315,17 @@ async function lhHealthSync(force,days){
     }catch(e){}
   }
   // v2.141.0: ワークアウト（Apple Watch など）。筋トレの種類なら、その日に記録がなくても「トレーニングした日」として回復の計算に使う
-  try{
+  const hx=!!lhHxPlugin()&&s.v===2; // v2.159.0: 自作の部品で、心拍・距離つきで読む（lhHxRead）
+  if(!hx)try{
     const {workouts}=await H.queryWorkouts(Object.assign({limit:200},range));
-    const by={};(workouts||[]).forEach(w=>{const ds=fmt(new Date(w.startDate));(by[ds]||(by[ds]=[])).push({type:String(w.workoutType||'other'),min:Math.round((+w.duration||0)/60),kcal:Math.round(+w.totalEnergyBurned||0),str:LH_HS_WK_STRENGTH.test(String(w.workoutType||''))});});
+    const by={};(workouts||[]).forEach(w=>{const ds=fmt(new Date(w.startDate));(by[ds]||(by[ds]=[])).push({type:String(w.workoutType||'other'),min:Math.round((+w.duration||0)/60),kcal:w.totalEnergyBurned==null?null:Math.round(+w.totalEnergyBurned),str:LH_HS_WK_STRENGTH.test(String(w.workoutType||''))});});
     Object.entries(by).forEach(([ds,L])=>{const h=hd(ds);const j=JSON.stringify(L);if(JSON.stringify(h.wk)!==j){h.wk=L;n++;}});
   }catch(e){}
-  s.at=Date.now();s.last=n;_hsSave(s);
-  if(n){save(db);try{if(typeof renderHomeHero==='function')renderHomeHero();if(typeof renderCal==='function')renderCal();}catch(e){}}
+  if(hx){try{n+=await lhHxRead(start,end);}catch(e){}}
+  {const t=_hsState();t.at=Date.now();t.last=n;_hsSave(t);}
+  if(n)save(db);
+  if(hx)try{await lhHxWrite();}catch(e){} // 読んだあとに書く（Apple Watch の運動と重なる筋トレを書かないため）
+  if(n){try{if(st.otherSub==='health'&&typeof renderHealth==='function')renderHealth();if(typeof renderHomeHero==='function')renderHomeHero();if(typeof renderCal==='function')renderCal();}catch(e){}}
   return n;
 }
 
@@ -17129,10 +17343,14 @@ function openHealthSync(){
   const when=s.at?new Date(s.at):null;
   ov.innerHTML=`<div class="aic-sheet" role="dialog" aria-modal="true" aria-labelledby="hs-title">
     <div class="training-sheet-title" id="hs-title">❤️ ヘルスケアとつなぐ<button class="training-sheet-close" data-x aria-label="閉じる">✕</button></div>
-    <p class="lg-lead">iPhone の「ヘルスケア」から、<b>歩数・睡眠・体重・体脂肪</b>などを自動で読み込みます。手で入れる手間がへり、Apple Watch をつけている人は<b>睡眠の深さ・心拍の変動</b>も「今日の判断」に使います。</p>
-    <div class="lg-box"><div class="lg-box-h">読み込むもの</div><p>歩数（1日の合計）・睡眠（寝た時刻と起きた時刻・深い/浅い/レムの長さ）・体重・体脂肪率・心拍の変動（HRV）・安静時の心拍・呼吸数・睡眠中の手首の温度・ワークアウト（種類・時間・消費カロリー）</p>
-      <div class="lg-box-h">しないこと</div><p>ヘルスケアへの書き込み・広告への利用。読み込んだ値は端末の中の記録に入れるだけで、運営者のサーバーには送りません（AI に相談したときに、その内容と一緒に送ることはあります）</p></div>
+    <p class="lg-lead">iPhone の「ヘルスケア」から、<b>歩数・睡眠・体重・体脂肪</b>などを自動で読み込みます。LifeWith に入れた<b>食事・筋トレ・睡眠・体重</b>を、ヘルスケアに書き込むこともできます。手で入れる手間がへり、Apple Watch をつけている人は<b>睡眠の深さ・心拍の変動</b>も「今日の判断」に使います。</p>
+    <div class="lg-box"><div class="lg-box-h">読み込むもの</div><p>歩数（1日の合計）・睡眠（寝た時刻と起きた時刻・深い/浅い/レムの長さ）・体重・体脂肪率・心拍の変動（HRV）・安静時の心拍・呼吸数・睡眠中の手首の温度・ワークアウト（種類・時間・消費カロリー${lhHxPlugin()?'・距離・心拍数':''}）${lhHxPlugin()?'・消費カロリー・運動した時間・距離・階数・心拍数・血中酸素・VO2max・身長・BMI・腹囲・除脂肪体重・ほかのアプリで入れた栄養素と水分':''}</p>
+      ${lhHxPlugin()?`<div class="lg-box-h">書き込むもの（つないだ日からの記録）</div><p>食事の栄養素（カロリー・たんぱく質・脂質・炭水化物・ナトリウム・ビタミン・ミネラルなど、分かっているものだけ）・時間が分かる筋トレと運動・手で入れた睡眠・体重・体脂肪率・水分。記録を直すとヘルスケアも直り、消すと消えます。Apple Watch の運動と重なる筋トレは書きません</p>`:''}
+      <div class="lg-box-h">しないこと</div><p>${lhHxPlugin()?'':'ヘルスケアへの書き込み・'}広告への利用。読み込んだ値は端末の中の記録に入れるだけで、運営者のサーバーには送りません（AI に相談したときに、その内容と一緒に送ることはあります）</p></div>
+    ${lhHxPlugin()&&(!s.on||s.v!==2)?'<p class="lg-note" id="hx-how">次の画面は iPhone の許可の画面です。全部使う時は「すべて選択」を押して、いちばん下の「続ける」へ進みます（iOS によって「許可」）。使いたい項目だけ選んでも動きます</p>':''}
     ${s.on?`<p class="lg-note">つながっています${when?`（最後に読み込んだ時刻 ${when.getMonth()+1}/${when.getDate()} ${_hsHM(when)}）`:''}</p>
+      ${lhHxPlugin()&&s.v!==2?'<button type="button" class="aic-ok hs-up">追加の項目を許可する</button>':''}
+      ${lhHxPlugin()&&s.v===2?`<div class="lg-box"><div class="lg-box-h">ヘルスケアに書き込む</div>${LH_HW.map(([k,l])=>`<label class="hx-sw"><span>${l}</span><input type="checkbox" data-hw="${k}"${(s.w||{})[k]?' checked':''}></label>`).join('')}<p class="lg-note" id="hx-auth"></p><button type="button" class="aic-no hx-erase">書き込んだ記録をヘルスケアから消す</button></div>`:''}
       <button type="button" class="aic-ok hs-now">今すぐ読み込む</button>
       <button type="button" class="aic-no hs-off">読み込みを止める</button>`
     :`<button type="button" class="aic-ok hs-on">ヘルスケアとつなぐ</button>`}
@@ -17144,6 +17362,13 @@ function openHealthSync(){
   ov.querySelector('[data-x]').onclick=close;
   ov.querySelector('.hs-on')?.addEventListener('click',async()=>{await lhHealthConnect();close();renderHealthRow();});
   ov.querySelector('.hs-now')?.addEventListener('click',async()=>{const n=await lhHealthSync(true);showToast(n?`${n}件 読み込みました`:'新しい記録はありませんでした');close();});
+  // v2.159.0
+  ov.querySelector('.hs-up')?.addEventListener('click',async()=>{await lhHealthConnect();close();renderHealthRow();if(typeof renderHealth==='function')renderHealth();});
+  ov.querySelectorAll('[data-hw]').forEach(b=>b.onchange=()=>{const t=_hsState();t.w=Object.assign({},t.w,{[b.dataset.hw]:b.checked?1:0});_hsSave(t);lhHxWrite().catch(()=>{});});
+  ov.querySelector('.hx-erase')?.addEventListener('click',async()=>{
+    if(!confirm('LifeWith がヘルスケアに書き込んだ記録を全部消して、書き込みを止める？\nLifeWith の中の記録と、ほかのアプリの記録はそのまま残ります'))return;
+    const t=_hsState();t.w={meal:0,wo:0,sleep:0,body:0,water:0};_hsSave(t);const ok=await lhHxEraseAll();showToast(ok?'ヘルスケアから消しました':'消せませんでした。もう一度試してください');close();});
+  if(lhHxPlugin()&&s.v===2)lhHxPlugin().info({write:lhHxWriteIds()}).then(i=>{const no=Object.values(i.write||{}).filter(v=>v==='no').length,el=ov.querySelector('#hx-auth');if(el&&no)el.textContent=`許可されていない項目が${no}個あります（その項目は書き込みません）`;}).catch(()=>{});
   ov.querySelector('.hs-off')?.addEventListener('click',()=>{lhHealthDisconnect();close();renderHealthRow();});
 }
 // 起動のあと・アプリに戻ったときに読み込む（30分に1回まで）
@@ -17155,7 +17380,7 @@ function lhHkStrip(raw){
     const d=JSON.parse(raw);if(!d||typeof d!=='object')return raw;
     const H=d.health;
     if(H&&typeof H==='object')Object.keys(H).forEach(ds=>{const h=H[ds];if(!h||typeof h!=='object')return;
-      ['hrv','rhr','resp','wristT','wk'].forEach(k=>delete h[k]);
+      ['hrv','rhr','resp','wristT','wk','x'].forEach(k=>delete h[k]);
       if(Array.isArray(h.hk))h.hk.forEach(k=>delete h[k]);delete h.hk;
       if(!Object.keys(h).length)delete H[ds];});
     const S=d.sleep;
