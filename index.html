@@ -4308,7 +4308,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='236f5049b2'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='68bc3de757'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -4465,14 +4465,23 @@ document.addEventListener('scroll',function(){window.scrollTo(0,0);},{passive:tr
   app.style.setProperty('--safe-top',Math.max(measured+10,54)+'px');
 })();
 const KEY='lifehub2_'+window._LH_PID;
-function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null;}catch(e){return null;}}
+// v2.157.3: 「まだ何もない」と「あるのに読めない」を分ける。読めない時は _lhLoadBad を立てて、保存も控えも止める（rescue.js で戻し方を選ぶ）
+function load(){
+  let r=null;try{r=localStorage.getItem(KEY);}catch(e){window._lhLoadBad='read';return null;}
+  if(!r)return null;
+  try{const d=JSON.parse(r);if(d&&typeof d==='object'&&!Array.isArray(d))return d;}catch(e){}
+  window._lhLoadBad='parse';return null;
+}
 function save(d){
+  if(window._lhLoadBad||window._lhWiping)return false;
   const put=()=>localStorage.setItem(KEY,JSON.stringify(d));
   try{put();if(typeof lhStreakSoon==='function')lhStreakSoon();if(typeof lhHxSoon==='function')lhHxSoon();return true;} // v2.152.0: ホームの連続記録を合わせる
   catch(e){
     if(e.name!=='QuotaExceededError'&&e.name!=='NS_ERROR_DOM_QUOTA_REACHED')return false;
     // v2.149.0: 入りきらない時は、会話の写真・取り直せるもの・古い会話の順に場所を空けてやり直す（記録は消さない。storage.js）
-    for(let i=0;i<3;i++){try{lhSaveFree(i,d);put();return true;}catch(x){}}
+    for(let i=0;i<2;i++){try{lhSaveFree(i,d);put();return true;}catch(x){}}
+    // v2.157.3: 古い会話は、移した先に入ったのを確かめてから本体から外す（先に外すと、移すのに失敗した時に消える）
+    if(typeof lhSaveFreeChats==='function'&&lhSaveFreeChats(d))return false; // 移し終わったら、もう一度保存する
     if(!window._lhFullTold){window._lhFullTold=true;alert('保存する場所がいっぱいで、新しい記録を保存できませんでした。設定の「サポート・お問い合わせ」から教えてください。今までの記録は残っています。');}
     return false;
   }
@@ -4492,7 +4501,8 @@ const _photoDB=(()=>{
   return{
     async save(id,data){const db=await open();return new Promise((res,rej)=>{const tx=db.transaction(ST,'readwrite');tx.objectStore(ST).put(data,id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});},
     async get(id){const db=await open();return new Promise((res,rej)=>{const tx=db.transaction(ST,'readonly');const r=tx.objectStore(ST).get(id);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});},
-    async del(id){const db=await open();return new Promise((res,rej)=>{const tx=db.transaction(ST,'readwrite');tx.objectStore(ST).delete(id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}
+    async del(id){const db=await open();return new Promise((res,rej)=>{const tx=db.transaction(ST,'readwrite');tx.objectStore(ST).delete(id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});},
+    async clear(){const db=await open();return new Promise((res,rej)=>{const tx=db.transaction(ST,'readwrite');tx.objectStore(ST).clear();tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}
   };
 })();
 function uid(){return Math.random().toString(36).slice(2,9);}
@@ -4564,9 +4574,10 @@ const TODAY=fmt(NOW);
 window._devDate=null;
 function todayStr(){return window._devDate||fmt(new Date());}
 
-if(!db||!db.events){
-  db={events:[],tasks:[],workouts:{},meals:{},woPhotos:{},mlPhotos:{},evPhotos:{},taskPhotos:{},sleep:{}};
-  save(db);
+{
+  const blank={events:[],tasks:[],workouts:{},meals:{},woPhotos:{},mlPhotos:{},evPhotos:{},taskPhotos:{},sleep:{}};
+  if(!db){db=blank;save(db);}
+  else Object.keys(blank).forEach(k=>{if(!db[k])db[k]=blank[k];}); // v2.157.3: 一部の欄がないだけの記録を、空で上書きしない
 }
 // migrate old data
 if(!db.woPhotos)db.woPhotos={};
@@ -4789,10 +4800,27 @@ function lhSaveFree(step,d){
   }else if(step===1){ // 取り直せるもの・引っ越し前の古い写し
     ['lh_trend_v1'].forEach(k=>localStorage.removeItem(k));
     if(localStorage.getItem('lifehub2')&&localStorage.getItem(KEY))localStorage.removeItem('lifehub2');
-  }else if(step===2){ // 古い会話
-    const L=(d.aiChats||[]).filter(s=>s&&!s.arch&&(s.messages||[]).length).sort((a,b)=>String(a.updatedAt).localeCompare(String(b.updatedAt)));
-    L.slice(0,Math.max(0,L.length-5)).forEach(s=>{const ms=s.messages;s.messages=[];s.arch=1;_photoDB.save('chat:'+s.id,JSON.stringify(ms)).catch(()=>{s.messages=ms;delete s.arch;});});
   }
+}
+// v2.157.3: 古い会話（新しい5件は残す）を IndexedDB へ移し、入ったのを読み返してから本体から外して、保存し直す。
+// 移す物がない・前に失敗した時は false（呼んだ側が「いっぱいです」と知らせる）
+var _lhFreeing=false,_lhFreeBad=false;
+function lhSaveFreeChats(d){
+  if(_lhFreeing)return true;
+  const L=(d.aiChats||[]).filter(s=>s&&!s.arch&&(s.messages||[]).length).sort((a,b)=>String(a.updatedAt).localeCompare(String(b.updatedAt))),old=L.slice(0,Math.max(0,L.length-5));
+  if(!old.length||_lhFreeBad)return false;
+  _lhFreeing=true;
+  (async()=>{
+    let n=0;
+    for(const s of old){
+      const b=JSON.stringify(s.messages);
+      try{await _photoDB.save('chat:'+s.id,b);if((await _photoDB.get('chat:'+s.id))!==b)throw new Error('verify');}catch(e){break;}
+      if(JSON.stringify(s.messages)!==b)continue; // 移している間に書き足された会話は残す
+      s.messages=[];s.arch=1;n++;
+    }
+    _lhFreeing=false;_lhFreeBad=!n;save(d);_lhFreeBad=false;
+  })();
+  return true;
 }
 // 使っている量（バイトの目安。localStorage は1文字2バイトで数える）
 function lhStorageUse(){
@@ -8177,6 +8205,7 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.160.0',d:'大切な記録を守るための直しです。記録をうまく読み込めない時は、上書きせずに控えから戻せる画面を出します。「全データを削除」で、名前・AIとの会話・写真・iPhoneアプリの控え（iCloudも）まで全部消えるようにしました。iCloud の控えに、心拍や深い睡眠の数字の写しが入らないようにしました'},
   {v:'v2.159.0',d:'iPhoneアプリのヘルスケア連携で読める項目をふやしました（消費カロリー・運動した時間・距離・心拍数・血中酸素・VO2max・体の測定値・ほかのアプリで入れた栄養素など。記録がない項目は「データなし」）。LifeWith に入れた食事の栄養素・筋トレ・睡眠・体重・体脂肪率・水分を、ヘルスケアに書き込めるようになりました。記録を直す・消すとヘルスケアも変わり、種類ごとにオフにできます。使うには、プロフィールの「ヘルスケア」で追加の許可が必要です'},
   {v:'v2.158.0',d:'AIトレーナーで、前の記録を言い直した時（「ピザはマルゲリータ」「〇〇の間違い」）に、足さずに置き換えるようにしました。「消して」「消せてない」で記録を消せます。筋トレの記録も同じです。店の名前とメニューが分かる食事は、公式の栄養成分を先に調べて、その値で保存します。食事の記録に「公式」「推定」の印がつき、「公式」を押すと成分表の全部の項目と出典が見られます'},
   {v:'v2.157.2',d:'iCloud の控えに、ヘルスケアから読んだ数字（歩数・心拍・睡眠の深さなど）を入れないようにしました。iCloud から戻した時は、ヘルスケアから読み直します'},
@@ -8333,12 +8362,13 @@ document.getElementById('import-file').onchange=e=>{
   reader.readAsText(file);
   e.target.value='';
 };
-document.getElementById('btn-reset').onclick=()=>{
-  if(!confirm('予定・タスク・筋トレ・食事・目標など全データを削除します。\nこの操作は元に戻せません。続けますか？'))return;
-  const blank={events:[],tasks:[],workouts:{},meals:{},woPhotos:{},mlPhotos:{},evPhotos:{},taskPhotos:{},sleep:{},health:{},goals:[],nutrients:[],calendars:db.calendars,settings:db.settings};
-  save(blank);Object.assign(db,blank);
-  document.getElementById('mo-settings').hidden=true;
-  renderGoals();renderCal();renderTasks();renderHealthAdvice();
+// v2.157.3: 本当に全部消す（前は名前・AIとの会話などが残り、iCloud の控えも消えなかった）。中身は rescue.js
+document.getElementById('btn-reset').onclick=async()=>{
+  const nat=!!(window.LH_NATIVE&&LH_NATIVE.fileWipe),n=getProfs().length;
+  if(!confirm(`記録を全部消します。\n\n・予定、タスク、筋トレ、食事、睡眠、体の記録、写真\n・名前や設定、AIとの会話${n>1?`\n・${n}つのプロフィール全部`:''}${nat?'\n・この端末の控えと、iCloudの控え':''}\n\nこの操作は元に戻せません。続けますか？`))return;
+  if(!confirm('本当に全部消しますか？'+(typeof lhHxPlugin==='function'&&lhHxPlugin()&&Object.keys(_hxOut()).length?'\nLifeWith がヘルスケアに書いた記録は残ります。先に設定の「ヘルスケア」から消せます。':'')))return;
+  showToast('削除しています…');
+  await lhWipeAll();
 };
 
 // ── Profile Management ─────────────────────────────────────
@@ -16541,6 +16571,86 @@ function lhOpenBuddy(){
   mo.querySelector('#bd-change').onclick=()=>{close();document.getElementById('hdr-settings')?.click();setTimeout(()=>document.getElementById('char-grid')?.scrollIntoView({block:'center'}),300);};
 }
 if(typeof renderHomeHero==='function')renderHomeHero();
+// ── 記録が読めない時の復旧・全部消す（v2.157.3 / v2.160.0・2026-12-20） ──
+// ・本体の記録（KEY）が壊れていて読めない時は、core.js が window._lhLoadBad を立て、保存も控えも全部止める（空の記録で上書きしない）。ここで戻し方を選んでもらう
+// ・「全データを削除」は、端末の記録・写真・古い会話・全部のプロフィール・端末の控え・iCloud の控えを消す
+
+// 控えの中身が使える形か（全部のプロフィールが読めること）
+function lhBackupOk(data){
+  if(!data||typeof data!=='object')return false;
+  const ks=Object.keys(data).filter(k=>k.startsWith('lifehub2'));if(!ks.length)return false;
+  return ks.every(k=>{try{const d=JSON.parse(data[k]);return !!d&&typeof d==='object'&&!Array.isArray(d);}catch(e){return false;}});
+}
+function lhBackupDays(data){
+  const s=new Set();
+  Object.keys(data||{}).filter(k=>k.startsWith('lifehub2')).forEach(k=>{try{const d=JSON.parse(data[k]);['workouts','meals','sleep'].forEach(x=>Object.keys(d[x]||{}).forEach(ds=>s.add(ds)));}catch(e){}});
+  return s.size;
+}
+// 控えに入れ替える。途中で失敗したら、元の中身に戻す（新旧どちらも欠けた状態にしない）
+function lhBackupApply(data,marks){
+  if(!lhBackupOk(data))return false;
+  const old={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);old[k]=localStorage.getItem(k);}
+  try{
+    localStorage.clear();
+    Object.entries(data).forEach(([k,v])=>{if(typeof v==='string')localStorage.setItem(k,v);});
+    Object.entries(marks||{}).forEach(([k,v])=>localStorage.setItem(k,v));
+    return true;
+  }catch(e){
+    try{localStorage.clear();Object.entries(old).forEach(([k,v])=>localStorage.setItem(k,v));}catch(x){}
+    return false;
+  }
+}
+
+// ── 読めない時の画面 ──
+async function lhRescueOpen(){
+  if(!window._lhLoadBad||document.getElementById('rescue'))return;
+  const N=window.LH_NATIVE||{},el=document.createElement('div');el.id='rescue';el.setAttribute('role','alertdialog');el.setAttribute('aria-label','記録を読み込めませんでした');
+  el.setAttribute('style','position:fixed;inset:0;z-index:2147483000;background:var(--bg,#fff);color:var(--text,#111);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 32px) 20px 40px;');
+  el.innerHTML=`<div style="max-width:440px;margin:0 auto;">
+    <div style="font-size:20px;font-weight:700;margin-bottom:10px;">記録を読み込めませんでした</div>
+    <p style="font-size:15px;line-height:1.7;margin:0 0 18px;">元の記録は、そのまま残してあります。上書きしないように、今は新しい保存を止めています。</p>
+    <div id="rs-list" style="display:grid;gap:10px;"></div>
+    <p id="rs-note" style="font-size:13px;line-height:1.7;opacity:.75;margin:18px 0 0;"></p></div>`;
+  document.body.appendChild(el);
+  const list=el.querySelector('#rs-list'),note=el.querySelector('#rs-note');
+  const add=(id,label,fn,main)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className='vl-import-btn'+(main?' primary':'');b.textContent=label;b.onclick=async()=>{b.disabled=true;try{await fn();}finally{b.disabled=false;}};list.appendChild(b);};
+  const at=x=>{const d=new Date(x);return isNaN(d)?'':`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}・`;};
+  add('rs-retry','もう一度読み込む',async()=>{location.reload();},true);
+  let n=0;
+  try{const b=N.readBackup?await N.readBackup():null;if(b&&lhBackupOk(b.data)){n++;add('rs-file',`この端末の控えから戻す（${at(b.at)}${lhBackupDays(b.data)}日分）`,async()=>{if(!confirm('この端末の控えに戻しますか？'))return;if(await N.restoreBackup())return;alert('戻せませんでした。元の記録はそのまま残っています。');});}}catch(e){}
+  try{const m=N.cloudInfo?await N.cloudInfo():null;if(m&&m.at&&m.days>0){n++;add('rs-cloud',`iCloudの控えから戻す（${at(m.at)}${m.days}日分）`,async()=>{if(!confirm('iCloudの控えに戻しますか？'))return;if(await N.cloudRestore())return;alert('戻せませんでした。元の記録はそのまま残っています。');});}}catch(e){}
+  add('rs-new','新しく始める',async()=>{
+    if(!confirm('空の記録で新しく始めます。'+(n?'\n控えから戻せる記録があります。先に「控えから戻す」を試してください。':'')+'\n\n新しく始めますか？'))return;
+    const raw=localStorage.getItem(KEY)||'';
+    // 読めなかった記録は別の場所に残す。残せたと確かめてから始める
+    try{const id='broken:'+KEY+':'+Date.now();await _photoDB.save(id,raw);if((await _photoDB.get(id))!==raw)throw new Error('verify');}catch(e){alert('読めなかった記録を別の場所に残せなかったので、中止しました。');return;}
+    localStorage.setItem(KEY,JSON.stringify({events:[],tasks:[],workouts:{},meals:{},sleep:{}}));
+    localStorage.removeItem('lh_cloud_at');localStorage.removeItem('lh_cloud_skip'); // iCloud の多い控えは、聞かずに上書きしない
+    location.reload();
+  });
+  note.textContent=n?'「控えから戻す」を選ぶと、控えを取った時の記録に戻ります。':'戻せる控えが見つかりませんでした。「もう一度読み込む」でも直らない時は、新しく始める前に、App Store のページの「Appサポート」から連絡してください。';
+}
+if(window._lhLoadBad)setTimeout(()=>{lhRescueOpen().catch(()=>{});},300);
+
+// ── 全部消す ──
+async function lhWipeAll(){
+  const N=window.LH_NATIVE||{},bad=[];
+  window._lhWiping=true; // ここから先は、途中だった保存も書き戻さない
+  let cloud='none';
+  if(N.cloudWipe){try{cloud=await N.cloudWipe();}catch(e){cloud='err';}}
+  try{await _photoDB.clear();}catch(e){bad.push('写真');}
+  if(N.fileWipe){try{await N.fileWipe();}catch(e){bad.push('端末の控え');}}
+  if(cloud!=='ok'&&cloud!=='none')bad.push(cloud==='no_icloud'?'iCloudの控え（iCloudにサインインしていません）':'iCloudの控え');
+  const dev=localStorage.getItem('lh_dev'); // 購入の確認に使うランダムなID。消すとプレミアムが外れるので残す
+  localStorage.clear();try{sessionStorage.clear();}catch(e){}
+  if(dev)localStorage.setItem('lh_dev',dev);
+  // 入れ直した時と間違えて、古い控えを戻さないように
+  localStorage.setItem('lh_bk','w');localStorage.setItem('lh_cloud_skip','1');
+  if(cloud!=='ok'&&cloud!=='none')localStorage.setItem('lh_cloud_wipe','1'); // 次に開いた時にもう一度消す
+  localStorage.setItem('lh_wiped',bad.join('・')||'ok');
+  location.reload();
+}
+{const w=localStorage.getItem('lh_wiped');if(w){localStorage.removeItem('lh_wiped');setTimeout(()=>{if(w==='ok')showToast('すべてのデータを削除しました');else alert('端末の記録は削除しました。\n次のものは、まだ消せていません: '+w);},900);}}
 // ── iPhoneアプリ版（Capacitor）とつなぐ LH_NATIVE（v2.120.0） ──
 // Web版では何もしない。アプリ版でだけ、課金・通知・触覚・記録の控えを使う
 // 必要なプラグイン: @revenuecat/purchases-capacitor @capacitor/local-notifications @capacitor/haptics @capacitor/filesystem
@@ -16687,14 +16797,23 @@ function lhNativePlugin(name){
     let ready=false,timer=null;
     const keys=()=>{const a=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith('lifehub2')||k.startsWith('lh_')))a.push(k);}return a;};
     async function writeBackup(){
+      if(window._lhLoadBad||window._lhWiping)return; // v2.157.3: 読めない時・消している時は、前の控えをそのまま残す
       try{
         const id=Date.now().toString(36);
-        localStorage.setItem(MARK,id);
         const data={};keys().forEach(k=>{data[k]=localStorage.getItem(k);});
+        for(const k of Object.keys(data))if(k.startsWith('lifehub2_')&&k!==KEY)JSON.parse(data[k]); // ほかのプロフィールが壊れている時も、上書きしない
+        localStorage.setItem(MARK,id);data[MARK]=id;
         await FS.writeFile(Object.assign({data:JSON.stringify({v:1,id,at:new Date().toISOString(),data})},FILE));
       }catch(e){}
     }
     N.backupNow=writeBackup;
+    async function readBackup(){try{const b=JSON.parse((await FS.readFile(FILE)).data);return b&&b.data?b:null;}catch(e){return null;}}
+    N.readBackup=readBackup;
+    N.restoreBackup=async()=>{const b=await readBackup();if(!b||!lhBackupApply(b.data,{[MARK]:b.id||'r',lh_bk_restored:b.at||'1'}))return false;location.reload();return true;};
+    N.fileWipe=async()=>{
+      await FS.writeFile(Object.assign({data:JSON.stringify({v:1,id:'w',at:new Date().toISOString(),data:{}})},FILE));
+      try{const LN=P.LocalNotifications,L=LN?((await LN.getPending()).notifications||[]):[];if(L.length)await LN.cancel({notifications:L.map(n=>({id:+n.id}))});}catch(e){}
+    };
     // ── v2.135.0: iCloud にも控え（アプリを消しても、同じ Apple ID なら入れ直した時に戻せる） ──
     let CL=null;try{CL=lhNativePlugin('LWCloud');}catch(e){}
     const CLOUD_OK='lh_cloud_ok';
@@ -16704,12 +16823,17 @@ function lhNativePlugin(name){
     async function cloudRestore(){
       const r=await CL.load();if(!r||!r.data)return false;
       let b=null;try{b=JSON.parse(r.data);}catch(e){}
-      if(!b||!b.data||!Object.keys(b.data).some(k=>k.startsWith('lifehub2')))return false;
-      localStorage.clear();
-      Object.entries(b.data).forEach(([k,v])=>{if(typeof v==='string')localStorage.setItem(k,v);});
-      localStorage.setItem(MARK,'c');localStorage.setItem(CLOUD_OK,'1');localStorage.setItem('lh_cloud_at',r.at||new Date().toISOString());
-      localStorage.setItem('lh_bk_restored',r.at||'1');localStorage.setItem('lh_hk_resync','1');
+      if(!b||!lhBackupApply(b.data,{[MARK]:'c',[CLOUD_OK]:'1',lh_cloud_at:r.at||new Date().toISOString(),lh_bk_restored:r.at||'1',lh_hk_resync:'1'}))return false;
       location.reload();return true;
+    }
+    if(CL){
+      N.cloudRestore=cloudRestore;N.cloudInfo=()=>CL.info().catch(()=>null);
+      // iCloud の控えを、空の控えで置き換える
+      N.cloudWipe=async()=>{
+        const m=await CL.info();if(!m||!m.at||!m.days)return 'none';
+        const at=new Date().toISOString(),r=await CL.save({data:JSON.stringify({v:1,at,data:{}}),at,days:0});
+        return r&&r.ok?'ok':(r&&r.reason)||'err';
+      };
     }
     async function offerRestore(m){
       if(asked||!m||!m.days)return false;asked=true;
@@ -16718,15 +16842,16 @@ function lhNativePlugin(name){
       localStorage.setItem(CLOUD_OK,'1');localStorage.setItem('lh_cloud_skip','1');return false; // 戻さないと決めた → 次からは上書きしてよい
     }
     async function cloudSave(force){
-      if(!CL||localStorage.getItem(CLOUD_OK)!=='1')return {ok:false,reason:'wait'};
+      if(!CL||window._lhLoadBad||window._lhWiping||localStorage.getItem(CLOUD_OK)!=='1')return {ok:false,reason:'wait'};
       const days=recDays();if(!days)return {ok:false,reason:'empty'};
       try{
         // まだこの端末から一度も保存していない時に、iCloudの方が記録が多ければ上書きしない（入れ直し直後を守る）
         if(!localStorage.getItem('lh_cloud_at')&&!localStorage.getItem('lh_cloud_skip')&&!force){const m=await CL.info().catch(()=>({}));if(m&&m.days>days){await offerRestore(m);return {ok:false,reason:'newer'};}}
-        const data={};keys().forEach(k=>{let v=localStorage.getItem(k);if(k.startsWith('lifehub2')&&typeof lhHkStrip==='function')v=lhHkStrip(v);data[k]=v;}); // v2.157.2: ヘルスケアの数字は iCloud に入れない（ガイドライン 5.1.3(ii)）
+        const data={};let bad=false;keys().forEach(k=>{if(/^lh_(ai_brief|hadv_)/.test(k))return;/* 体の数字から作った文。作り直せるので入れない */let v=localStorage.getItem(k);if(k.startsWith('lifehub2')){v=lhHkStrip(v);if(v==null){bad=true;return;}}data[k]=v;});if(bad)return {ok:false,reason:'bad'}; // v2.157.2: ヘルスケアの数字は iCloud に入れない（ガイドライン 5.1.3(ii)）
         const at=new Date().toISOString();
         const r=await CL.save({data:JSON.stringify({v:1,at,data}),at,days});
-        if(r&&r.ok){localStorage.setItem('lh_cloud_at',at);localStorage.removeItem('lh_cloud_err');}else if(r&&r.reason)localStorage.setItem('lh_cloud_err',r.reason);
+        if(window._lhWiping)return r||{};
+        if(r&&r.ok){localStorage.setItem('lh_cloud_at',at);localStorage.removeItem('lh_cloud_err');localStorage.removeItem('lh_cloud_wipe');}else if(r&&r.reason)localStorage.setItem('lh_cloud_err',r.reason);
         cloudRow();return r||{};
       }catch(e){return {ok:false,reason:'err'};}
     }
@@ -16742,13 +16867,13 @@ function lhNativePlugin(name){
         const m=await CL.info().catch(()=>({}));
         const el=_vlSheet('cloud-sheet',`<div class="training-sheet-title">☁️ iCloudの控え<button class="training-sheet-close" data-x>✕</button></div>
           <p class="fr-lead">記録（写真と、ヘルスケアから読んだ数字をのぞく）を、あなたのiCloudに自動で控えています。アプリを消したり、iPhoneを買い替えたりしても、同じApple IDなら入れ直した時に戻せます。こちらのサーバーには送りません。</p>
-          <ul class="tp-list"><li>この端末から最後に保存: ${esc(localStorage.getItem('lh_cloud_at')?fmtAt(localStorage.getItem('lh_cloud_at')):'まだ')}</li><li>iCloudにある控え: ${esc(m&&m.at?fmtAt(m.at)+'・'+m.days+'日分':'なし')}</li></ul>
+          <ul class="tp-list"><li>この端末から最後に保存: ${esc(localStorage.getItem('lh_cloud_at')?fmtAt(localStorage.getItem('lh_cloud_at')):'まだ')}</li><li>iCloudにある控え: ${esc(m&&m.at&&m.days?fmtAt(m.at)+'・'+m.days+'日分':'なし')}</li></ul>
           <div class="tp-btns"><button type="button" class="vl-import-btn primary" id="cl-save">今すぐ保存</button><button type="button" class="vl-import-btn" id="cl-load">iCloudから戻す</button></div>`);
         el.querySelector('[data-x]').onclick=()=>el.remove();
         el.querySelector('#cl-save').onclick=async()=>{localStorage.setItem(CLOUD_OK,'1');const r=await cloudSave(true);showToast(r&&r.ok?'iCloudに保存しました':r&&r.reason==='no_icloud'?'iPhoneの設定でiCloudにサインインしてください':r&&r.reason==='empty'?'まだ記録がありません':'保存できませんでした');el.remove();};
-        el.querySelector('#cl-load').onclick=async()=>{if(!m||!m.at){showToast('iCloudに控えがありません');return;}if(!confirm(`iCloudの控え（${fmtAt(m.at)}・${m.days}日分）に戻しますか？\nこの端末の今の記録は、控えの内容に置き換わります。`))return;if(!await cloudRestore())showToast('戻せませんでした');};
+        el.querySelector('#cl-load').onclick=async()=>{if(!m||!m.at||!m.days){showToast('iCloudに控えがありません');return;}if(!confirm(`iCloudの控え（${fmtAt(m.at)}・${m.days}日分）に戻しますか？\nこの端末の今の記録は、控えの内容に置き換わります。`))return;if(!await cloudRestore())showToast('戻せませんでした');};
       });
-      try{CL.addListener('changed',m=>{if(!localStorage.getItem('lh_cloud_at')&&m&&m.days>recDays())offerRestore(m);});}catch(e){}
+      try{CL.addListener('changed',m=>{if(!window._lhLoadBad&&!window._lhWiping&&!localStorage.getItem('lh_cloud_skip')&&!localStorage.getItem('lh_cloud_at')&&m&&m.days>recDays())offerRestore(m);});}catch(e){}
     }
     const later=()=>{if(!ready)return;clearTimeout(timer);timer=setTimeout(writeBackup,3000);if(CL){clearTimeout(cTimer);cTimer=setTimeout(cloudSave,30000);}};
     const _save=save;
@@ -16760,11 +16885,7 @@ function lhNativePlugin(name){
         if(!localStorage.getItem(MARK)&&!sessionStorage.getItem('lh_bk_tried')){
           sessionStorage.setItem('lh_bk_tried','1');
           let b=null;try{b=JSON.parse((await FS.readFile(FILE)).data);}catch(e){}
-          if(b&&b.data&&Object.keys(b.data).some(k=>k.startsWith('lifehub2'))){
-            localStorage.clear();
-            Object.entries(b.data).forEach(([k,v])=>{if(typeof v==='string')localStorage.setItem(k,v);});
-            localStorage.setItem(MARK,b.id||'r');
-            localStorage.setItem('lh_bk_restored',b.at||'1');
+          if(b&&lhBackupApply(b.data,{[MARK]:b.id||'r',lh_bk_restored:b.at||'1'})){
             location.reload();
             return;
           }
@@ -16776,6 +16897,7 @@ function lhNativePlugin(name){
           else if(recDays()===0){/* 控えが見つからない新しい端末: 記録ができてから保存（その前に控えが届けば、もう一度聞く） */}
           localStorage.setItem(CLOUD_OK,'1');
         }else if(CL)localStorage.setItem(CLOUD_OK,'1');
+        if(CL&&localStorage.getItem('lh_cloud_wipe')){const w=await N.cloudWipe().catch(()=>'err');if(w==='ok'||w==='none')localStorage.removeItem('lh_cloud_wipe');} // 前に消せなかった iCloud の控え
         if(localStorage.getItem('lh_bk_restored')){localStorage.removeItem('lh_bk_restored');setTimeout(()=>showToast('記録を控えから戻しました'),800);}
       }catch(e){}
       ready=true;writeBackup();
@@ -17388,8 +17510,10 @@ function lhHkStrip(raw){
       delete s.stages;
       if(s.src==='health'){delete s.bedtime;delete s.wakeTime;delete s.src;}
       if(!Object.keys(s).length)delete S[ds];});
+    // v2.157.3: 「提案と結果」の集計（outcome）にも、心拍・深い睡眠・睡眠時間の写しがある。記録から作り直せるので、まるごと外す
+    const O=d.outcome;if(O&&typeof O==='object')Object.keys(O).forEach(ds=>{if(O[ds]&&typeof O[ds]==='object')delete O[ds].s;});
     return JSON.stringify(d);
-  }catch(e){return raw;}
+  }catch(e){return null;} // 中を確かめられない時は、控えに入れない
 }
 // ── 他のアプリから移る・いっしょに使う（v2.127.0） ─────────────────
 // ①スクショから取り込む（睡眠・食事・筋トレ）: ほかのアプリの画面のスクショを AI が読み、確認してから記録する
