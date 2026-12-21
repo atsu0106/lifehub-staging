@@ -2427,6 +2427,9 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 
 /* v2.148.0 ホームの主役「今日のおすすめ」（トレーニング・食事・睡眠の大きな3枚） */
 #tab-cal>.sl-ask{margin:10px 12px 0;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:14px;background:var(--surface);}
+.hp-card .hp-record{display:block;width:100%;margin-top:12px;min-height:48px;}
+.hp-morning{background:var(--hh-weight);}
+.hp-morning .hp-btns{display:flex;gap:10px;margin-top:14px;}
 .hp-card{position:relative;overflow:hidden;border-radius:22px;padding:16px;color:var(--fg);text-align:left;}
 .hp-lbl{display:block;font-size:13px;font-weight:800;color:var(--fg2);position:relative;z-index:1;}
 .hp-big{display:block;position:relative;z-index:1;margin-top:4px;font-size:clamp(23px,6.8vw,30px);font-weight:800;line-height:1.28;overflow-wrap:anywhere;}
@@ -2733,6 +2736,117 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 .pol-cites{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
 .wn-cite{margin-top:4px;font-size:12px;opacity:.85;}
 #mo-training .wn-cite .lh-cite{color:#c7d2fe;}
+/* v2.162.0 */
+.hdr #nav-me,.hdr #lw-search{display:grid;place-items:center;flex:0 0 40px;width:40px;height:42px;padding:0;border:0;background:none;color:var(--fg)}
+.hdr #nav-me span{display:none}
+.hdr #nav-me svg,.hdr #lw-search svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.hdr #nav-me.on{color:var(--accent)}
+.lw-spark{display:flex}
+.lw-panel{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,480px);max-width:100%;max-height:83dvh;box-sizing:border-box;padding:16px 18px calc(20px + env(safe-area-inset-bottom,0px));background:var(--surface);color:var(--fg);border:none;border-radius:24px 24px 0 0;overscroll-behavior:contain;overflow:auto;box-shadow:0 -8px 36px #1112}
+.lw-panel::backdrop{background:rgba(12,19,39,.42)}
+.lw-head,.lw-title,.lw-metric{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lw-head h2{font-size:20px;margin:0;letter-spacing:-.02em}
+.lw-panel button,.lw-today button,#lw-prompts button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;background:none;border:0;color:var(--fg);font:inherit;font-weight:600;text-align:left;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;overflow-wrap:anywhere}
+.lw-panel button:active,.lw-today button:active{opacity:.62}
+.lw-panel small,.lw-today small,.lw-panel p{color:var(--fg2);font-weight:500;line-height:1.55;font-size:13px}
+.lw-panel button span,.lw-today button span{flex-shrink:0}
+.lw-panel small,.lw-today small{text-align:right}
+.lw-today small{max-width:70%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lw-panel .lw-head button{width:44px;border:0;justify-content:center;font-size:24px}
+.lw-panel input{width:100%;box-sizing:border-box;font-size:16px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px;color:var(--fg);margin:10px 0}
+.lw-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.lw-grid button,.lw-panel .ob-chip{background:var(--surface2);border:1px solid transparent;border-radius:14px;padding:12px 10px;justify-content:center;min-height:56px}
+.lw-panel .ob-chip{width:auto;min-height:44px}
+.lw-panel .ob-chip.active,.lw-panel #lw-apply{background:var(--accent);color:white}
+.lw-panel #lw-apply{margin-top:18px;border-radius:14px;justify-content:center}
+.lw-today{background:var(--surface);border:1px solid var(--border);padding:4px 16px 8px;border-radius:20px;font-size:14px;color:var(--fg)}
+.lw-today button:last-child,.lw-title button{border:0}
+.lw-title button,.lw-tools button{width:auto;color:var(--accent);font-size:13px;border:none;min-height:44px}
+.lw-title b{font-size:17px}
+.lw-tools,#lw-prompts{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.lw-tools{flex-wrap:wrap}
+.lw-tools button{background:var(--surface2);border-radius:12px;padding:8px 10px;margin:6px 0}
+#lw-prompts{padding:4px 12px}
+#lw-prompts button{width:auto;flex:none;color:var(--accent);border:1px solid var(--border);border-radius:16px;padding:7px 12px;font-size:13px;max-width:78%;min-height:40px}
+#lw-prompts button span{white-space:normal}
+.lw-metric{display:grid;grid-template-columns:1.2fr 1fr 1fr;padding:12px 0;border-bottom:1px solid var(--border)}
+
+#fab-float:not(.lw-calendar),#lw-prompts[hidden]{display:none!important}
+.lw-panel .lw-grid button span{flex-shrink:1}
+/* v2.163.0 分析①-A */
+#tab-ana{padding-top:0;touch-action:pan-y pinch-zoom}
+#mm-root .ana-chips{position:sticky;top:0;z-index:5;margin:0 0 9px;padding:12px 0 8px;background:var(--bg);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#mm-root .ana-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:46px;padding:8px 0;border:1px solid transparent;border-radius:14px;background:var(--surface);color:var(--fg2);font-size:13px;white-space:nowrap}
+#mm-root .ana-chip img.lh-art{display:block;width:38px;height:38px;max-width:94%;margin:0;object-fit:contain}
+#mm-root .ana-chip.on{background:#e9e8ff;border-color:#776bf6;box-shadow:inset 0 0 0 .5px #776bf6;color:#4736d6}
+#mm-root .ana-plot{margin:10px 0;padding:14px}
+.ana-caption,.ana-night{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.ana-plot small{font-size:12px;font-weight:500;color:var(--fg2)}
+.ana-avg{margin:6px 0 14px;font-size:13px}
+.ana-avg b{font-size:23px}
+.ana-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;gap:2px;margin:0 0 10px;text-align:center;font-size:clamp(9px,2.7vw,12px);font-variant-numeric:tabular-nums;color:var(--fg2)}
+.ana-bars i{display:block;margin:5px auto;width:64%;background:#9990fb;border-radius:5px 5px 2px 2px}
+.ana-bars div:last-child i{background:var(--accent)}
+.ana-night{font-size:13px;padding:11px 0;border-bottom:1px solid var(--border);font-weight:500}
+.ana-edit{width:100%;border:none;background:var(--surface);color:var(--accent);border-radius:14px;min-height:48px;font-weight:bold}
+/* 01 • ホーム上部 */
+#balance-home:not([hidden]){margin:14px 13px 0;display:grid;gap:13px;color:var(--fg)}
+#balance-home:not([hidden])~#home-hero .hp-morning{display:none}
+#balance-home button{border:0;font:inherit;font-weight:650;cursor:pointer;color:inherit;background:none;padding:0}
+#balance-home button:active{opacity:.7}
+.bh-tabs,.bh-meters{display:flex;gap:5px}
+#balance-home .bh-tabs button{flex:1;min-width:0;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--surface);color:var(--fg2);padding:8px 0;border:1px solid transparent;border-radius:13px;font-size:13px}
+#balance-home .bh-tabs button[aria-pressed=true]{background:#e9e8ff;color:#4736d6;border-color:#776bf6;box-shadow:inset 0 0 0 .5px #776bf6}
+#balance-home .bh-tabs img.lh-art{height:37px;width:37px;max-width:95%;margin:0}
+.bh-card{position:relative;overflow:hidden;padding:17px 17px 7px;border-radius:20px;background:linear-gradient(120deg,var(--hh-meal),var(--surface))}
+.bh-morning,.bh-celebrate{background:linear-gradient(120deg,var(--hh-weight),var(--surface))}
+.bh-push{background:linear-gradient(120deg,var(--hh-train),var(--surface))}
+.bh-sleep{background:linear-gradient(120deg,var(--hh-sleep),var(--surface))}
+.bh-copy{position:relative;z-index:1;min-height:130px;overflow-wrap:anywhere}
+.bh-card:has(.bh-art) .bh-copy{width:64%}
+.bh-card .bh-copy small{display:inline-block;background:var(--surface);border-radius:8px;padding:5px 8px;font-size:12px;font-weight:650}
+.bh-card h2{font-size:clamp(18px,5.2vw,22px);letter-spacing:-.035em;line-height:1.4;margin:10px 0 4px}
+.bh-card p{font-size:12px;line-height:1.65;margin:0;padding-bottom:10px;color:var(--fg2)}
+#balance-home img.bh-art{position:absolute;width:36%;height:125px;right:2%;top:12px;margin:0}
+#balance-home #bh-main{background:var(--accent);color:white;border-radius:14px;width:100%;padding:10px;min-height:48px;font-size:15px;font-weight:750}
+.bh-actions{display:flex;align-items:center;padding-top:3px}
+#balance-home .bh-actions button{flex:1;min-height:44px;font-size:13px}
+.bh-actions:before{content:"";order:1;height:16px;border-right:1px solid var(--border)}
+.bh-actions button:last-child{order:2}
+#balance-home .bh-meters button{flex:1;min-width:0;padding:11px 3px;background:var(--surface);border-radius:15px;font-size:clamp(12px,3.5vw,15px)}
+#balance-home .bh-meters small,.bh-plan small{display:block;font-size:12px;color:var(--fg2);margin-bottom:5px}
+.bh-meters i,.bh-meters i span{display:block;border-radius:9px;height:5px}
+.bh-meters i{margin:8px 8px 0;background:var(--surface2)}
+.bh-plan{border-radius:18px;background:var(--surface);padding:8px 15px;font-size:14px}
+.bh-plan>div{display:flex;align-items:center;justify-content:space-between}
+#balance-home #bh-all{color:var(--accent);font-size:12px;min-height:44px}
+#balance-home .bh-plan>button{display:flex;align-items:center;gap:10px;width:100%;min-height:55px;border-top:1px solid var(--border);text-align:left;font-size:13px}
+#balance-home .bh-plan img{width:32px;height:32px;margin:0}
+.bh-plan time{font-size:12px;color:var(--fg2);min-width:34px;font-variant-numeric:tabular-nums}
+.bh-plan em{margin-left:auto;color:var(--accent);font-size:12px;font-style:normal}
+
+/* v2.165.0 1日の時間と通知（rhythm.js） */
+.rh-list{display:flex;flex-direction:column;background:var(--surface);border-radius:14px}
+.ob-wiz .rh-list,#rh-body .rh-list{border:1px solid var(--border)}
+#rh-body{margin:12px 0}
+.rh-row{display:flex;align-items:center;gap:8px;padding:9px 12px;min-height:58px}
+.rh-row+.rh-row{border-top:1px solid var(--border)}
+.rh-ic{font-size:20px;width:26px;text-align:center;flex-shrink:0}
+.rh-l{flex:1;min-width:0;text-align:left}
+.rh-l b{display:block;font-size:14px;font-weight:600;color:var(--fg)}
+.rh-l small{display:block;font-size:11px;line-height:1.4;color:var(--fg2)}
+.rh-row.off .rh-ic,.rh-row.off b,.rh-row.off .nt-time,.rh-row.off .rh-bell{opacity:.4}
+.rh-nobf{white-space:nowrap;border:0;background:none;padding:6px 0;min-height:30px;font:inherit;font-size:12px;font-weight:600;color:var(--accent);cursor:pointer}
+@media(max-width:350px){.rh-row{gap:6px;padding:9px 8px}.rh-l b{font-size:13px;white-space:nowrap}.rh-row .nt-time{padding:6px 4px}}
+.rh-row .nt-time{margin-right:0;flex-shrink:0;min-height:40px}
+.rh-bell{width:44px;height:44px;flex-shrink:0;border:0;border-radius:12px;background:var(--surface2);font-size:19px;cursor:pointer}
+.rh-bell[aria-pressed=true]{background:var(--accent-bg)}
+#nt-rh{border-bottom:1px solid var(--border)}
+#balance-home .rh-ask{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 15px;border-radius:18px;background:var(--surface);text-align:left}
+.rh-ask>span:first-child{font-size:22px}
+.rh-ask b{display:block;font-size:14px}
+.rh-ask small{display:block;font-size:12px;font-weight:400;color:var(--fg2)}
+.rh-ask em{margin-left:auto;font-style:normal;color:var(--accent)}
 </style>
 </head>
 <body>
@@ -2787,9 +2901,15 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
       <span class="prof-avatar" id="prof-avatar" style="background:#4F46E5">?</span>
     </button>
     <button class="hdr-settings-btn" id="hdr-settings">⚙</button>
+    <button id="lw-search" data-lw="search" aria-label="機能を検索"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button>
+    <button class="nb" aria-label="プロフィール" data-t="me" id="nav-me">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      <span>プロフィール</span>
+    </button>
   </header>
 
   <section id="tab-cal" class="tab on">
+    <div id="balance-home" hidden></div>
     <div id="sl-ask" class="sl-ask" hidden></div><!-- v2.146.0 目覚め・日中の眠気（v2.148.0 いちばん上へ） -->
     <div id="home-hero" class="home-hero" hidden></div>
     <div id="home-ai" class="home-ai"><!-- v2.131.0 ひとことと提案を1枚に -->
@@ -3085,20 +3205,17 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
       <span id="nav-cal-label">ホーム</span>
     </button>
     <button class="nb" data-t="other" data-sub="wo" id="nav-hl">
-      <svg viewBox="0 0 24 24" id="nav-hl-svg"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
-      <span id="nav-hl-label">トレーニング</span>
+      <svg viewBox="0 0 24 24" id="nav-hl-svg"><path d="M5 4h14v17H5z M9 2v4M15 2v4M9 11h6M9 15h4"/></svg>
+      <span id="nav-hl-label">記録</span>
     </button>
-    <button class="nb nb-ai" data-t="ai" id="nav-ai" aria-label="AIトレーナー">
-      <span class="nb-ai-circle"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span>
-      <span>AI</span>
-    </button>
+    <button class="nb nb-ai" data-lw="add" aria-label="記録を追加"><span class="nb-ai-circle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span>追加</span></button>
     <button class="nb" data-t="ana" id="nav-ana">
       <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
       <span>分析</span>
     </button>
-    <button class="nb" data-t="me" id="nav-me">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-      <span>プロフィール</span>
+    <button class="nb" data-t="ai" id="nav-ai" aria-label="AIトレーナー">
+      <span class="lw-spark"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span>
+      <span>AI</span>
     </button>
     <button class="nb-add" id="fab-nav" hidden></button>
   </nav>
@@ -3156,6 +3273,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
     <img id="ran-status-img" src="" alt="" onerror="this.style.display='none'">
     <div id="ran-status-text"></div>
   </div>
+  <div id="lw-prompts" aria-label="質問例"></div>
   <div id="ai-suggest" class="ai-suggest" hidden></div>
   <div class="ai-cite-bar" style="font-size:11px;color:var(--fg3);text-align:center;padding:2px 12px 4px;">AIの答えは一般的な目安で、医療アドバイスではありません<button type="button" class="lh-cite" data-cite="ai">出典 ›</button></div>
   <div class="ai-input-row">
@@ -3410,7 +3528,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
       <div class="st-card">
         <div class="st-row st-row-toggle">
           <span class="st-ic" style="background:#0ea5e9;">➕</span>
-          <span class="st-label" style="flex:0 0 auto;margin-right:8px;">追加ボタン</span>
+          <span class="st-label" style="flex:0 0 auto;margin-right:8px;">予定の追加ボタン</span>
           <div class="st-opts" style="justify-content:flex-end;">
             <button class="st-opt" data-pos="center">中央</button>
             <button class="st-opt" data-pos="br">右下</button>
@@ -4308,7 +4426,7 @@ img.lh-art.wl-art{height:2.2em;vertical-align:-0.8em;margin-right:4px}
 <script>
 // ── 自動更新: 配信中の最新版とBUILD_IDを比べ、古ければ1回だけ再読み込み ──
 (function(){
-  const BUILD_ID='68bc3de757'; // tools/build.mjs が内容ハッシュに置換する
+  const BUILD_ID='c30ee0162f'; // tools/build.mjs が内容ハッシュに置換する
   window._LH_BUILD=BUILD_ID;
   const el=document.getElementById('lh-build');
   if(el)el.textContent=BUILD_ID.startsWith('__')?'dev':BUILD_ID;
@@ -4475,7 +4593,7 @@ function load(){
 function save(d){
   if(window._lhLoadBad||window._lhWiping)return false;
   const put=()=>localStorage.setItem(KEY,JSON.stringify(d));
-  try{put();if(typeof lhStreakSoon==='function')lhStreakSoon();if(typeof lhHxSoon==='function')lhHxSoon();return true;} // v2.152.0: ホームの連続記録を合わせる
+  try{put();if(typeof lhStreakSoon==='function')lhStreakSoon();if(typeof lhHxSoon==='function')lhHxSoon();if(typeof lhNotifySoon==='function')lhNotifySoon();return true;} // v2.152.0: ホームの連続記録を合わせる
   catch(e){
     if(e.name!=='QuotaExceededError'&&e.name!=='NS_ERROR_DOM_QUOTA_REACHED')return false;
     // v2.149.0: 入りきらない時は、会話の写真・取り直せるもの・古い会話の順に場所を空けてやり直す（記録は消さない。storage.js）
@@ -5077,13 +5195,13 @@ function lhNutAsk(force){
     <div class="nu-pick">${lhNutPickHtml(sel)}</div>
     <button type="button" class="vl-import-btn primary" id="nu-ok">この栄養素を記録する</button>`);
   lhNutPickBind(el,sel);
-  const done=()=>{el.remove();if(typeof renderMeals==='function')try{renderMeals();}catch(e){}};
+  const done=()=>{el.remove();window.lwDaily?.refresh();if(typeof renderMeals==='function')try{renderMeals();}catch(e){}};
   el.querySelector('[data-x]').onclick=()=>{if(!db.settings)db.settings={};db.settings.nutAsked=1;save(db);done();};
   el.addEventListener('click',e=>{if(e.target===el){db.settings.nutAsked=1;save(db);}});
   el.querySelector('#nu-ok').onclick=()=>{lhNutSetKeys(sel);done();showToast(sel.length?`${sel.length}つの栄養素を記録します`:'カロリーだけ記録します');};
   return true;
 }
-function _nuTry(n){try{if(lhNutAsk())return;}catch(e){}if(n>0&&db&&db.userProfile&&!(db.settings||{}).nutAsked)setTimeout(()=>_nuTry(n-1),4000);}
+function _nuTry(){window.lwDaily?.refresh();}
 setTimeout(()=>_nuTry(20),7000);
 
 // ── AI から来た値を、登録した栄養素に入れる ──
@@ -5610,7 +5728,7 @@ const fab={onclick:null};
 // v2.104.0: 下の5つのタブ（ホーム・トレーニング・AI・分析・自分）。食事・睡眠・健康は「分析」の中
 function navGroup(){
   if(document.getElementById('ai-modal')?.classList.contains('open'))return 'ai';
-  if(st.tab==='other')return st.otherSub==='wo'?'other':'ana';
+  if(st.tab==='other')return 'other';
   return st.tab;
 }
 function updateNavActive(){
@@ -5653,6 +5771,7 @@ drawerEl.querySelectorAll('.dr-item').forEach(b=>{
 });
 function switchToTab(t){
   if(t==='ai'){
+    window.lwDaily?.examples();
     const m=document.getElementById('ai-modal'),o=document.getElementById('ai-overlay');
     if(m&&o){m.style.bottom='';m.style.height='';m.hidden=false;requestAnimationFrame(()=>{m.classList.add('open');o.classList.add('open');updateNavActive();});const inp=document.getElementById('ai-input');if(inp)setTimeout(()=>inp.focus(),50);}
     window._missionHook?.('open_ai');
@@ -5703,6 +5822,9 @@ document.querySelectorAll('.me-row').forEach(b=>b.onclick=()=>{
 });
 document.querySelectorAll('.nb').forEach(btn=>{
   btn.addEventListener('click',()=>{
+    if(btn.dataset.lw)return;
+    if(btn.id==='nav-ana')return mmPickView('report');
+    if(btn.id==='nav-hl')return lwDaily.route('recent');
     if(btn.dataset.sub)st.otherSub=btn.dataset.sub;
     switchToTab(btn.dataset.t);
   });
@@ -8205,6 +8327,11 @@ renderAiConsentRow();
 document.getElementById('st-plan-row')?.addEventListener('click',()=>lhShowPaywall({feature:'none'}));
 renderPlanRow();
 const CHANGELOG=[
+  {v:'v2.165.0',d:'通知を作り直しました（iPhoneアプリ版）。起きる・朝食・昼食・トレーニング・夕食・寝るの時刻と、それぞれの通知のオン・オフを自分で決められます。もう記録した食事や、メニューのない日は鳴りません。休憩タイマーの終わりと、LifeWithに入れた予定の前にもお知らせします。通知を押すと、その記録の画面が開きます。時刻は設定の「通知」でいつでも変えられます'},
+  {v:'v2.164.0',d:'ホームに今日・筋肉・食事・睡眠・健康を並べました。相棒と次の行動や予定を確認できます。'},
+  {v:'v2.163.0',d:'分析を開くと週報が表示されます。筋肉・食事・睡眠・健康は上のキャラクターや左右スワイプで切り替えられます。'},
+  {v:'v2.162.0',d:'下の＋から記録、右上の虫眼鏡で機能検索。ホームの表示を選んで、今日の記録や7日間の変化を確認できます。'},
+  {v:'v2.161.0',d:'朝の体重、食事や運動の時間、夜の睡眠に合わせて、ホームの先頭が変わります。食事の時間には記録ボタンが出ます。'},
   {v:'v2.160.0',d:'大切な記録を守るための直しです。記録をうまく読み込めない時は、上書きせずに控えから戻せる画面を出します。「全データを削除」で、名前・AIとの会話・写真・iPhoneアプリの控え（iCloudも）まで全部消えるようにしました。iCloud の控えに、心拍や深い睡眠の数字の写しが入らないようにしました'},
   {v:'v2.159.0',d:'iPhoneアプリのヘルスケア連携で読める項目をふやしました（消費カロリー・運動した時間・距離・心拍数・血中酸素・VO2max・体の測定値・ほかのアプリで入れた栄養素など。記録がない項目は「データなし」）。LifeWith に入れた食事の栄養素・筋トレ・睡眠・体重・体脂肪率・水分を、ヘルスケアに書き込めるようになりました。記録を直す・消すとヘルスケアも変わり、種類ごとにオフにできます。使うには、プロフィールの「ヘルスケア」で追加の許可が必要です'},
   {v:'v2.158.0',d:'AIトレーナーで、前の記録を言い直した時（「ピザはマルゲリータ」「〇〇の間違い」）に、足さずに置き換えるようにしました。「消して」「消せてない」で記録を消せます。筋トレの記録も同じです。店の名前とメニューが分かる食事は、公式の栄養成分を先に調べて、その値で保存します。食事の記録に「公式」「推定」の印がつき、「公式」を押すと成分表の全部の項目と出典が見られます'},
@@ -9475,28 +9602,31 @@ function startRestTimer(sec){
   el.hidden=false;el.classList.remove('done');
   el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{
     const v=b.dataset.r;if(v==='x'){stopRestTimer();return;}
-    window._rest.end=Math.max(Date.now()+1000,window._rest.end+(+v)*1000);tickRest();
+    window._rest.end=Math.max(Date.now()+1000,window._rest.end+(+v)*1000);tickRest();lhRestNotify();
   });
   tickRest();
   window._restInt=setInterval(tickRest,250);
+  lhRestNotify();setTimeout(lhNotifyAskOnce,600); // v2.165.0 アプリを閉じていても終わりを知らせる
 }
 function tickRest(){
   const r=window._rest;const t=document.getElementById('rest-time');if(!r||!t)return;
   const left=Math.max(0,Math.ceil((r.end-Date.now())/1000));
   t.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
-  if(left===0&&!r.fired){r.fired=true;restDone();}
+  if(left===0&&!r.fired){r.fired=true;restDone(Date.now()-r.end>3000);}
 }
-function restDone(){
+// late: アプリを閉じている間に終わっていた（通知で知らせてあるので、戻った時に音は鳴らさない）
+function restDone(late){
   clearInterval(window._restInt);
   const el=document.getElementById('rest-pill');if(el)el.classList.add('done');
   const t=document.getElementById('rest-time');if(t)t.textContent='終了！';
+  setTimeout(()=>{if(window._rest&&window._rest.fired)stopRestTimer();},8000);
+  if(late)return;
   try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}
   try{const C=window.AudioContext||window.webkitAudioContext;if(C){const ctx=window._restCtx||(window._restCtx=new C());[0,0.25].forEach(off=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=0.15;o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+off);o.stop(ctx.currentTime+off+0.15);});}}catch(e){}
   if(typeof showToast==='function')showToast('休憩終了！次のセットへ 💪');
-  setTimeout(()=>{if(window._rest&&window._rest.fired)stopRestTimer();},8000);
 }
 function stopRestTimer(keepEl){
-  clearInterval(window._restInt);window._rest=null;
+  const had=window._rest;clearInterval(window._restInt);window._rest=null;if(had&&!had.fired)lhRestNotify();
   const el=document.getElementById('rest-pill');if(el&&!keepEl)el.hidden=true;
 }
 // iOS は音を鳴らすのにユーザー操作が必要なので、最初のタップで AudioContext を用意しておく
@@ -9946,13 +10076,13 @@ document.getElementById('sl-bedtime').addEventListener('change',()=>{
   if(!db.sleep[st.slDate])db.sleep[st.slDate]={};
   db.sleep[st.slDate].bedtime=document.getElementById('sl-bedtime').value;
   delete db.sleep[st.slDate].bedGuess; // v2.146.0: 自分で直したら推測ではない
-  save(db);updateSlDur();if(typeof renderSleepRate==='function')renderSleepRate();
+  if(save(db)){const mins=_lhSleepMin(db.sleep[st.slDate]);if(mins>0)showToast('睡眠を記録 ・ '+_atDur(mins));}else showToast('睡眠を保存できませんでした');updateSlDur();if(typeof renderSleepRate==='function')renderSleepRate();
   if(db.sleep[st.slDate].bedtime&&db.sleep[st.slDate].wakeTime&&typeof lhBuddyReact==='function')lhBuddyReact('sleep',{ds:st.slDate,once:true}); // v2.119.0 相棒
 });
 document.getElementById('sl-waketime').addEventListener('change',()=>{
   if(!db.sleep[st.slDate])db.sleep[st.slDate]={};
   db.sleep[st.slDate].wakeTime=document.getElementById('sl-waketime').value;
-  save(db);updateSlDur();if(typeof renderSleepBest==='function')renderSleepBest();
+  if(save(db)){const mins=_lhSleepMin(db.sleep[st.slDate]);if(mins>0)showToast('睡眠を記録 ・ '+_atDur(mins));}else showToast('睡眠を保存できませんでした');updateSlDur();if(typeof renderSleepBest==='function')renderSleepBest();
   if(db.sleep[st.slDate].bedtime&&db.sleep[st.slDate].wakeTime&&typeof lhBuddyReact==='function')lhBuddyReact('sleep',{ds:st.slDate,once:true}); // v2.119.0 相棒
 });
 document.getElementById('sl-bed-now').onclick=()=>{
@@ -10001,14 +10131,14 @@ function renderOther(){
     document.getElementById('wo-chart-view').hidden=true;
     const fv=document.getElementById('wo-find-view');if(fv)fv.hidden=true; // v2.105.0
     renderWo();
-  } else if(st.otherSub==='meals') renderMeals();
+  } else if(st.otherSub==='meals'){document.querySelector('.ml-vtab[data-v=log]')?.click();renderMeals();}
   else if(st.otherSub==='sleep') renderSleepTab();
   else if(st.otherSub==='health') renderHealth();
   updateNavActive();
 }
 function renderOtherSub(s){st.otherSub=s;renderOther();}
 document.querySelectorAll('.other-sub-btn').forEach(btn=>{
-  btn.onclick=()=>{if(btn.dataset.s==='muscle')switchToTab('ana');else renderOtherSub(btn.dataset.s);};
+  btn.onclick=()=>{if(btn.dataset.s==='muscle')mmPickView('muscle');else renderOtherSub(btn.dataset.s);};
 });
 
 // ── Health ────────────────────────────────────────────────
@@ -10141,7 +10271,12 @@ function saveHealth(){
   if(h.hk)h.hk=h.hk.filter(k=>h[k]===was[k]); // v2.159.0: 手で直した物は、手で入れた物として扱う
   const hasData=Object.values(h).some(v=>v!==null);
   if(!hasData)delete db.health[healthDs];
-  save(db);
+  if(!save(db)){showToast('健康記録を保存できませんでした');return;}
+  if(h.weight>0&&h.weight!==was.weight){
+    const prev=Object.keys(db.health).filter(k=>k<healthDs&&+db.health[k].weight>0).sort().pop();
+    const diff=prev?+(h.weight-db.health[prev].weight).toFixed(1):0;
+    showToast('体重 '+h.weight+' kg'+(prev?' ・ 前回比 '+(diff>0?'+':'')+diff+' kg':' を記録'));
+  }else if(h.water>0&&h.water!==was.water)showToast('水分 '+h.water+' ml を記録');
 }
 document.querySelectorAll('.health-in').forEach(el=>{
   el.addEventListener('change',()=>{saveHealth();if(healthChartOpen)renderHealthCharts();if(el.id==='hlt-weight'&&+el.value&&typeof lhBuddyReact==='function')lhBuddyReact('weight',{ds:healthDs,once:true});});
@@ -10345,7 +10480,7 @@ document.getElementById('mla-ok').onclick=()=>{
     const pf=window._mlaFile,pd=st.mlDate,pk=addingMealK;window._mlaFile=null;
     if(pf)processFiles([pf],p=>{if(!db.mlPhotos[pd])db.mlPhotos[pd]={breakfast:[],lunch:[],dinner:[],snack:[]};(db.mlPhotos[pd][pk]=db.mlPhotos[pd][pk]||[]).push(p);save(db);renderMeals();});
   }
-  save(db);
+  const saved=save(db);if(!saved){window._mlFbPending=false;showToast('端末への保存を確認できませんでした');}
   document.getElementById('mo-ml-add').hidden=true;
   editingMealId=null;
   renderMeals();
@@ -11589,6 +11724,7 @@ function lhActSee(k){
   }
 
   function addMsg(role,content,thinking){
+    if(role==='user')db.settings.lwAiTried=true;
     // content は文字列 or {text,attachments:[]}
     const text=typeof content==='string'?content:content.text||'';
     const attachments=typeof content==='object'&&content.attachments?content.attachments:[];
@@ -13970,26 +14106,77 @@ function renderMmHomeCard(){
   if(li.on)sub+='・今日は軽めの日';else if(li.reason&&!li.dismissed)sub+='・今日は軽めがおすすめ';
   el.hidden=false;
   el.innerHTML=`<button type="button" class="mm-home-btn">${mmSvg('f',_mmFill(s),40,84,'体の前側の筋肉マップ（小）')}<span class="mm-home-txt"><span class="mm-home-lbl">${any&&ready.length?'今日のやりごろ':'筋肉マップ'}</span><span class="mm-home-head">${esc(head)}</span><span class="mm-home-sub">${esc(sub)}</span></span><span class="mm-home-go" aria-hidden="true">›</span></button>`;
-  el.querySelector('.mm-home-btn').onclick=()=>switchToTab('ana');
+  el.querySelector('.mm-home-btn').onclick=()=>mmPickView('muscle');
 }
 
-// 分析の上の切り替え（筋肉・食事・睡眠・体重と健康）
+// v2.163.0 分析は5分野とも同じ画面。記録の日付や表示状態は変更しない。
+const MM_ANALYSIS=[['report','週報','ic_analysis'],['muscle','筋肉','ic_workout'],['meals','食事','ic_meal'],['sleep','睡眠','scene_sleep_s'],['health','健康','ic_health']];
 function mmAnaChips(cur){
-  return `<div class="ana-chips" role="tablist">${[['muscle','筋肉'],['report','週のレポート'],['meals','食事'],['sleep','睡眠'],['health','体重・健康'],['policy','🧭 AIの方針']].concat(typeof lhPeersAvailable==='function'&&lhPeersAvailable()?[['peers','👥 似た人']]:[]).map(([k,l])=>`<button type="button" class="ana-chip${k===cur?' on':''}" data-ana="${k}">${l}</button>`).join('')}</div>`;
+  return '<div class="ana-chips" role="group" aria-label="分析項目">'+MM_ANALYSIS.map(([k,label,icon])=>
+    '<button type="button" class="ana-chip'+(cur===k?' on':'')+'" aria-pressed="'+(cur===k)+'" data-ana="'+k+'">'+
+    (typeof lhArtTag==='function'?lhArtTag(icon):'')+'<span>'+label+'</span></button>').join('')+'</div>';
+}
+function mmPickView(k){
+  window._anaView=k;
+  switchToTab('ana');
 }
 function mmBindChips(root){
-  root.querySelectorAll('.ana-chip').forEach(b=>b.onclick=()=>{
-    const k=b.dataset.ana;
-    if(k==='peers'){if(typeof openPeers==='function')openPeers();return;} // v2.154.0
-    if(k==='policy'){if(typeof openPolicy==='function')openPolicy();return;} // v2.157.0
-    if(k==='muscle'||k==='report'){window._anaView=k;switchToTab('ana');}
-    else{st.otherSub=k;switchToTab('other');}
-  });
+  root.querySelectorAll('.ana-chip').forEach(b=>b.onclick=()=>mmPickView(b.dataset.ana));
 }
-
+(function(){
+  const el=document.getElementById('tab-ana');
+  let start=null;
+  el.addEventListener('touchstart',e=>{
+    start=null;
+    if(e.touches.length!==1||e.target.closest('input,select,textarea,[contenteditable]'))return;
+    const t=e.touches[0];
+    if(t.clientX<24||t.clientX>innerWidth-24)return;
+    for(let n=e.target;n&&n!==el;n=n.parentElement){
+      if(n.scrollWidth>n.clientWidth+2&&/scroll|auto/.test(getComputedStyle(n).overflowX))return;
+    }
+    start={x:t.clientX,y:t.clientY,scroll:el.scrollTop};
+  },{passive:true});
+  el.addEventListener('touchcancel',()=>{start=null;});
+  el.addEventListener('touchend',e=>{
+    const p=start;start=null;
+    if(!p||e.touches.length||st.tab!=='ana'||Math.abs(p.scroll-el.scrollTop)>12)return;
+    const t=e.changedTouches[0],dx=t.clientX-p.x,dy=t.clientY-p.y;
+    if(Math.abs(dx)<55||Math.abs(dx)<1.6*Math.abs(dy))return;
+    const i=MM_ANALYSIS.findIndex(([k])=>k===window._anaView),next=MM_ANALYSIS[i+(dx<0?1:-1)];
+    if(next){if(e.cancelable)e.preventDefault();mmPickView(next[0]);}
+  },{passive:false});
+})();
+function mmTrendPage(root,k){
+  const dates=Array.from({length:7},(_,i)=>_pmDate(i-6));
+  const fields={
+    meals:[['摂取カロリー','kcal',d=>_pmMeal(d)?.kcal],['たんぱく質','g',d=>_pmMeal(d)?.p]],
+    sleep:[['睡眠時間','分',d=>_pmSleepH(d)==null?null:Math.round(_pmSleepH(d)*60)]],
+    health:[['体重','kg',d=>_pmH(d).weight],['歩数','歩',d=>_pmH(d).steps],['体脂肪率','%',d=>_pmH(d).bodyFat],['水分','ml',d=>_pmH(d).water],['心拍数','bpm',d=>_pmH(d).heartRate],['最高血圧','mmHg',d=>_pmH(d).systolic],['最低血圧','mmHg',d=>_pmH(d).diastolic]]
+  }[k];
+  const md=d=>d.slice(5).replace('-','/');
+  const cards=fields.map(([name,unit,get],idx)=>{
+    const vals=dates.map(d=>{const x=get(d);return x!=null&&x!==''&&Number.isFinite(+x)&&(+x>0||(+x===0&&['歩','ml'].includes(unit)))?+x:null;});
+    const nums=vals.filter(v=>v!=null);
+    if(!nums.length&&idx>0)return '';
+    const title='<div class="ana-caption">'+name+'<small>'+nums.length+'日分</small></div>';
+    if(!nums.length)return '<div class="card ana-plot">'+title+'<p>この7日間の記録はありません</p></div>';
+    const fmtV=v=>unit==='分'?_atDur(Math.round(v)):v.toLocaleString('ja-JP',{maximumFractionDigits:unit==='kg'||unit==='%'?1:0})+' '+unit;
+    const avg=nums.reduce((a,b)=>a+b,0)/nums.length,max=Math.max(1,...nums);
+    const col=vals.map((v,i)=>'<div aria-label="'+md(dates[i])+' '+(v==null?'未記録':fmtV(v))+'"><span>'+(v==null?'—':unit==='分'?(v/60).toFixed(1):+v.toFixed(1))+'</span><i style="height:'+(v==null?0:Math.round(v/max*86))+'px"></i>'+dates[i].slice(-2)+'</div>').join('');
+    return '<div class="card ana-plot">'+title+'<div class="ana-avg">平均 <b>'+fmtV(avg)+'</b></div><div class="ana-bars">'+col+'</div><small>単位：'+(unit==='分'?'時間':unit)+' ・ — は集計対象外</small></div>';
+  }).join('');
+  const sleep=k==='sleep'?'<div class="card ana-plot"><b>就寝と起床</b>'+dates.slice().reverse().map(d=>{
+    const s=db.sleep?.[d];return '<div class="ana-night">'+md(d)+' 夜<span>'+esc(s?.bedtime||'—')+' → '+esc(s?.wakeTime||'—')+'</span></div>';
+  }).join('')+'</div>':'';
+  root.innerHTML=mmAnaChips(k)+'<div class="rp-sec">この1週間<small>'+md(dates[0])+'〜'+md(dates[6])+(k==='sleep'?' ・ 就寝日別':'')+'</small></div>'+cards+sleep+'<button type="button" class="ana-edit">'+({meals:'食事',sleep:'睡眠',health:'健康'})[k]+'の記録を開く ›</button>';
+  mmBindChips(root);
+  root.querySelector('.ana-edit').onclick=()=>lwDaily.route(k);
+}
 // 分析 → 筋肉
 function renderMuscleMap(){
   const root=document.getElementById('mm-root');if(!root)return;
+  if(!window._anaView)window._anaView='report';
+  if(['meals','sleep','health'].includes(window._anaView))return mmTrendPage(root,window._anaView);
   if(window._anaView==='report'&&typeof renderWeekReport==='function'){renderWeekReport(root);return;}
   const s=mmState(),side=window._mmSide==='b'?'b':'f';
   const list=MM_PARTS.filter(p=>p.side.includes(side));
@@ -14366,7 +14553,7 @@ function onbPlanText(day){return day.label+'\n'+day.exercises.map(e=>`${e.name} 
 
 // ── 質問の画面 ──
 window._onb=window._onb||{i:0,h:{}};
-var ONB_STEPS=['purpose','body','nut','place','equip','freq','exp','parq','plan']; // v2.147.0 nut: 気にする栄養素
+var ONB_STEPS=['purpose','body','nut','place','equip','freq','exp','parq','rhythm','plan']; // v2.147.0 nut: 気にする栄養素／v2.165.0 rhythm: 1日の時間と通知
 function onbStart(done,reopen){
   window._onb={i:0,h:Object.assign({purposes:[],sex:'',equipment:null,parq:[]},JSON.parse(JSON.stringify(db.settings.healthProfile||{}))),done,reopen:!!reopen};
   document.getElementById('ob-step1').hidden=true;
@@ -14380,7 +14567,7 @@ function _chip(on,attrs,label){return `<button type="button" class="ob-chip${on?
 function onbRender(){
   const S=window._onb,h=S.h,k=ONB_STEPS[S.i],w=document.getElementById('ob-wiz');
   let body='';
-  if(k==='purpose')body=`<h2 class="ow-q">LifeWithで、何をしたいですか？</h2><p class="ow-hint">いくつでも選べます</p><div class="ob-chips">${ONB_PURPOSE.map(([v,l])=>_chip((h.purposes||[]).includes(v),`data-p="${v}"`,l)).join('')}</div>`;
+  if(k==='purpose')body=`<h2 class="ow-q">LifeWithで、何をしたいですか？</h2><p class="ow-hint">いくつでも選べます</p><div class="ob-chips">${ONB_PURPOSE.map(([v,l])=>_chip((h.purposes||[]).includes(v),`data-p="${v}"`,l)).join('')}</div><h3>ホームで優先するもの</h3><p class="ow-hint">複数選択可。選ばなくても始められます</p><div class="ob-chips">${lwFocusChips(h)}</div>`;
   else if(k==='body')body=`<h2 class="ow-q">体のことを教えてください</h2><p class="ow-hint">目安のカロリーと、最初の重さの計算に使います</p>
     <div class="ow-lbl">性別</div><div class="ob-chips">${[['m','男性'],['f','女性'],['x','答えない']].map(([v,l])=>_chip(h.sex===v,`data-sex="${v}"`,l)).join('')}</div>
     <div class="ow-lbl">ふだんの動き</div><div class="ob-chips">${LH_ACT_LEVELS.map(([v,l])=>_chip(lhActLevel(h)===v&&!!h.activity,`data-act="${v}"`,l)).join('')}</div>
@@ -14391,6 +14578,7 @@ function onbRender(){
   else if(k==='freq')body=`<h2 class="ow-q">週に何日、1回どれくらい？</h2><div class="ow-lbl">週の日数</div><div class="ob-chips">${[1,2,3,4,5,6,7].map(n=>_chip(+h.gymFreq===n,`data-freq="${n}"`,n+'日')).join('')}</div><div class="ow-lbl">1回の時間</div><div class="ob-chips">${[30,45,60,90].map(n=>_chip(+h.minutes===n,`data-min="${n}"`,n+'分')).join('')}</div>`;
   else if(k==='exp')body=`<h2 class="ow-q">今の筋トレは？</h2><div class="ob-chips">${ONB_EXP.map(([v,l])=>_chip(h.exp===v,`data-exp="${v}"`,l)).join('')}</div><p class="ow-hint">わかれば、いつもの重さ×回数（なくても大丈夫）</p><div class="ow-grid ow-lifts"><label>ベンチプレス kg<input class="ob-input" id="ow-bw" type="number" inputmode="decimal" value="${h.lifts?.bench?.w||''}"></label><label>回数<input class="ob-input" id="ow-br" type="number" inputmode="numeric" value="${h.lifts?.bench?.r||''}"></label><label>スクワット kg<input class="ob-input" id="ow-sw" type="number" inputmode="decimal" value="${h.lifts?.squat?.w||''}"></label><label>回数<input class="ob-input" id="ow-sr" type="number" inputmode="numeric" value="${h.lifts?.squat?.r||''}"></label></div>`;
   else if(k==='parq')body=`<h2 class="ow-q">運動を始める前の健康チェック</h2><p class="ow-hint">当てはまるものを選んでください。安全なメニューを組むためで、診断ではありません</p><div class="ow-parq">${ONB_PARQ.map((q,i)=>`<button type="button" class="ow-pq${(h.parq||[]).includes(i)?' on':''}" data-pq="${i}"><span class="ow-pq-box"></span><span>${esc(q)}</span></button>`).join('')}</div><p class="ow-hint">どれも当てはまらなければ、そのまま「次へ」</p>`;
+  else if(k==='rhythm')body=`<h2 class="ow-q">1日のだいたいの時間は？</h2><p class="ow-hint" data-noart>違うところだけ直してください。🔔 を押すと、通知のオン・オフを変えられます</p><div id="ow-rh"></div><p class="ow-hint">${LH_RH_HINT}。あとから設定の「通知」で変えられます</p>`;
   else if(k==='plan')body=onbPlanHtml(h);
   const last=k==='plan';
   w.innerHTML=`<div class="ow-top"><button type="button" class="ow-back" ${S.i?'':'hidden'} aria-label="戻る">‹</button><div class="ow-dots">${ONB_STEPS.map((_,i)=>`<i class="${i<=S.i?'on':''}"></i>`).join('')}</div><span class="ow-n">${S.i+1}/${ONB_STEPS.length}</span>${S.reopen?'<button type="button" class="ow-back ow-close" aria-label="やめる">×</button>':''}</div>
@@ -14429,8 +14617,10 @@ function _onbReadInputs(k){
 }
 function onbBind(w,k){
   const S=window._onb,h=S.h,re=()=>{_onbReadInputs(k);onbRender();};
+  if(k==='purpose')lwFocusBind(w,h,re);
   w.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=b.dataset.p,a=h.purposes||(h.purposes=[]);a.includes(p)?a.splice(a.indexOf(p),1):a.push(p);re();});
   if(k==='nut')lhNutPickBind(w,S.nut);
+  if(k==='rhythm'){if(!S.rh)S.rh=lhRhythmGet(h.place||'');lhRhythmBind(w.querySelector('#ow-rh'),S.rh);}
   w.querySelectorAll('[data-sex]').forEach(b=>b.onclick=()=>{h.sex=b.dataset.sex;re();});
   w.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{h.activity=b.dataset.act;re();}); // v2.126.0 身体活動レベル
   w.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>{h.place=b.dataset.place;if(h.place==='gym'||h.place==='both'){h.gym=h.gym||{};}else delete h.gym;h.equipment=null;re();});
@@ -14443,8 +14633,11 @@ function onbBind(w,k){
   w.querySelector('.ow-back:not(.ow-close)')?.addEventListener('click',()=>{_onbReadInputs(k);S.i=Math.max(0,S.i-1);onbRender();});
   w.querySelector('.ow-close')?.addEventListener('click',onbClose);
   const go=()=>{_onbReadInputs(k);S.i=Math.min(ONB_STEPS.length-1,S.i+1);onbRender();};
-  w.querySelector('#ow-next')?.addEventListener('click',go);
-  w.querySelector('#ow-skip')?.addEventListener('click',()=>{S.i=Math.min(ONB_STEPS.length-1,S.i+1);onbRender();});
+  w.querySelector('#ow-next')?.addEventListener('click',async e=>{
+    if(k==='rhythm'){e.currentTarget.disabled=true;S.rhOk=true;await lhRhythmPermit(S.rh);} // v2.165.0 時刻を決めた直後に、通知の許可を聞く
+    go();
+  });
+  w.querySelector('#ow-skip')?.addEventListener('click',()=>{if(k==='rhythm')S.rhOk=false;S.i=Math.min(ONB_STEPS.length-1,S.i+1);onbRender();});
   w.querySelector('#ow-trial')?.addEventListener('click',()=>{onbFinish(true);});
   w.querySelector('#ow-free')?.addEventListener('click',()=>onbFinish(false));
 }
@@ -14462,9 +14655,11 @@ function onbFinish(trial){
   pl.days.forEach(x=>{if(x.day&&!db.trainingMenus[x.ds])db.trainingMenus[x.ds]=onbPlanText(x.day);});
   if(!S.reopen)db.settings.tutorial={rec:false,map:false,ai:false};
   onbMarkAsked();
+  if(S.rhOk&&S.rh)lhRhythmCommit(S.rh); // v2.165.0
   save(db);
   const useCase=[...new Set((h.purposes||[]).flatMap(p=>({muscle:['fitness'],lose:['diet','fitness'],health:['fitness','habit'],look:['fitness','diet'],sport:['fitness']})[p]||[]))];
   if(typeof S.done==='function')S.done(useCase.length?useCase:['fitness']);
+  if(S.rhOk&&S.rh)lhRhythmAfter(false);
   if(trial&&typeof lhPlanEnforced==='function'&&lhPlanEnforced()&&!lhIsPro())setTimeout(()=>lhShowPaywall({feature:'none'}),600);
 }
 // v2.106.1: すでに使っている人が、プロフィールから質問を開き直す
@@ -14544,25 +14739,7 @@ function openGymSheet(){
 function lhGymLabel(){const h=db.settings.healthProfile||{};if(h.gym&&h.gym.chain)return h.gym.chain+(h.gym.store?' '+h.gym.store:'');return {gym:'ジム',home:'自宅',both:'ジムと自宅',none:'未設定'}[h.place]||'未設定';}
 
 // ── はじめてガイド（ホーム） ──
-function renderTutorial(){
-  const el=document.getElementById('tut-card');if(!el)return;
-  const t=db.settings.tutorial;
-  if(!t||t.closed||(t.rec&&t.map&&t.ai)){el.hidden=true;return;}
-  // v2.131.0: 細い1行に。始めてから3日たったら自動で出さない
-  if(!t.start){t.start=todayStr();save(db);}
-  if((new Date(todayStr())-new Date(t.start))/86400000>=3){el.hidden=true;return;}
-  const items=[['rec','記録する','体重や朝食をワンタップで'],['map','筋肉マップ','鍛えどきの部位がわかります'],['ai','AIに話す','「今日なにやればいい？」と聞いてみよう']];
-  const done=items.filter(([k])=>t[k]).length;
-  el.hidden=false;el.classList.add('tut-mini');
-  el.innerHTML=`<div class="tut-head"><b>はじめてガイド</b><span>${done}/3</span><button type="button" class="tut-close" aria-label="ガイドを閉じる">✕</button></div><div class="tut-chips">${items.map(([k,l,s])=>`<button type="button" class="tut-item${t[k]?' done':''}" data-tut="${k}" title="${s}"><span class="sk-dot"></span><b>${l}</b></button>`).join('')}</div>`;
-  el.querySelector('.tut-close').onclick=()=>{t.closed=true;save(db);renderTutorial();};
-  el.querySelectorAll('.tut-item').forEach(b=>b.onclick=()=>{
-    const k=b.dataset.tut;t[k]=true;save(db);
-    if(k==='rec'){const st0=document.querySelector('#home-hero .hp-card')||document.getElementById('stoic-today');st0?.scrollIntoView({behavior:'smooth',block:'start'});st0?.classList.add('tut-flash');setTimeout(()=>st0?.classList.remove('tut-flash'),1600);renderTutorial();}
-    else if(k==='map')switchToTab('ana');
-    else if(k==='ai'){switchToTab('ai');const inp=document.getElementById('ai-input');if(inp){inp.value='今日なにやればいい？';inp.dispatchEvent(new Event('input'));}}
-  });
-}
+function renderTutorial(){document.getElementById('tut-card').hidden=true;}
 document.querySelector('.me-row[data-me="gym"]')?.addEventListener('click',openGymSheet);
 
 renderTutorial();
@@ -14880,7 +15057,7 @@ function _hhLatestWeight(){const ks=Object.keys(db.health||{}).filter(d=>+db.hea
 function renderHomeHero(){
   if(typeof lhBonusTell==='function')setTimeout(lhBonusTell,800); // v2.153.0: 場所を登録したら、写真の追加10枚を1回だけ知らせる
   const el=document.getElementById('home-hero');if(!el||!window._hpReady)return; // v2.148.0: 起動中は描かない（使う定義がそろってから home-plan.js が描く）
-  if(window._LH_IS_NEW&&!db.userProfile){el.hidden=true;renderHomeStreak();return;}
+  if(window._LH_IS_NEW&&!db.userProfile){el.hidden=true;document.getElementById('balance-home').hidden=true;renderHomeStreak();return;}
   const f=db.settings.features||{},t=todayStr();
   el.hidden=false;document.body.classList.add('has-hero');
   renderHomeStreak(); // v2.152.0: 連続記録・今週の回数・レベルは、いちばん上のカードへ（home-streak.js）
@@ -14900,6 +15077,7 @@ function renderHomeHero(){
     ${typeof lhBuddyStripHtml==='function'?lhBuddyStripHtml():''}${pills.length?`<div class="hh-status">${pills.join('')}</div>`:''}
     <button type="button" class="hh-weight hh-wrow" data-go="health"><span class="hh-s-lbl">体重${wToday?' <span class="hh-ok" aria-label="今日の記録OK">✓</span>':''}</span><span class="hh-s-val">${wt?`<b>${wt.w.toFixed(1)}</b><small>kg${wToday?'':'（今日まだ）'}</small>`:'<small>記録する</small>'}</span></button>
     <div class="hh-row">${sc.map(([k,ic,l])=>`<button type="button" class="hh-sc" data-sc="${k}"><span class="hh-sc-ic" aria-hidden="true">${ic}</span><span class="hh-sc-l">${l}</span></button>`).join('')}</div>`;
+  window.lwDaily?.home(el);
   el.querySelector('#hh-train')?.addEventListener('click',()=>lhHomeStart());lhHomeCardsBind(el);
   el.querySelector('#hh-buddy')?.addEventListener('click',()=>{if(typeof lhOpenBuddy==='function')lhOpenBuddy();});
   el.querySelector('#hh-cond')?.addEventListener('click',()=>{if(typeof openConditionSheet==='function')openConditionSheet();});
@@ -14968,7 +15146,7 @@ function lhStreakSay(d){
 function renderHomeStreak(){
   const hero=document.getElementById('home-hero');if(!hero||!window._hpReady)return;
   let el=document.getElementById('home-streak');
-  if(!el){el=document.createElement('div');el.id='home-streak';el.className='home-streak';const tab=document.getElementById('tab-cal');tab.insertBefore(el,tab.firstChild);}
+  if(!el){el=document.createElement('div');el.id='home-streak';el.className='home-streak';const tab=document.getElementById('tab-cal');document.getElementById('balance-home').after(el);}
   if(window._LH_IS_NEW&&!db.userProfile){el.hidden=true;return;}
   window._hsBusy=true;
   try{
@@ -15463,7 +15641,7 @@ function wsTickRest(){
   const left=Math.max(0,Math.ceil((r.end-Date.now())/1000));
   el.hidden=false;el.classList.toggle('done',left===0);
   if(!el.firstChild){el.innerHTML=`<span>⏱ 休憩</span><b id="ws-rest-t"></b><button type="button" data-r="-15">−15</button><button type="button" data-r="15">＋15</button><button type="button" data-r="x" aria-label="休憩をやめる">✕</button>`;
-    el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const v=b.dataset.r;if(v==='x'){stopRestTimer();el.hidden=true;return;}if(window._rest)window._rest.end=Math.max(Date.now()+1000,window._rest.end+(+v)*1000);wsTickRest();});}
+    el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const v=b.dataset.r;if(v==='x'){stopRestTimer();el.hidden=true;return;}if(window._rest)window._rest.end=Math.max(Date.now()+1000,window._rest.end+(+v)*1000);wsTickRest();lhRestNotify();});}
   const t=el.querySelector('#ws-rest-t');if(t)t.textContent=left?`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`:'次のセットへ！';
 }
 // 終わる → 今日の記録をちらっと確認
@@ -15859,7 +16037,8 @@ function renderSleepPromise(){
   }
   el.querySelector('#sp-save').onclick=()=>{
     const bed=document.getElementById('sp-bed').value,wake=document.getElementById('sp-wake').value;if(!bed)return;
-    db.settings.sleepPromise={bed,wake};save(db);renderSleepPromise();lhApplyNotify(true);showToast('約束しました');
+    const n=db.settings.notify,w0=p&&p.wake;if(n&&n.morningTime&&w0&&_rhPad(w0)===n.morningTime&&wake)n.morningTime=wake; // v2.165.0 朝の通知の時刻も一緒に動かす（別の時刻にしている人はそのまま）
+    db.settings.sleepPromise={bed,wake};lhRhythmAfter(true);showToast('約束しました');
   };
 }
 
@@ -15902,47 +16081,7 @@ function lhSameAsYesterday(k){
   save(db);renderMeals();lhMealFeedback(ds);
 }
 
-// ── 通知の設定（届くのはiPhoneアプリ版） ──
-function lhNotifySettings(){return Object.assign({morning:true,morningTime:'',bed:true,gym:false,gymTime:'18:00',meal:true,mealTime:'20:30'},db.settings.notify||{});}
-function lhNotifyList(){
-  const n=lhNotifySettings(),L=[];
-  const p=lhSleepPromise();
-  if(n.bed&&p&&p.bed){const m=(_egMin(p.bed)-30+1440)%1440;L.push({id:'bed',time:`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`,title:'そろそろ寝る準備を',body:`ねむりの約束は ${p.bed} です`});}
-  if(n.gym&&n.gymTime)L.push({id:'gym',time:n.gymTime,title:'今日のトレーニング',body:'今日のメニューを確認しましょう'});
-  if(n.meal&&n.mealTime)L.push({id:'meal',time:n.mealTime,title:'食事の記録',body:'今日の食事を記録しておきましょう'});
-  if(typeof lhMorningNotifyList==='function')try{L.push(...lhMorningNotifyList());}catch(e){} // v2.141.0 朝の通知（1回ずつ・3日分）
-  if(typeof lhDayNotifyList==='function')try{const D=lhDayNotifyList();if(D.some(x=>x.id==='dp_bed'))for(let i=L.length-1;i>=0;i--)if(L[i].id==='bed')L.splice(i,1);L.push(...D);}catch(e){} // v2.153.0 段取り（出発・買い物・寝る）
-  return L;
-}
-// v2.146.1: 許可がないと通知は1件も予約されない。許可の状態を設定の画面に出す（未決定なら［通知を許可する］）
-function lhNotifyPermNote(){
-  const el=document.getElementById('nt-perm'),N=window.LH_NATIVE;if(!el||!N||typeof N.notifyPermission!=='function')return;
-  N.notifyPermission().then(p=>{
-    if(p==='granted'){el.textContent='通知は端末に設定しました。';return;}
-    if(p==='denied'){el.textContent='通知が許可されていないため、届きません。iPhoneの「設定」→「LifeWith」→「通知」をオンにしてください。';return;}
-    el.innerHTML='通知を届けるには、許可が必要です。<button type="button" class="vl-import-btn primary" id="nt-ask" style="margin-top:8px;width:100%">通知を許可する</button>';
-    el.querySelector('#nt-ask').onclick=()=>{try{localStorage.setItem('lh_nt_asked','1');}catch(e){}lhApplyNotify(true);setTimeout(lhNotifyPermNote,1500);};
-  });
-}
-// v2.146.1: 朝の小窓で記録した時など、通知が役に立つ場面で1回だけ許可を聞く（それまでは起動時に聞かないので、朝の通知が届いていなかった）
-function lhNotifyAskOnce(){
-  try{if(localStorage.getItem('lh_nt_asked'))return;const n=lhNotifySettings();if(n.morning===false)return;localStorage.setItem('lh_nt_asked','1');}catch(e){return;}
-  lhApplyNotify(true);
-}
-function lhApplyNotify(ask){
-  try{if(window.LH_NATIVE&&typeof window.LH_NATIVE.scheduleNotifications==='function')window.LH_NATIVE.scheduleNotifications(lhNotifyList(),!!ask);}catch(e){}
-}
-function renderNotifySettings(){
-  const el=document.getElementById('st-notify');if(!el)return;
-  const n=lhNotifySettings(),p=lhSleepPromise(),native=!!(window.LH_NATIVE&&window.LH_NATIVE.scheduleNotifications);
-  const row=(k,ic,lbl,sub,time)=>`<div class="st-row st-row-toggle"><span class="st-ic" style="background:#6366f1;">${ic}</span><div style="flex:1;min-width:0;"><div class="st-label">${lbl}</div><div style="font-size:11px;color:var(--fg3);">${sub}</div></div>${time?`<input type="time" class="nt-time" data-t="${time}" value="${esc(n[time])}">`:''}<label class="toggle"><input type="checkbox" data-nt="${k}" ${n[k]?'checked':''}><span class="toggle-slider"></span></label></div>`;
-  const mAuto=typeof lhMorningNotifyAuto==='function'?lhMorningNotifyAuto():'07:30';
-  const mRow=`<div class="st-row st-row-toggle"><span class="st-ic" style="background:#6366f1;">☀️</span><div style="flex:1;min-width:0;"><div class="st-label">朝のお知らせ</div><div style="font-size:11px;color:var(--fg3);">［今起きた］のボタンで起きた時刻を記録・今日の予定${n.morningTime?'':'（時刻はいつもの起きる時刻）'}</div></div><input type="time" class="nt-time" data-t="morningTime" data-auto="${esc(mAuto)}" value="${esc(n.morningTime||mAuto)}"><label class="toggle"><input type="checkbox" data-nt="morning" ${n.morning?'checked':''}><span class="toggle-slider"></span></label></div>`;
-  el.innerHTML=mRow+row('bed','🌙','寝る前',p?`約束（${esc(p.bed)}）の30分前`:'睡眠の画面で「ねむりの約束」を決めると届きます')+row('gym','🏋️','ジムの時間','今日のメニューのお知らせ','gymTime')+row('meal','🍽','食事の記録忘れ','記録がない日の夜に','mealTime')+`<div class="st-about-note" id="nt-perm">${native?'通知は端末に設定しました。':'通知はiPhoneアプリ版で届きます（Web版では設定だけ保存します）。'}</div>`;
-  lhNotifyPermNote(); // v2.146.1
-  const saveN=()=>{const v=lhNotifySettings();el.querySelectorAll('[data-nt]').forEach(c=>{v[c.dataset.nt]=c.checked;});el.querySelectorAll('.nt-time').forEach(i=>{if(i.value&&!(i.dataset.auto&&i.value===i.dataset.auto&&!v[i.dataset.t]))v[i.dataset.t]=i.value;});db.settings.notify=v;save(db);lhApplyNotify(true);};
-  el.querySelectorAll('[data-nt],.nt-time').forEach(i=>i.onchange=saveN);
-}
+// 通知の設定・通知の一覧は rhythm.js（v2.165.0）
 
 // ── 昨日のメニューを今日に移す ──
 function lhMissedYesterdayMenu(){
@@ -16142,8 +16281,250 @@ function lhDayRecordsText(ds){
 [予定していたメニュー] トレーニング: ${tm?tm.replace(/\n/g,' / '):'なし'}｜食事: ${Object.keys(ML).filter(k=>mp[k]).map(k=>ML[k]+':'+mp[k]).join(' / ')||'なし'}`;
 }
 
-// v2.141.0: 朝の通知は中身が日ごとに変わるので、アプリを閉じた時に作り直す
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')try{lhApplyNotify(false);}catch(e){}});
+// ── 1日の時間と通知（v2.165.0） ─────────────────────────────
+// オーナー（2026-12-21）:「全部ユーザーが設定できるように。最初の質問のときに3食・入眠・起床・トレーニングのタイミングを聞いて、その時間に通知する」
+//  ・聞いた時刻は1か所だけに置く: 起きる/寝る＝ねむりの約束（db.settings.sleepPromise）と朝の通知の時刻、食事＝db.settings.mealTimes、トレーニング＝db.settings.notify.gymTime
+//    → ホームの予定・1日の段取りも同じ時刻を使う
+//  ・必要な時だけ鳴らす: 記録した食事・トレーニングした日・メニューのない日は鳴らさない。中身が日ごとに変わるので、7日分を1回ずつ予約し、記録するたびに作り直す
+//  ・iPhone が予約できるのは64件まで: 朝7・食事21・トレーニング7・寝る7・段取り3・予定12・お試し1・休憩1 ＝ 59件
+// ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない（TDZ回避）
+var LH_NT_DAYS=7,LH_NT_EV_MAX=12;
+// [キー, 絵文字, 名前, 通知のオン・オフ, いつ鳴るか]
+var LH_RH=[['wake','☀️','起きる','morning','その時刻に'],['breakfast','🍚','朝食','bf','30分後・まだ記録がない日'],['lunch','🍱','昼食','lu','30分後・まだ記録がない日'],['gym','🏋️','トレーニング','gym','30分前・メニューがある日'],['dinner','🍽','夕食','di','30分後・まだ記録がない日'],['bed','🌙','寝る','bed','30分前']];
+var LH_NT_MEAL=[['breakfast','bf','朝食','朝ごはん、何食べた？写真だけでもOK'],['lunch','lu','昼食','お昼、何食べた？写真だけでもOK'],['dinner','di','夕食','夜ごはん、何食べた？写真だけでもOK']];
+
+function lhNotifyNative(){return !!(window.LH_NATIVE&&typeof window.LH_NATIVE.scheduleNotifications==='function');}
+function lhNotifySettings(){
+  const s=(db.settings||{}).notify||{},meal=s.meal!==false; // 前の「食事の記録忘れ」を切っていた人は、昼・夕も切ったまま
+  return Object.assign({morning:true,morningTime:'',bed:true,gym:false,gymTime:'18:00',gymSet:false,bf:false,lu:meal,di:meal,rest:true,ev:true,evMin:30,dayplan:true},s);
+}
+// 本人が決めたトレーニングの時刻（決めていなければ null）。通知を切っていても、時刻はホームと段取りで使う
+function lhGymTime(){const n=lhNotifySettings();return n.gym||n.gymSet?n.gymTime:null;}
+
+// ── 食事の時刻（分） ──
+// 本人が決めた時刻 → なければ目安（朝食＝起きて45分後／昼食＝朝食の約5時間後・11:30〜13:30／夕食＝昼食の6時間半後、ただし寝る3時間前まで）
+function _rhMealAuto(wake,bed,noBf,bf,lu){
+  const r15=x=>Math.round(x/15)*15;if(bed<720)bed+=1440;
+  if(bf==null)bf=r15(wake+45);
+  if(lu==null)lu=noBf?Math.max(690,r15(Math.max(wake+45,720))):Math.min(810,Math.max(690,r15(bf+300)));
+  return {bf,lu,di:Math.max(lu+240,Math.min(r15(lu+390),r15(bed-180)))};
+}
+// woke: 今日の起きた時刻（記録がある日だけ）。寝坊した日は、起きる前の時刻の食事を出さない
+function lhMealClock(woke){
+  const mt=(db.settings||{}).mealTimes||{},tn=lhTonight(),wake=woke!=null?woke:tn?tn.wake:420;
+  const own=k=>{const v=_tpMin(mt[k]);return v==null?null:v<240?v+1440:v;};
+  let bf=own('breakfast'),lu=own('lunch'),di=own('dinner');
+  const rare=typeof _muBreakfastRare==='function'&&_muBreakfastRare()&&!lhUsualMeals('breakfast').length;
+  let noBf=mt.noBf===true||(bf==null&&mt.noBf!==false&&(wake>=630||rare));
+  if(woke!=null&&bf!=null&&woke>bf+30)noBf=true;
+  const late=t=>t!=null&&woke!=null&&t<woke+30?Math.round((woke+45)/15)*15:t;
+  lu=late(lu);di=late(di);
+  const a=_rhMealAuto(wake,tn?tn.bed:1410,noBf,bf,lu);
+  return {noBf,bf:a.bf,lu:a.lu,di:di!=null?di:a.di};
+}
+
+// ── 通知の一覧（これから7日分） ──
+function _ntAt(ds,m){const d=new Date(ds+'T00:00:00');d.setMinutes(m);return d;}
+function _ntDone(ds){return ((db.workouts||{})[ds]||[]).length>0||(db.trainingSessions||[]).some(x=>x.date===ds);}
+function lhNotifyList(){
+  if(window._LH_IS_NEW&&!(db.userProfile||{}).setupAt)return []; // 最初の質問が終わるまでは作らない
+  const n=lhNotifySettings(),f=(db.settings||{}).features||{},now=+_msNow(),D=_hpDay(),L=[];
+  const plan=db.dayPlan&&db.dayPlan.ds===D?db.dayPlan:null,it=fn=>plan?plan.items.find(fn):null; // 今日だけは、ホームに出ている段取りの時刻に合わせる
+  const put=(id,at,title,body,extra)=>{if(+at>now)L.push(Object.assign({id,at,title,body},extra?{extra}:{}));};
+  const safe=fn=>{try{fn();}catch(e){}};
+  safe(()=>L.push(...lhMorningNotifyList()));
+  let dp=[];safe(()=>{dp=lhDayNotifyList();});
+  dp=dp.filter(x=>x.id==='dp_go'?n.gym||!n.gymSet:x.id==='dp_bed'?n.bed:true);
+  const has=id=>dp.some(x=>x.id===id);
+  for(let i=0;i<LH_NT_DAYS;i++){
+    const ds=_atAdd(D,i),t0=i===0;
+    if(f.meals!==false)safe(()=>{
+      const c=lhMealClock(t0?_tpMin(((db.sleep||{})[_atAdd(D,-1)]||{}).wakeTime):null);
+      LH_NT_MEAL.forEach(([k,on,name,body])=>{
+        if(!n[on]||(k==='breakfast'&&c.noBf)||(((db.meals||{})[ds]||{})[k]||[]).length)return;
+        const x=t0?it(y=>y.mk===k):null;if(x&&(x.done||x.skip))return;
+        let m=(x?x.t:c[on])+30;
+        if(k==='dinner'&&!((db.settings||{}).mealTimes||{}).dinner&&n.mealTime&&n.mealTime!=='20:30'&&_tpMin(n.mealTime)!=null)m=_tpMin(n.mealTime); // 前の版で自分で決めた時刻
+        put(on+i,_ntAt(ds,m),name+'の記録',body,{kind:'meal',ds,k});
+      });
+    });
+    if(f.workout!==false&&n.gym&&!(t0&&has('dp_go')))safe(()=>{
+      const menu=(db.trainingMenus||{})[ds],title=menu?lhMenuTitle(menu):'';
+      if(!title||/^(休み|休養|オフ|rest)/i.test(title)||_ntDone(ds)||lhIsRest(ds)||(typeof lhSickRec==='function'&&lhSickRec(ds))||(t0&&plan&&plan.noGym))return;
+      const x=t0?it(y=>y.k==='gym'):null;if(x&&(x.done||x.skip))return;
+      let g=x?x.t:_tpMin(n.gymTime);if(g==null)return;if(g<240)g+=1440;
+      put('gym'+i,_ntAt(ds,g-30),'トレーニングまで30分','今日は '+title,{kind:'gym',ds});
+    });
+    if(f.sleep!==false&&n.bed&&!(t0&&has('dp_bed')))safe(()=>{
+      const p=lhSleepPromise();let b=p&&_tpMin(p.bed);if(b==null)return;if(b<720)b+=1440;
+      put('bed'+i,_ntAt(ds,b-30),'そろそろ寝る準備を',`ねむりの約束は ${p.bed} です`,{kind:'bed',ds});
+    });
+  }
+  // 買い物は時刻を決めてもらったものではないので、今日もう4回鳴る日は出さない
+  const day=x=>_atAdd(D,0)===fmt(new Date(+x.at-4*3600000));
+  dp.forEach(x=>{if(x.id!=='dp_shop')L.push(Object.assign(x,{extra:{kind:'day'}}));});
+  dp.forEach(x=>{if(x.id==='dp_shop'&&L.filter(day).length<4)L.push(Object.assign(x,{extra:{kind:'day'}}));});
+  if(n.ev)safe(()=>{
+    const E=[],T=todayStr(),min=[10,30,60].includes(+n.evMin)?+n.evMin:30;
+    for(let i=0;i<LH_NT_DAYS;i++){
+      const ds=_atAdd(T,i);
+      getEventsForDate(ds).forEach(e=>{
+        if(e.allDay||!/^\d{1,2}:\d{2}$/.test(e.time||'')||e.gcal_uid)return; // ほかのカレンダーから取り込んだ予定は、そちらが知らせる
+        if(e.dateEnd&&ds!==e.date&&ds<=e.dateEnd)return; // 何日も続く予定は初日だけ
+        const at=_ntAt(ds,_tpMin(e.time)-min);if(+at>now)E.push([at,e,ds]);
+      });
+    }
+    E.sort((a,b)=>a[0]-b[0]).slice(0,LH_NT_EV_MAX).forEach(([at,e,ds],i)=>put('ev'+i,at,e.title,`${e.time}から${e.location?'・'+e.location:''}（${min===60?'1時間':min+'分'}前のお知らせ）`,{kind:'ev',ds}));
+  });
+  return L.sort((a,b)=>a.at-b.at);
+}
+function lhApplyNotify(ask){
+  if(window._lhLoadBad||window._lhWiping)return; // 記録を読めない時に、空の記録で予約を消さない
+  try{if(lhNotifyNative())window.LH_NATIVE.scheduleNotifications(lhNotifyList(),!!ask);}catch(e){}
+}
+// 記録を保存したら、少し待ってから作り直す（記録した食事の通知がすぐ消えるように。core.js の save から呼ぶ）
+function lhNotifySoon(){if(!lhNotifyNative()||window._ntTimer)return;window._ntTimer=setTimeout(()=>{window._ntTimer=null;lhApplyNotify(false);},1500);} // 続けて保存しても先送りしない
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){clearTimeout(window._ntTimer);window._ntTimer=null;lhApplyNotify(false);}});
+
+setTimeout(()=>lhApplyNotify(false),3000); // 起動した時の1回目は、ほかの部品がそろう前なので、そろってからもう一度
+
+// 休憩タイマーの終わり（アプリを見ていない時だけ出る。見ている時は今までどおり画面と音）
+function lhRestNotify(){
+  const N=window.LH_NATIVE;if(!N||typeof N.restNotify!=='function')return;
+  const r=window._rest;
+  try{N.restNotify(r&&!r.fired&&lhNotifySettings().rest?new Date(r.end):null);}catch(e){}
+}
+
+// 通知を押した時（native.js から呼ぶ）
+function lhNotifyTap(action,x){
+  if(!x)return false;
+  if(x.kind==='morning')return lhMorningAction(action,x);
+  if(!db.userProfile||!document.getElementById('onboarding').hidden)return false;
+  if(x.kind==='meal'){
+    st.mlDate=x.ds;_hhGo('meals');
+    if(!(((db.meals||{})[x.ds]||{})[x.k]||[]).length)openMlAdd(x.k);
+  }else if(x.kind==='gym'){st.woDate=x.ds;_hhGo('wo');}
+  else if(x.kind==='bed'){st.slDate=x.ds;_hhGo('sleep');}
+  else if(x.kind==='day'){switchToTab('cal');openDaySheet();}
+  else if(x.kind==='ev'){st.selDate=x.ds;switchToTab('cal');try{renderCal();}catch(e){}}
+  return true;
+}
+
+// v2.146.1: 許可がないと通知は1件も予約されない。許可の状態を設定の画面に出す（未決定なら［通知を許可する］）
+function lhNotifyPermNote(){
+  const el=document.getElementById('nt-perm'),N=window.LH_NATIVE;if(!el||!N||typeof N.notifyPermission!=='function')return;
+  N.notifyPermission().then(p=>{
+    if(p==='granted'){el.textContent='通知は端末に設定しました。1週間アプリを開かないと、通知は止まります。';return;}
+    if(p==='denied'){el.textContent='通知が許可されていないため、届きません。iPhoneの「設定」→「LifeWith」→「通知」をオンにしてください。';return;}
+    el.innerHTML='通知を届けるには、許可が必要です。<button type="button" class="vl-import-btn primary" id="nt-ask" style="margin-top:8px;width:100%">通知を許可する</button>';
+    el.querySelector('#nt-ask').onclick=()=>{try{localStorage.setItem('lh_nt_asked','1');}catch(e){}lhApplyNotify(true);setTimeout(lhNotifyPermNote,1500);};
+  });
+}
+// 通知が役に立つ場面で1回だけ許可を聞く（朝の小窓で記録した時・はじめて休憩タイマーを使った時）
+function lhNotifyAskOnce(){
+  if(!lhNotifyNative())return;
+  try{if(localStorage.getItem('lh_nt_asked'))return;localStorage.setItem('lh_nt_asked','1');}catch(e){return;}
+  lhApplyNotify(true);
+}
+
+// ── 1日の時間を決める画面（最初の質問・ホームの案内・設定で同じ部品を使う） ──
+function _rhPad(t){return /^\d{1,2}:\d{2}$/.test(t||'')?t.padStart(5,'0'):'';}
+function lhRhythmGet(place){
+  const n=lhNotifySettings(),p=lhSleepPromise(),mt=(db.settings||{}).mealTimes||{},c=lhMealClock(),on={};
+  LH_RH.forEach(([,,,k])=>{on[k]=!!n[k];});
+  if(!n.gym&&!n.gymSet&&place!==undefined)on.gym=place!=='none'; // はじめて決める人は、トレーニングの通知もオンから
+  const bed=_rhPad(p&&p.bed)||lhTypicalSleep('bedtime')||'23:30';
+  // はじめて決める人で、手がかりが何もない時は7:00（食事の目安と同じ基準）
+  const wake=_rhPad(n.morningTime)||(place!==undefined&&!lhTypicalSleep('wakeTime')&&!(p&&p.wake)?'07:00':lhMorningNotifyAuto());
+  return {t:{wake,breakfast:_msFromMin(c.bf),lunch:_msFromMin(c.lu),dinner:_msFromMin(c.di),gym:_rhPad(n.gymTime)||'18:00',bed},on,noBf:c.noBf,own:{breakfast:!!mt.breakfast,lunch:!!mt.lunch,dinner:!!mt.dinner}};
+}
+function lhRhythmRows(R){
+  return `<div class="rh-list" data-noart>${LH_RH.map(([k,ic,name,on,when])=>{
+    const off=k==='breakfast'&&R.noBf;
+    return `<div class="rh-row${off?' off':''}" data-rh="${k}"><span class="rh-ic" aria-hidden="true">${ic}</span><div class="rh-l"><b>${name}</b><small>${off?'食べない':R.on[on]?when:'通知なし'}</small>${k==='breakfast'?`<button type="button" class="rh-nobf" aria-pressed="${off}">${off?'朝も食べる':'朝は食べない'}</button>`:''}</div>
+      <input type="time" class="nt-time" data-rt="${k}" value="${esc(R.t[k]||'')}" aria-label="${name}の時刻" ${off?'disabled':''}><button type="button" class="rh-bell" data-nt="${on}" aria-pressed="${!!R.on[on]&&!off}" aria-label="${name}の通知" ${off?'disabled':''}>${R.on[on]&&!off?'🔔':'🔕'}</button></div>`;}).join('')}</div>`;
+}
+// 変えたらすぐ R に入れる。起きる・寝るを変えた時は、まだ自分で決めていない食事の時刻も合わせて動かす
+function lhRhythmBind(root,R,change){
+  const draw=()=>{root.innerHTML=lhRhythmRows(R);bind();};
+  const auto=()=>{const o=k=>R.own[k]?_tpMin(R.t[k]):null,a=_rhMealAuto(_tpMin(R.t.wake),_tpMin(R.t.bed),R.noBf,o('breakfast'),o('lunch'));[['breakfast','bf'],['lunch','lu'],['dinner','di']].forEach(([k,x])=>{if(!R.own[k])R.t[k]=_msFromMin(a[x]);});};
+  const bind=()=>{
+    root.querySelectorAll('[data-rt]').forEach(i=>i.onchange=()=>{
+      const k=i.dataset.rt;if(!i.value){i.value=R.t[k];return;}
+      const old=R.t[k];R.t[k]=i.value;if(k in R.own)R.own[k]=true;if(k!=='gym')auto();
+      draw();change?.('t',k,R.t[k],old);
+    });
+    root.querySelectorAll('[data-nt]').forEach(b=>b.onclick=()=>{const k=b.dataset.nt;R.on[k]=!R.on[k];draw();change?.('on',k,R.on[k]);});
+    root.querySelector('.rh-nobf').onclick=()=>{R.noBf=!R.noBf;auto();draw();change?.('noBf','',R.noBf);};
+  };
+  draw();
+}
+// まとめて保存（最初の質問・ホームの案内）。画面に出ていた時刻は、全部本人が確かめたものとして入れる
+function lhRhythmCommit(R){
+  const s=db.settings;
+  s.notify=Object.assign({},s.notify||{},R.on,{morningTime:R.t.wake,gymTime:R.t.gym,gymSet:true});
+  s.sleepPromise=Object.assign({},s.sleepPromise||{},{bed:R.t.bed,wake:R.t.wake});
+  s.mealTimes={breakfast:R.t.breakfast,lunch:R.t.lunch,dinner:R.t.dinner,noBf:!!R.noBf};
+  s.rhythmAt=todayStr();
+}
+// 時刻が変わったあと: 今日の段取り・ホーム・ねむりの約束を合わせる
+function lhRhythmAfter(ask){
+  try{if(db.dayPlan&&db.dayPlan.ds===_hpDay())lhDayRebuild();}catch(e){}
+  save(db);
+  try{renderSleepPromise();}catch(e){}
+  try{renderHomeHero();}catch(e){}
+  lhApplyNotify(!!ask);
+}
+// 許可を聞く（iPhoneアプリだけ）。通知が全部オフなら聞かない
+async function lhRhythmPermit(R){
+  const N=window.LH_NATIVE;if(!N||typeof N.requestNotify!=='function'||!Object.values(R.on).some(Boolean))return;
+  try{localStorage.setItem('lh_nt_asked','1');}catch(e){}
+  try{await N.requestNotify();}catch(e){}
+}
+var LH_RH_HINT='起きる・寝るの時刻は「ねむりの約束」にも入り、守れた日に ✓ が付きます。食事とトレーニングの時刻は、ホームの予定にも使います';
+function openRhythmSheet(){
+  const R=lhRhythmGet(((db.settings||{}).healthProfile||{}).place||'');
+  const el=_vlSheet('rh-sheet',`<div class="training-sheet-title">1日のだいたいの時間<button class="training-sheet-close" data-x aria-label="閉じる">✕</button></div>
+    <p class="ow-hint" data-noart>違うところだけ直してください。🔔 を押すと、通知のオン・オフを変えられます</p><div id="rh-body"></div><p class="ow-hint">${LH_RH_HINT}</p>
+    <button type="button" class="vl-import-btn primary" id="rh-ok">この時間にする</button><button type="button" class="ms-later" id="rh-no">今はいい</button>`);
+  lhRhythmBind(el.querySelector('#rh-body'),R);
+  el.querySelector('[data-x]').onclick=()=>el.remove();
+  el.querySelector('#rh-no').onclick=()=>{db.settings.rhythmNo=true;save(db);el.remove();try{renderHomeHero();}catch(e){}showToast('設定の「通知」から、いつでも決められます');};
+  el.querySelector('#rh-ok').onclick=async e=>{e.target.disabled=true;lhRhythmCommit(R);save(db);await lhRhythmPermit(R);lhRhythmAfter(false);el.remove();if(document.getElementById('st-notify'))renderNotifySettings();showToast('1日の時間を決めました');};
+}
+// すでに使っている人への案内（ホームに1回だけ。決めるか「今はいい」で消える）。通知が届くiPhoneアプリだけ
+function lhRhythmAskHtml(){
+  const s=db.settings||{};if(!lhNotifyNative()||s.rhythmAt||s.rhythmNo||!db.userProfile)return '';
+  return '<button type="button" class="rh-ask" data-rh-open><span aria-hidden="true">🔔</span><span><b>通知の時間を決める</b><small>食事・トレーニング・寝る時間をお知らせします</small></span><em>›</em></button>';
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-rh-open]'))openRhythmSheet();});
+
+// ── 設定の「通知」 ──
+function renderNotifySettings(){
+  const el=document.getElementById('st-notify');if(!el)return;
+  const n=lhNotifySettings(),native=lhNotifyNative(),R=lhRhythmGet();
+  const row=(k,ic,lbl,sub,extra)=>`<div class="st-row st-row-toggle"><span class="st-ic" style="background:#6366f1;">${ic}</span><div style="flex:1;min-width:0;"><div class="st-label">${lbl}</div><div style="font-size:11px;color:var(--fg3);">${sub}</div></div>${extra||''}<label class="toggle"><input type="checkbox" data-nx="${k}" ${n[k]?'checked':''}><span class="toggle-slider"></span></label></div>`;
+  el.innerHTML=`<div id="nt-rh"></div>${!lhSleepPromise()?'<div class="st-about-note">寝る前の通知は、寝る時刻を選ぶと届きます（「ねむりの約束」に入ります）。</div>':''}`
+    +row('rest','⏱','休憩の終わり','アプリを閉じていても、次のセットの時間を知らせます')
+    +row('ev','📅','予定の前','LifeWithに入れた、時刻のある予定',`<select class="nt-time" id="nt-evmin" aria-label="何分前に知らせるか">${[[10,'10分前'],[30,'30分前'],[60,'1時間前']].map(([v,l])=>`<option value="${v}" ${+n.evMin===v?'selected':''}>${l}</option>`).join('')}</select>`)
+    +(typeof lhIsPro==='function'&&lhIsPro()?row('dayplan','🗺','1日の段取り','出発の5分前・買い物・段取りの寝る時刻'):'')
+    +`<div class="st-about-note" id="nt-perm">${native?'通知は端末に設定しました。':'通知はiPhoneアプリ版で届きます（Web版では設定だけ保存します）。'}</div>`;
+  lhNotifyPermNote();
+  const set=o=>{db.settings.notify=Object.assign({},db.settings.notify||{},o);};
+  lhRhythmBind(el.querySelector('#nt-rh'),R,(type,k,v,old)=>{
+    const s=db.settings,p=lhSleepPromise();
+    if(type==='on')set(k==='gym'?{gym:v,gymSet:true}:{[k]:v});
+    else if(type==='noBf')s.mealTimes=Object.assign({},s.mealTimes||{},{noBf:v});
+    else if(k==='wake'){set({morningTime:v});if(p&&(!p.wake||_rhPad(p.wake)===old))s.sleepPromise=Object.assign({},p,{wake:v});} // 約束の起きる時刻と同じだった人だけ、約束も一緒に動かす
+    else if(k==='bed')s.sleepPromise=Object.assign({},p||{wake:R.t.wake},{bed:v});
+    else if(k==='gym')set({gymTime:v,gymSet:true});
+    else s.mealTimes=Object.assign({},s.mealTimes||{},{[k]:v});
+    lhRhythmAfter(true);
+    if(type==='t'&&k==='bed'&&!p)renderNotifySettings();
+  });
+  el.querySelectorAll('[data-nx]').forEach(c=>c.onchange=()=>{set({[c.dataset.nx]:c.checked});save(db);lhApplyNotify(true);if(c.dataset.nx==='rest')lhRestNotify();});
+  el.querySelector('#nt-evmin').onchange=e=>{set({evMin:+e.target.value});save(db);lhApplyNotify(true);};
+}
 // ── 聞かれる前に提案する（v2.130.0） ─────────────────────────────
 // オーナー: 「ユーザーが何か気になって開いたら、聞く前にこちらからそれについて提案する状態が理想」
 // 1) 食事・睡眠・トレーニング・体重の画面を開いたら、いちばん上に「その画面のひとこと」を出す（記録から計算。AI は使わない＝無料ですぐ出る）
@@ -16726,23 +17107,46 @@ function lhNativePlugin(name){
     N.manage=function(){const u=N.managementURL||'https://apps.apple.com/account/subscriptions';window.open(u,'_blank');};
   }
 
-  // ── ローカル通知（寝る前・ジム・食事。毎日決まった時刻） ──
+  // ── ローカル通知（中身は rhythm.js の lhNotifyList。1回ずつ・7日分） ──
   const LN=P.LocalNotifications;
-  const NT_IDS={bed:101,gym:102,meal:103,m0:111,m1:112,m2:113,dp_go:121,dp_shop:122,dp_bed:123}; // v2.153.0: 1日の段取り（1日3回まで）
+  // 番号は 101〜199 をこの一覧で使う。101〜103 は前の版の「毎日くり返す」通知（作り直す時に消える）。201 は休憩タイマー
+  const NT_ONE={dp_go:121,dp_shop:122,dp_bed:123},NT_BASE={m:111,bed:131,gym:141,bf:151,lu:161,di:171,ev:181};
+  const ntId=id=>{if(NT_ONE[id])return NT_ONE[id];const m=/^([a-z]+)(\d+)$/.exec(id||'');return m&&NT_BASE[m[1]]?NT_BASE[m[1]]+ +m[2]:0;};
+  const REST_ID=201;
   if(LN){
-    // ask=true のときだけ許可を聞く（起動時は聞かない。設定を変えた・約束を決めた ときに聞く）
-    N.scheduleNotifications=async function(list,ask){
-      try{
-        const pend=await LN.getPending();
-        const mine=((pend&&pend.notifications)||[]).filter(n=>Object.values(NT_IDS).includes(+n.id));
-        if(mine.length)await LN.cancel({notifications:mine.map(n=>({id:+n.id}))});
-        if(!list||!list.length)return;
-        const perm=ask?await LN.requestPermissions():await LN.checkPermissions();
-        if(perm&&perm.display&&perm.display!=='granted')return;
-        await LN.schedule({notifications:list.filter(n=>NT_IDS[n.id]&&(n.at instanceof Date||/^\d{1,2}:\d{2}$/.test(n.time))).map(n=>{
-          if(n.at instanceof Date)return{id:NT_IDS[n.id],title:n.title,body:n.body,actionTypeId:n.actionTypeId,extra:n.extra,schedule:{at:n.at,allowWhileIdle:true}}; // v2.141.0 朝の通知（1回ずつ）
-          const[h,m]=n.time.split(':').map(Number);return{id:NT_IDS[n.id],title:n.title,body:n.body,schedule:{on:{hour:h,minute:m},allowWhileIdle:true}};})});
-      }catch(e){}
+    // 続けて呼ばれても、消すと入れるが混ざらないように1つずつ行う
+    let ntChain=Promise.resolve(),ntSig=null,restChain=Promise.resolve();
+    const granted=p=>!!p&&p.display==='granted';
+    // ask=true のときだけ許可を聞く（起動時は聞かない。時刻を決めた・設定を変えた ときに聞く）
+    N.scheduleNotifications=function(list,ask){
+      const run=async()=>{
+        try{
+          const L=(list||[]).filter(n=>ntId(n.id)&&n.at instanceof Date&&!isNaN(n.at));
+          const sig=JSON.stringify(L.map(n=>[n.id,+n.at,n.title,n.body]));
+          if(!ask&&sig===ntSig)return;
+          const ok=granted(ask?await LN.requestPermissions():await LN.checkPermissions());
+          const mine=(((await LN.getPending())||{}).notifications||[]).filter(n=>+n.id>100&&+n.id<200);
+          if(mine.length)await LN.cancel({notifications:mine.map(n=>({id:+n.id}))});
+          ntSig=null;if(!ok)return;
+          const now=+_msNow(),todo=L.filter(n=>+n.at>now+1000); // 過ぎた時刻を渡すと、その場で出てしまう
+          // sound を渡さないと無音になる（v2.164.0 まで無音だった）。'default' は iPhone のいつもの通知音
+          if(todo.length)await LN.schedule({notifications:todo.map(n=>({id:ntId(n.id),title:n.title,body:n.body,actionTypeId:n.actionTypeId,extra:n.extra,sound:'default',schedule:{at:n.at,allowWhileIdle:true}}))});
+          ntSig=sig;
+        }catch(e){ntSig=null;}
+      };
+      return ntChain=ntChain.then(run);
+    };
+    N.requestNotify=async function(){try{return granted(await LN.requestPermissions());}catch(e){return false;}};
+    // 休憩の終わり。at=null で取り消し。アプリを見ている間は出さない（画面と音で知らせるため foreground:false）
+    N.restNotify=function(at){
+      const run=async()=>{
+        try{
+          await LN.cancel({notifications:[{id:REST_ID}]}).catch(()=>{});
+          if(!(at instanceof Date)||+at<Date.now()+500||!granted(await LN.checkPermissions()))return;
+          await LN.schedule({notifications:[{id:REST_ID,title:'休憩終了',body:'次のセットへいきましょう',sound:'default',foreground:false,extra:{kind:'rest'},schedule:{at,allowWhileIdle:true}}]});
+        }catch(e){}
+      };
+      return restChain=restChain.then(run);
     };
     // v2.146.1: 通知の許可の状態（'granted' | 'denied' | 'prompt' …）。設定の画面に出す
     N.notifyPermission=async function(){try{const p=await LN.checkPermissions();return (p&&p.display)||'';}catch(e){return '';}};
@@ -16752,12 +17156,12 @@ function lhNativePlugin(name){
         const perm=await LN.checkPermissions();if(!perm||perm.display!=='granted')return false;
         await LN.cancel({notifications:[{id}]}).catch(()=>{});
         if(!(at instanceof Date)||at<=new Date())return false;
-        await LN.schedule({notifications:[{id,title,body,schedule:{at,allowWhileIdle:true}}]});return true;
+        await LN.schedule({notifications:[{id,title,body,sound:'default',schedule:{at,allowWhileIdle:true}}]});return true;
       }catch(e){return false;}
     };
     // v2.141.0: 朝の通知のボタン（［今起きた］［ほかの時刻］）。押すとアプリが開いて記録する
     try{LN.registerActionTypes({types:[{id:'lw_morning',actions:[{id:'woke_now',title:'今起きた',foreground:true}]}]});}catch(e){}
-    try{LN.addListener('localNotificationActionPerformed',a=>{try{const x=a&&a.notification&&a.notification.extra;if(x&&x.kind==='morning'&&typeof lhMorningAction==='function')setTimeout(()=>lhMorningAction(a.actionId,x),300);}catch(e){}});}catch(e){}
+    try{LN.addListener('localNotificationActionPerformed',a=>{try{const x=a&&a.notification&&a.notification.extra;if(x&&x.kind)setTimeout(()=>{try{lhNotifyTap(a.actionId,x);}catch(e){}},300);}catch(e){}});}catch(e){}
     try{if(typeof lhApplyNotify==='function')lhApplyNotify();if(typeof renderNotifySettings==='function')renderNotifySettings();}catch(e){}
   }
 
@@ -17858,7 +18262,7 @@ function lhMorningShouldAsk(){
   const night=_egDs(-1);const s=(db.sleep||{})[night]||{};
   return !s.wakeTime;
 }
-function _msBusy(){return [...document.querySelectorAll('.training-sheet,.aic-ov,.overlay,.onb-ov,#lu-overlay')].some(e=>!e.hidden&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden');}
+function _msBusy(){return !!document.querySelector("#lw-panel[open]")||st.tab!=="cal"|| [...document.querySelectorAll('.training-sheet,.aic-ov,.overlay,.onb-ov,#lu-overlay')].some(e=>!e.hidden&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden');}
 function lhMorningAsk(force){
   if(!force&&(!lhMorningShouldAsk()||_msBusy()))return false;
   const now=_msNow(),night=_egDs(-1),nowT=_msHM(now);
@@ -18016,7 +18420,7 @@ function lhUsualAsk(force){
     ${lhRoughHtml(k)}
     <div class="mu-sub"><button type="button" class="mu-link" data-a="other">ほかのもの</button><button type="button" class="mu-link" data-a="none">食べてない</button></div>`;
   document.body.appendChild(el);
-  const close=()=>el.remove();
+  const close=()=>{el.remove();queueMicrotask(()=>window.lwDaily?.refresh());};
   el.querySelectorAll('.mu-chip').forEach(b=>b.onclick=()=>{close();lhUsualRecord(k,L[+b.dataset.i]);});
   el.querySelectorAll('.mu-size').forEach(b=>b.onclick=()=>{close();lhRoughRecord(todayStr(),k,b.dataset.s);});
   el.querySelector('.mu-x').onclick=()=>{_muMark(k);_muSkipSet(k,true);close();};
@@ -18024,7 +18428,7 @@ function lhUsualAsk(force){
   el.querySelector('[data-a="other"]').onclick=()=>{_muMark(k);close();try{if(typeof _hhGo==='function')_hhGo('meals');}catch(e){}};
   return true;
 }
-function _muTry(n){if(lhUsualAsk())return;if(n>0&&(lhUsualShouldAsk()||(typeof lhMorningShouldAsk==='function'&&lhMorningShouldAsk()&&lhUsualMealType())))setTimeout(()=>_muTry(n-1),2500);}
+function _muTry(){window.lwDaily?.refresh();}
 setTimeout(()=>_muTry(24),3000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>_muTry(4),1500);});
 // 食事の画面: まだ何もない食事に「量だけ 少なめ・ふつう・多め」（v2.138.0）
@@ -18149,7 +18553,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 // ── 朝の通知（v2.141.0・やることリスト B4/B5） ─────────────────────────────
 // いつも起きる時刻に「おはようございます」を通知する。通知のボタン［今起きた］で、起きた時刻＝今を選んだ朝の小窓を開き、
 // 寝た時刻も一緒に聞く（v2.141.2）。本文には今日の予定と寝る時刻をのせる。
-// 通知の中身は前もって決めておく必要があるので、アプリを開いた時・閉じた時に、これから3日分を作り直す。
+// 通知の中身は前もって決めておく必要があるので、アプリを開いた時・記録した時・閉じた時に、これから7日分を作り直す（v2.165.0 で3日→7日）。
 // 実際の「今日の判断」（睡眠や疲れを見た判断）はアプリを開くと出る。
 // ※ビルドで1つのscriptに連結されるため、トップレベルに const/let を置かない
 
@@ -18172,12 +18576,12 @@ function lhMorningNotifyBody(ds){
   const head=L.length?'今日 '+L.join('・')+'。':'';
   return head+'起きた時刻と寝た時刻を記録しましょう';
 }
-// これから3日分の朝の通知 [{id:'m0',at,title,body,actionTypeId,extra}]
+// これから7日分の朝の通知 [{id:'m0',at,title,body,actionTypeId,extra}]
 function lhMorningNotifyList(){
   const n=typeof lhNotifySettings==='function'?lhNotifySettings():{};
   if(n.morning===false)return [];
   const now=_msNow(),t=lhMorningNotifyTime(),[h,m]=t.split(':').map(Number),L=[];
-  for(let i=0;i<3;i++){
+  for(let i=0;i<LH_NT_DAYS;i++){
     const ds=_mnDs(todayStr(),i),night=_mnDs(ds,-1);
     if(((db.sleep||{})[night]||{}).wakeTime)continue; // もう記録した朝は出さない
     if(i===0&&localStorage.getItem(LH_MS_ASKED)===todayStr())continue; // 今朝はもう小窓で聞いた（「あとで」を含む）
@@ -18999,8 +19403,8 @@ function lhDayBuild(opt){
   let shopAt=null;
   if(train||done){
     const travel=atHome?0:cfg.travel!=null?cfg.travel:15;if(!atHome&&cfg.travel==null)guess.push('ジムまでの時間');
-    const fixed=!!(n.gym&&typeof _tpMin==='function'&&_tpMin(n.gymTime)!=null);
-    let g=fixed?_tpMin(n.gymTime):_dpWinT(cfg.win);if(!fixed&&!cfg.win)guess.push('ジムに行く時間帯');
+    const own=_tpMin(lhGymTime()),fixed=own!=null; // v2.165.0 通知を切っていても、決めた時刻を使う
+    let g=fixed?own:_dpWinT(cfg.win);if(!fixed&&!cfg.win)guess.push('ジムに行く時間帯');
     if(g<wake+60)g=wake+60;
     L.filter(x=>x.k==='meal').forEach(x=>{if(g>=x.t-15&&g<x.t+60)g=x.t+75;}); // 食事の直後（60分以内）は避ける
     const sd=shop.length&&!atHome?30:0; // 帰り道の買い物
@@ -19122,7 +19526,7 @@ function openDaySheet(){
 function lhDayNotifyList(){
   const n=typeof lhNotifySettings==='function'?lhNotifySettings():{};
   if(n.dayplan===false||typeof lhIsPro!=='function'||!lhIsPro()||!db.dayPlan)return [];
-  const p=db.dayPlan,base=new Date(p.ds+'T00:00:00'),now=Date.now(),L=[];
+  const p=db.dayPlan,base=new Date(p.ds+'T00:00:00'),now=+_msNow(),L=[];
   const at=m=>new Date(base.getTime()+m*60000);
   const go=p.items.find(x=>x.k==='go'&&!x.done&&!x.skip),sh=p.items.find(x=>x.k==='shop'&&!x.done&&!x.skip),bd=p.items.find(x=>x.k==='bed');
   if(go)L.push({id:'dp_go',at:at(go.t-5),title:'そろそろ出発',body:`${_dpHM(go.t)}に出るとジムに${_dpHM(go.t+go.dur)}に着きます`});
@@ -19507,6 +19911,90 @@ function _polDraw(ov){
   };
 }
 function renderPolicyRow(){const v=document.getElementById('me-policy-val');if(!v)return;const c=lhPolState().custom||{};v.textContent=Object.keys(c).length?`決めた方針 ${Object.keys(c).length}つ`:'';}
+// v2.164.0 ホーム01。日付・プロフィールごとの一時的な表示状態のみ保持。
+window.lwBalance=(()=>{
+  const root=document.getElementById('balance-home');
+  let state={},touch;
+  document.getElementById('nav-home').addEventListener('click',()=>{state.tab='today';},true);
+  const tile=(k,label,icon)=>'<button type="button" data-btab="'+k+'" aria-pressed="'+(state.tab===k)+'">'+lhArtTag(icon)+'<span>'+label+'</span></button>';
+  function render({f,tp,m,items,gym,train,focus,min,today,night}){
+    const ds=_hpDay(),now=+_msNow(),pid=window._LH_PID;
+    if(state.day!==ds||state.pid!==pid||state.profile!==db.userProfile)
+      state={day:ds,pid,profile:db.userProfile,tab:'today',quiet:{}};
+    const tabs=[['today','今日','ic_analysis'],['gym','筋肉','ic_workout'],['meal','食事','ic_meal'],['sleep','睡眠','scene_sleep_s'],['weight','健康','ic_health']]
+      .filter(([k])=>k==='meal'?!!m:k==='sleep'?f.sleep!==false:k==='weight'?f.health!==false:true);
+    if(!tabs.some(t=>t[0]===state.tab))state.tab='today';
+    const el=id=>document.getElementById(id);
+    const detail=id=>{const node=el(id);if(node)node.scrollIntoView({block:'start',behavior:'smooth'});};
+    const tn=lhTonight(),last=_lhSleepMin(db.sleep?.[_pmDate(-1,today)]),weight=+db.health?.[today]?.weight;
+    const noGym=tp.mode==='rest'||lhIsRest()||gym?.skip||(db.dayPlan?.ds===ds&&db.dayPlan.noGym);
+    const done=tp.mode==='done'||gym?.done||db.trainingSessions?.some(x=>x.date===today);
+    const workout={id:'gym',name:'トレーニング',t:gym?.t??m?.gym,art:'push',icon:'ic_workout',
+      head:done?'今日もおつかれさま！':noGym?'今日は休養日だね':train?'今日のメニューを見よう':'今日の調子を確認しよう',
+      note:done?'運動の記録を確認できます':noGym?'これまでの記録を振り返ろう':tp.head||'今日のトレーニング',
+      cta:done||noGym?'運動の記録を見る':'メニューを確認',go:()=>done||noGym?lwDaily.route('wo'):detail('hh-today')};
+    const health={id:'weight',name:'健康',art:'morning',icon:'ic_weight',head:weight>0?'体重を記録したね':'今朝の体重は？',
+      note:weight>0?weight+' kg':'今日の体重を記録しよう',cta:weight>0?'健康の記録を見る':'体重を入力',go:()=>lwDaily.route(weight>0?'health':'weight')};
+    const bed=tn?(tn.bed<720?tn.bed+1440:tn.bed):null;
+    const sleep={id:'sleep',name:'睡眠',t:bed,art:'sleep',icon:'scene_sleep_s',head:tn?'そろそろ寝る準備をしよう':'明日は何時に起きる？',
+      note:tn?'起床予定 '+_tpHM(tn.wake)+' ・ '+_atDur(tn.min):'起床時刻から就寝の目安を決めよう',
+      cta:'ねむりの約束を確認',go:()=>{st.slDate=ds;_hhGo('sleep');detail('sl-promise');}};
+    if(!night&&tn)sleep.head='今夜の就寝予定を見よう';
+    const meals=(m?.R||[]).filter(x=>!x.done&&!x.missed&&!db.meals?.[ds]?.[x.k]?.length).map(x=>{
+      const it=items.find(y=>y.mk===x.k);
+      if(it?.done||it?.skip)return null;
+      return {id:x.k,name:x.n,t:it?.t??x.t,art:'meal',icon:'ic_meal',
+        head:((it?.t??x.t)>m.cur+60)?x.n+'の予定を確認しよう':x.n+'は何を食べた？',
+        note:x.tk?'目安 '+x.tk.toLocaleString()+' kcal ・ たんぱく質 '+x.tp+' g':x.menu||'食べたものを記録しよう',
+        cta:x.n+'を記録',go:()=>{st.mlDate=ds;_hhGo('meals');if(!db.meals?.[ds]?.[x.k]?.length)openMlAdd(x.k);}};
+    }).filter(Boolean);
+    const current=min<240?min+1440:min;
+    const list=night?[]:[...meals];
+    if(!night&&train&&!done&&!noGym&&workout.t!=null&&workout.t+60>=current)list.push(workout);
+    if(f.sleep!==false&&bed!=null)list.push(sleep);
+    list.sort((a,b)=>a.t-b.t);
+    const available=x=>x&&!(state.quiet[x.id]>now);
+    const backup={id:'day',name:'今日',art:'celebrate',head:'今日の記録を振り返ろう',note:'入力済みの記録はあとから直せます',cta:'今日の記録を見る',go:()=>lwDaily.route('recent')};
+    const preferred={weight:health,w:done||noGym?null:workout,m:meals[0],s:sleep}[focus];
+    const currentTask=available(preferred)?preferred:(!night&&list.find(available))||backup;
+    const subject={today:currentTask,gym:workout,meal:meals[0]||{id:'meals',name:'食事',art:'meal',head:'今日の食事を振り返ろう',note:'食事や間食の追加もできます',cta:'食事の記録を見る',go:()=>{st.mlDate=ds;_hhGo('meals');}},weight:health,sleep}[state.tab];
+    const meter=(action,label,value,pct,color)=>'<button type="button" data-meter="'+action+'"><small>'+label+'</small><b>'+esc(value)+'</b><i><span style="width:'+Math.max(0,Math.min(100,pct||0))+'%;background:'+color+'"></span></i></button>';
+    const info=[
+      m?meter('meal','食事',m.total.kcal.toLocaleString()+' kcal',m.tg?.kcal?100*m.total.kcal/m.tg.kcal:0,'#ff9841'):'',
+      meter('gym','運動',done?'記録済み':noGym?'休養日':workout.t!=null?_tpHM(workout.t):'確認',done?100:0,'#5146e8'),
+      f.sleep!==false?meter('sleep','昨夜の睡眠',last>0?_atDur(last):'未記録',last>0&&tn?.need?100*last/tn.need:0,'#32aa90'):''
+    ].join('');
+    const sc=subject,canDelay=state.tab==='today'&&sc!==backup;
+    const rows=list.slice(0,3).map((x,i)=>'<button type="button" data-up="'+i+'"><time>'+_tpHM(x.t)+'</time>'+lhArtTag(x.icon)+'<span>'+esc(x.name)+'</span><em>'+(state.quiet[x.id]>now?'あとで':x===currentTask?'今ここ':'予定')+' ›</em></button>').join('');
+    root.innerHTML=`<div class="bh-tabs" role="group" aria-label="ホームの項目">${tabs.map(t=>tile(...t)).join('')}</div>
+      <section class="bh-card bh-${sc.art}"><div class="bh-copy"><small>${sc.t!=null?_tpHM(sc.t)+'　':''}${esc(sc.name)}</small><h2>${esc(sc.head)}</h2><p>${esc(sc.note||'')}</p></div>${lhArtTag('scene_'+sc.art,'bh-art')}
+      <button type="button" id="bh-main">${esc(sc.cta)}　›</button>
+      <div class="bh-actions"><button type="button" id="bh-ask">相棒に相談</button><button type="button" id="bh-next">${canDelay?'あとで':state.tab==='today'?'記録を追加':'今日に戻る'}</button></div></section>
+      <div class="bh-meters">${info}</div>
+      <section class="bh-plan"><div><b>これからの予定</b><button type="button" id="bh-all">${f.dayplan===false?'今日の記録':'すべて見る'} ›</button></div>${rows||'<small>このあとの予定はありません</small>'}</section>${lhRhythmAskHtml()}`;
+    root.hidden=false;
+    const pick=k=>{state.tab=k;renderHomeHero();el('tab-cal').scrollTop=0;};
+    root.querySelectorAll('[data-btab]').forEach(b=>b.onclick=()=>pick(b.dataset.btab));
+    root.querySelectorAll('[data-meter]').forEach(b=>b.onclick=()=>pick(b.dataset.meter));
+    root.querySelectorAll('[data-up]').forEach(b=>b.onclick=list[+b.dataset.up].go);
+    el('bh-main').onclick=sc.go;
+    el('bh-ask').onclick=()=>{
+      const input=el('ai-input');
+      if(input.value.trim()){switchToTab('ai');return;}
+      lhAskRan(sc.name+'について、今日の記録をもとに次にできることを教えて。');
+    };
+    el('bh-next').onclick=()=>{
+      if(canDelay){state.quiet[sc.id]=now+1800000;pick('today');showToast('この提案は30分間お休みします');}
+      else if(state.tab==='today')lwDaily.route('add');else pick('today');
+    };
+    el('bh-all').onclick=()=>{if(f.dayplan!==false)openDaySheet();else lwDaily.route('recent');};
+    const bar=root.querySelector('.bh-tabs');
+    bar.ontouchstart=e=>{touch=e.touches.length===1?e.touches[0]:null;};
+    bar.ontouchend=e=>{if(!touch)return;const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;touch=null;
+      if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.6){const x=tabs[tabs.findIndex(t=>t[0]===state.tab)+(dx<0?1:-1)];if(x){if(e.cancelable)e.preventDefault();pick(x[0]);}}};
+  }
+  return {render};
+})();
 // ── ホームの主役「今日のおすすめ」（v2.148.0・2026-12-11） ──
 // オーナー:「今日の筋トレメニュー、食事メニューやタイミング、睡眠時間のおすすめなどの情報は大きく表示したい。これがこのアプリの最大の特徴」
 //  ・3枚の大きなカード: トレーニング（種目・回数・前回の重さまで）／食事（次の1食を大きく・3食の時刻と量）／睡眠（布団に入る時刻 → 起きる時刻）
@@ -19532,10 +20020,8 @@ function lhMealSchedule(){
   const now=_msNow(),ds=_hpDay(),cur=now.getHours()*60+now.getMinutes()+(now.getHours()<4?1440:0),r15=x=>Math.round(x/15)*15;
   const tn=lhTonight(),w0=_tpMin(((db.sleep||{})[_atAdd(ds,-1)]||{}).wakeTime),wake=w0!=null?w0:tn?tn.wake:420;
   let bed=tn?tn.bed:1410;if(bed<720)bed+=1440;
-  const noBf=wake>=630||(typeof _muBreakfastRare==='function'&&_muBreakfastRare()&&!lhUsualMeals('breakfast').length);
-  const bf=r15(wake+45),lu=noBf?Math.max(690,r15(Math.max(wake+45,720))):Math.min(810,Math.max(690,r15(bf+300)));
-  const di=Math.max(lu+240,Math.min(r15(lu+390),r15(bed-180)));
-  const n=typeof lhNotifySettings==='function'?lhNotifySettings():{},gym=n.gym?_tpMin(n.gymTime):null;
+  const {noBf,bf,lu,di}=lhMealClock(w0); // v2.165.0 本人が決めた時刻を優先（rhythm.js）
+  const gym=_tpMin(lhGymTime());
   const tg=typeof _pmTarget==='function'?_pmTarget():null,plan=(db.mealPlans||{})[ds]||{},dm=(db.meals||{})[ds]||{},pid=_pmProtId();
   // v2.149.0: 朝を食べない人は2食に寄せすぎず、間食に分ける（夕食だけで2,200kcalのような出し方をしない）
   const base=noBf?{lunch:.38,dinner:.42}:{breakfast:.25,lunch:.35,dinner:.4};let snack=null;
@@ -19619,12 +20105,13 @@ function lhHomeTrainCard(tp,bodySvg,trainSub){
     <div class="hh-td-btns"><button type="button" class="hh-td-go" id="hh-train">${tp.mode==='done'?'＋ 続けて記録する':tp.mode==='rest'?'それでもトレーニングする':sug?'▶ このメニューで始める':'▶ トレーニング開始'}</button>${ask&&noM?'<button type="button" class="hh-td-more" id="hp-askwo">AIに組んでもらう</button>':''}${tp.mode==='done'||tp.sick?'':lhIsRest()?'<button type="button" class="hh-td-more" id="hp-rest">休みを取り消す</button>':'<button type="button" class="hh-td-more" id="hp-rest">今日は休み</button>'}<button type="button" class="hh-td-more" id="hh-more">詳しく ›</button></div>
   </section>`;
 }
-function lhHomeMealCard(tp){
-  const m=lhMealSchedule(),n=m.next,tg=m.tg,pct=(a,b)=>Math.min(100,Math.round(a/b*100)),us=n&&n.k!=='snack'?lhUsualMeals(n.k)[0]:null,note=lhMealTrainNote(m,tp),any=m.L.some(x=>x.menu);
+function lhHomeMealCard(tp,m=lhMealSchedule(),highlight=false){
+  const n=m.next,tg=m.tg,pct=(a,b)=>Math.min(100,Math.round(a/b*100)),us=n&&n.k!=='snack'?lhUsualMeals(n.k)[0]:null,note=lhMealTrainNote(m,tp),any=m.L.some(x=>x.menu);
   const late=n&&m.cur>n.t+20;
   return `<section class="hp-card hh-meal" id="hp-meal">
     <div class="hp-lbl">今日の食事とタイミング</div>
     ${n?`<div class="hp-big"><span class="hp-time">${late?'今から':_tpHM(n.t)}</span>${n.n}</div>${n.menu?`<div class="hp-menu">${esc(n.menu)}</div>`:us?`<div class="hp-menu">いつもの：${esc(us.label)}</div>`:''}${n.tk?`<div class="hp-sub">目安 <b>${n.tk.toLocaleString()}kcal</b>・たんぱく質 <b>${n.tp}g</b></div>`:''}`:`<div class="hp-big">${m.L.every(x=>x.done)?'今日の食事は記録済み':'食事はここまで'}</div><div class="hp-sub">${m.cur>=1260?'寝る前の3時間は、食べるなら軽めに':'足りない分は間食で'}</div>`}
+    ${highlight&&n?`<button class="hh-td-go hp-record" type="button" data-ml="${n.k}">${n.n}を記録する</button>`:''}
     <ul class="hp-meals">${m.R.map(x=>`<li class="${x.done?'ok':x===n?'next':''}"><button type="button" data-ml="${x.k}"><span class="hp-mt">${_tpHM(x.t)}</span><b>${x.n}</b><span class="hp-mm">${x.done?'':esc(x.menu)||''}</span><span class="hp-mv">${x.done?`✓ ${x.kcal?x.kcal.toLocaleString()+'kcal':'記録済み'}`:x.missed?'未記録':x.tk?`${x.tk.toLocaleString()}kcal<small>たんぱく質 ${x.tp}g</small>`:'記録する'}</span></button></li>`).join('')}</ul>
     ${tg?`<div class="hp-bars"><div><span>カロリー</span><i><em style="width:${pct(m.total.kcal,tg.kcal)}%"></em></i><b>${m.total.kcal.toLocaleString()}<small>/${tg.kcal.toLocaleString()}kcal</small></b></div><div><span>たんぱく質</span><i><em style="width:${pct(m.total.p,tg.protein)}%"></em></i><b>${m.total.p}<small>/${tg.protein}g</small></b></div></div>`:''}
     ${note?`<p class="hp-note">${esc(note)}</p>`:''}
@@ -19643,13 +20130,46 @@ function lhHomeSleepCard(sh){
   }
   return `<section class="hp-card hh-sleep" id="hp-sleep"><div class="hp-lbl">今夜の睡眠</div>${body}<div class="hp-btns"><button type="button" class="hh-td-more" data-go="sleep">${s?`${last} ›`:'決める ›'}</button></div></section>`;
 }
-// 並び: 夜9時〜朝4時は睡眠が先。トレーニングが済んだ・休む日は食事が先
+// 記録や段取りを変更せず、いま使うカードを選ぶ。時刻は端末のローカル分。
+var hpWeightLater=null;
+function hpPriority(min,weight,meal,gym,canTrain,nightSleep){
+  if(min<240||min>=1260)return nightSleep?'s':'';
+  if(canTrain&&gym!=null&&min>=gym-30&&min<gym+60)return 'w';
+  if(min<600&&weight)return 'weight';
+  if(meal&&min>=meal.t-60&&min<=meal.t+150)return 'm';
+  if(canTrain&&gym==null&&min>=1020&&min<1200)return 'w';
+  return '';
+}
 function lhHomeCards(f,tp,o){
-  const h=_msNow().getHours(),night=h>=21||h<4,safe=fn=>{try{return fn();}catch(e){console.error('home card',e);return '';}},C={w:safe(()=>lhHomeTrainCard(tp,o.body,o.trainSub)),m:f.meals!==false?safe(()=>lhHomeMealCard(tp)):'',s:f.sleep!==false?safe(()=>lhHomeSleepCard(o.sh)):''};
-  const dp=typeof lhDayCardHtml==='function'&&f.dayplan!==false&&!night?safe(()=>lhDayCardHtml()):''; // v2.153.0: 次にやること（1日の段取り）を先頭に
-  return dp+(night?['s','w','m']:tp.mode==='done'||tp.mode==='rest'?['m','s','w']:['w','m','s']).map(k=>C[k]).join('');
+  const now=_msNow(),min=now.getHours()*60+now.getMinutes(),night=min>=1260||min<240;
+  const safe=fn=>{try{return fn();}catch(e){console.error('home card',e);return '';}};
+  const m=f.meals!==false?safe(lhMealSchedule):null;
+  const C={w:safe(()=>lhHomeTrainCard(tp,o.body,o.trainSub)),m:'',s:f.sleep!==false?safe(()=>lhHomeSleepCard(o.sh)):''};
+  const dp=typeof lhDayCardHtml==='function'&&f.dayplan!==false&&!night?safe(()=>lhDayCardHtml()):'';
+  const items=dp&&db.dayPlan?.ds===_hpDay()?db.dayPlan.items:[];
+  const gym=items.find(x=>x.k==='gym'),n=m?.next;
+  const meal=n&&!(db.meals?.[m.ds]?.[n.k]?.length)&&!items.some(x=>x.mk===n.k&&(x.skip||x.done))?n:null;
+  const train=!['done','rest'].includes(tp.mode)&&!gym?.skip&&!gym?.done&&!(db.dayPlan?.ds===todayStr()&&db.dayPlan.noGym)&&!_hpCareful()&&!lhIsRest();
+  const today=todayStr(),weight=(!db.settings.healthProfile?.homeFirst?.length||db.settings.healthProfile.homeFirst.includes('weight'))&&f.health!==false&&!(+db.health?.[today]?.weight>0)&&!(hpWeightLater?.day===today&&hpWeightLater.profile===db.userProfile);
+  const focus=hpPriority(min,weight,meal,gym?.t??m?.gym,train,!!C.s);
+  document.getElementById('balance-home').hidden=true;
+  safe(()=>window.lwBalance?.render({f,tp,m,items,gym,train,focus,min,today,night}));
+  if(m)C.m=safe(()=>lhHomeMealCard(tp,m,focus==='m'));
+  const order=night?['s','w','m']:tp.mode==='done'||tp.mode==='rest'?['m','s','w']:['w','m','s'];
+  let top='';
+  if(focus==='weight'){
+    top='<section class="hp-card hp-morning"><div class="hp-lbl">おはようございます</div><div class="hp-big">今朝の体重は？</div><div class="hp-btns"><button type="button" class="hh-td-go" id="hp-weigh">体重を入力する</button><button type="button" class="hh-td-more" id="hp-later">あとで</button></div></section>';
+  }else if(C[focus]){
+    top=C[focus];C[focus]='';
+  }
+  return top+dp+order.map(k=>C[k]).join('');
 }
 function lhHomeCardsBind(el){
+  el.querySelector('#hp-later')?.addEventListener('click',()=>{hpWeightLater={day:todayStr(),profile:db.userProfile};renderHomeHero();});
+  el.querySelector('#hp-weigh')?.addEventListener('click',()=>{
+    healthDs=todayStr();_hhGo('health');
+    document.getElementById('hlt-weight')?.focus();
+  });
   el.querySelector('#hp-askwo')?.addEventListener('click',()=>lhAskRan('今日の判断に合わせて今日のトレーニングメニューを組んで。今日のメニューに入れて'));
   el.querySelector('#hp-rest')?.addEventListener('click',()=>{if(lhIsRest())lhSetRest(false);else lhRestTap();});
   el.querySelector('#hp-askml')?.addEventListener('click',()=>lhAskRan('今日のこれからの食事メニューを考えて、決まったら食事メニューに保存して'+(lhFridgeList().length?'。冷蔵庫の食材を優先して':'')));
@@ -19677,6 +20197,172 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setInterval(()=>{if(document.visibilityState==='visible'&&document.getElementById('tab-cal')?.classList.contains('on'))try{renderHomeHero();}catch(e){}},10*60000);
 window._hpReady=true;
 try{renderHomeHero();}catch(e){console.error('home',e);}
+// v2.162.0 生活の記録。既存の編集画面に渡し、集計は端末内のみ。
+function lwFocusOptions(){
+  return [['wo','筋トレ'],['meals','食事'],['weight','体重'],['sleep','睡眠'],['health','健康'],['ai','AI相談']];
+}
+function lwFocusChips(h){
+  return lwFocusOptions().map(([k,t])=>_chip((h.homeFirst||[]).includes(k),`data-priority="${k}"`,t)).join('');
+}
+function lwFocusBind(el,h,after){
+  el.querySelectorAll('[data-priority]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.priority,a=h.homeFirst||[];
+    h.homeFirst=a.includes(k)?a.filter(x=>x!==k):[...a,k];
+    b.classList.toggle('active',h.homeFirst.includes(k));after?.();
+  });
+}
+window.lwDaily=(()=>{
+  const $=id=>document.getElementById(id);
+  const dialog=document.createElement('dialog');dialog.className='lw-panel';dialog.id='lw-panel';dialog.setAttribute('aria-labelledby','lw-heading');document.body.append(dialog);
+  const button=(k,t,sub='')=>`<button type="button" data-lw="${esc(k)}"><span>${esc(t)}</span>${sub?`<small>${esc(sub)}</small>`:''}</button>`;
+  function sheet(title,html){
+    dialog.innerHTML=`<div class="lw-head"><h2 id="lw-heading">${esc(title)}</h2><button type="button" data-lw="close" aria-label="閉じる">×</button></div>${html}`;
+    if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
+  }
+  const meals=[['breakfast','朝食'],['lunch','昼食'],['dinner','夕食'],['snack','間食']];
+  const cats=[['meals','食事'],['wo','運動'],['weight','体重'],['sleep','睡眠'],['water','水分'],['health','その他の健康記録']];
+  const dateAgo=i=>_atAdd(todayStr(),-i);
+  const pref=()=>db.settings.healthProfile?.homeFirst||[];
+  const sorted=list=>[...list].sort(([a],[b])=>Number(pref().includes(b))-Number(pref().includes(a)));
+  const rows=list=>list.map(x=>button(...x)).join('');
+  const prompts=[['食事','今日の食事記録を見て、次の食事の候補を教えて'],['運動','今日は30分でできるトレーニングを考えて'],['振り返り','今日の記録をまとめて教えて'],['睡眠','最近の睡眠記録から、生活リズムを振り返りたい'],['修正','直したい記録があります。日付と内容を確認してから変更して']];
+  function ask(i){
+    const input=$('ai-input');if(input.value.trim()&&!confirm('入力中の文章を質問例に置き換えますか？'))return;
+    if($('ai-modal').hidden)switchToTab('ai');
+    input.value=prompts[i][1];input.dispatchEvent(new Event('input'));input.focus();
+  }
+  function stats(offset){
+    const days=Array.from({length:7},(_,i)=>dateAgo(i+offset));
+    const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+    const weights=days.map(d=>+db.health?.[d]?.weight).filter(v=>v>0);
+    const sleep=days.map(d=>_lhSleepMin(db.sleep?.[_atAdd(d,-1)])).filter(v=>v>0);
+    return [days.filter(d=>db.workouts?.[d]?.length||db.trainingSessions?.some(x=>x.date===d)).length,
+      days.reduce((s,d)=>s+meals.filter(([k])=>db.meals?.[d]?.[k]?.length).length,0),avg(sleep),avg(weights),sleep.length,weights.length];
+  }
+  function week(){
+    const a=stats(0),b=stats(7),units=['日','食','分','kg'];
+    const fmtVal=(v,i)=>v==null?'記録なし':(i===3?v.toFixed(1):Math.round(v))+units[i];
+    const table=['運動','食事・間食','平均睡眠','平均体重'].map((label,i)=>{
+      const diff=a[i]==null||b[i]==null?null:+(a[i]-b[i]).toFixed(i===3?1:0);
+      return `<div class="lw-metric"><span>${label}</span><b>${fmtVal(a[i],i)}</b><small>${diff==null?'比較なし':(diff>0?'+':'')+diff+units[i]}</small></div>`;
+    }).join('');
+    sheet('7日間の振り返り',`<p>${dateAgo(6)} 〜 ${todayStr()}<br>右端はその前の7日間との差です。</p>${table}<p>睡眠は起床日で${a[4]}日分、体重は${a[5]}日分の平均。食事は記録した食事枠の数です。</p><b>${a[0]+a[1]+a[4]+a[5]?'次の一歩':'まずはひとつ記録してみましょう'}</b>${a[1]===0?button('add-meals','食事を記録する'):a[4]<3?button('sleep','昨夜の睡眠を振り返る'):button('plan','次の運動予定を立てる')}`);
+  }
+  function timeline(){
+    const d=todayStr(),h=db.health?.[d]||{},m=db.meals?.[d]||{},s=db.sleep?.[dateAgo(1)],dur=_lhSleepMin(s);
+    const data=[['sleep','昨夜の睡眠',dur?_atDur(dur):'未記録'],['weight','体重',+h.weight>0?h.weight+' kg':'未記録']];
+    for(const [k,t] of meals){
+      const items=m[k]||[];data.push(['view-'+k,t,items.length?items.map(x=>x.name||'記録済み').join('・'):'未記録']);
+    }
+    const w=db.workouts?.[d]||[],gym=db.dayPlan?.ds===d&&db.dayPlan.items?.find(x=>x.k==='gym'&&!x.skip&&!x.done);
+    data.push(['wo','運動',w.length?w.length+'種目':db.trainingSessions?.some(x=>x.date===d)?'実施済み':gym?_tpHM(gym.t)+' 予定':'未記録'],['water','水分',+h.water>0?h.water+' ml':'未記録']);
+    return data;
+  }
+  function guide(){
+    const done=[!!+db.health?.[todayStr()]?.weight,meals.some(([k])=>db.meals?.[todayStr()]?.[k]?.length),db.settings.lwAiTried===true];
+    if(done.every(Boolean)&&!db.settings.lwFinished){db.settings.lwFinished=true;save(db);}
+    const steps=[['weight','体重を入力する'],['add-meals','食事を1つ記録する'],['ask2','今日の記録をAIに聞く']];
+    sheet('はじめてガイド',`<p>今日の記録で体験できます。AIの質問は送信前に編集できます。</p>${steps.map(([k,t],i)=>button(k,t,done[i]?'✓ 完了':(i+1)+'/3')).join('')}${button('skip','ガイドを閉じる','検索から再開できます')}`);
+  }
+  const searchList=[...cats,['recent','今日の記録 履歴'],['week','7日間の振り返り 週報'],['prefs','ホームの表示・目的を変更'],['guide','はじめてガイド'],['graph','分析 グラフ 体重の推移'],['gym','ジムと器具'],['plan','週間プランナー 予定'],['sync','ヘルスケア連携'],['profile','プロフィール 設定'],['ai','AIに相談'],['voice','音声で記録'],['questions','質問一覧'],['album','食事のアルバム']];
+  function search(){
+    sheet('機能を探す','<input type="search" id="lw-query" aria-label="機能を検索" placeholder="体重、ジム、睡眠など"><div id="lw-results"></div>');
+    const q=$('lw-query'),norm=s=>s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+    q.oninput=()=>{$('lw-results').innerHTML=rows(searchList.filter(([,t])=>norm(t).includes(norm(q.value.trim()))))||'<p>該当する機能がありません</p>';};q.oninput();q.focus();
+  }
+  function questions(){
+    const list=[],q=lhUsualShouldAsk();
+    if(q&&db.settings.features?.meals!==false)list.push(['usual',LH_MU_WIN[q.k][2]+'を記録しますか？']);
+    if(db.userProfile?.setupAt&&!db.settings.nutAsked&&!localStorage.getItem('lh_nut_asked')&&db.settings.features?.meals!==false)list.push(['nut','食事で気にする栄養素は？']);
+    return list;
+  }
+  function home(el){
+    const first=el.firstElementChild;if(!first)return;
+    const keys=pref(),qs=questions(),data=timeline(),a=stats(0);
+    const weekStart=dateAgo((_msNow().getDay()+6)%7);
+    const fresh=db.settings.lwWeek!==weekStart;
+    const guideOpen=db.settings.tutorial&&!db.settings.lwFinished&&!db.settings.lwSkip&&!db.settings.tutorial.closed;
+    const section=document.createElement('section');section.className='lw-today';
+    const name={wo:'#hh-today',sleep:'#hp-sleep',meals:'#hp-meal'};
+
+    if(first.id==='dp-card'&&keys.length){
+      const selected=keys.map(k=>el.querySelector(name[k]||'.lw-none')).find(Boolean);
+      if(selected&&!(selected.id==='hh-today'&&['rest','done'].includes(lhTodayPlan().mode)))el.prepend(selected);
+    }
+    const priority=sorted(data.map(([k,t,v])=>[k,t,v])).filter(([k])=>keys.includes(k)||(k==='water'&&keys.includes('health'))||k.startsWith('view-')&&keys.includes('meals'));
+    const summary=(priority.length?priority:data.filter(x=>x[2]!=='未記録')).slice(0,2);
+    section.innerHTML=`<div class="lw-title"><b>今日の記録</b>${button('recent','すべて見る ›')}</div>${summary.length?rows(summary):button('add','最初の記録を追加する')}<div class="lw-tools">${keys.includes('ai')?button('ai','AIに相談'):''}${qs.length?button('questions','質問 '+qs.length+'件'):''}${guideOpen?button('guide','はじめてガイド'):''}${button('prefs','表示を選ぶ')}</div>${button('week',fresh?'7日間の振り返りを見る':'7日間の振り返り','運動 '+a[0]+'日 ・ 食事 '+a[1]+'食')}`;
+    el.firstElementChild.after(section);
+  }
+  function route(k){
+    if(dialog.open)dialog.close();
+    if(k.startsWith('ask'))return ask(+k.slice(3));
+    if(k.startsWith('view-')||k.startsWith('log-')){
+      const key=k.split('-')[1];st.mlDate=todayStr();_hhGo('meals');
+      if(k.startsWith('log-')||!db.meals?.[st.mlDate]?.[key]?.length)openMlAdd(key);
+      else document.querySelector('#other-meals [data-k="'+key+'"]')?.scrollIntoView({block:'center'});return;
+    }
+    switch(k){
+      case 'event':return openEvModalAndSetup();
+      case 'add':return sheet('何を記録する？','<div class="lw-grid">'+rows(sorted(cats).map(([id,t])=>['add-'+id,t]))+'</div>'+button('voice','話してまとめて記録')+(db.settings.features?.calendar===false?'':button('event','予定を追加')));
+      case 'add-meals':return sheet('食事を追加',rows(meals.map(([id,t])=>['log-'+id,t])));
+      case 'add-wo':return sheet('運動を記録',button('wo','種目やセットを入力')+button('start','トレーニングを開始'));
+      case 'start':return startTraining();
+      case 'recent':return sheet('今日の記録',rows(timeline())+button('add','＋ 記録を追加')+button('history','日付を選んで過去を見る'));
+      case 'history':return sheet('過去の記録','<input type="date" id="lw-date" aria-label="記録日" value="'+todayStr()+'">'+rows(cats.map(([id,t])=>['past-'+id,t])));
+      case 'week':db.settings.lwWeek=dateAgo((_msNow().getDay()+6)%7);save(db);renderHomeHero();return week();
+      case 'questions':return sheet('LifeWithからの質問',(rows(questions())||'<p>今は質問がありません。</p>')+button('close','あとで'));
+      case 'usual':if(!lhUsualAsk(true))showToast('今は対象の食事がありません');return;
+      case 'nut':return lhNutAsk(true);
+      case 'guide':return guide();
+      case 'skip':db.settings.lwSkip=true;save(db);return renderHomeHero();
+      case 'prefs':{
+        const draft={homeFirst:[...pref()]};
+        sheet('ホームで優先するもの','<p>複数選べます。時間に合う予定があるときは、そちらを優先します。すべて外すと標準に戻ります。</p><div class="ob-chips">'+lwFocusChips(draft)+'</div><button id="lw-apply">変更を保存</button>');
+        lwFocusBind(dialog,draft);
+        $('lw-apply').onclick=()=>{(db.settings.healthProfile??={}).homeFirst=draft.homeFirst;
+          if(!save(db))return showToast('保存できませんでした');dialog.close();renderHomeHero();showToast('ホームの表示を更新しました');};return;
+      }
+      case 'search':return search();
+      case 'profile':return switchToTab('me');
+      case 'ai':return switchToTab('ai');
+      case 'voice':return lhVoiceLog();
+      case 'plan':return openTrainingSchedule();
+      case 'gym':return openGymSheet();
+      case 'sync':return openHealthSync();
+      case 'album':return openMealAlbum();
+      case 'close':return;
+    }
+    const past=k.startsWith('past-'),ds=past?$('lw-date').value:todayStr();
+    if(!ds)return showToast('日付を選んでください');
+    const id=k.replace(/^(past|add)-/,'');
+    if(id==='meals'){st.mlDate=ds;return _hhGo('meals');}
+    if(id==='wo'){st.woDate=ds;return _hhGo('wo');}
+    if(id==='sleep'){st.slDate=past||k==='add-sleep'?ds:dateAgo(1);return _hhGo('sleep');}
+    if(['weight','health','water','graph'].includes(id)){
+      healthDs=ds;healthChartOpen=id==='graph';_hhGo('health');
+      if(id==='graph')$('hlt-charts').scrollIntoView();else $('hlt-'+id)?.focus();
+    }
+  }
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-lw]');if(b)route(b.dataset.lw);});
+  dialog.onclick=e=>{if(e.target===dialog&&e.clientY<dialog.getBoundingClientRect().top)dialog.close();};
+  function examples(){
+    $('lw-prompts').hidden=!!$('ai-input').value.trim();
+    const list=[0,1,2,3,4],h=_msNow().getHours(),first=h>=21?3:h>=16&&h<19?1:0;
+    $('lw-prompts').innerHTML=[first,...list.filter(i=>i!==first)].map(i=>button('ask'+i,prompts[i][0]+'：'+prompts[i][1])).join('');
+  }
+  function refresh(){
+    if(st.tab==='cal'&&document.visibilityState==='visible'&&!dialog.open)renderHomeHero();
+  }
+  const cal=document.querySelector('.cal-toolbar');
+  if(cal&&window.IntersectionObserver)new IntersectionObserver(entries=>{
+    $('fab-float').classList.toggle('lw-calendar',entries[0].isIntersecting);
+  }).observe(cal);
+  $('ai-input').addEventListener('input',()=>{$('lw-prompts').hidden=!!$('ai-input').value.trim();});
+  return {home,examples,refresh,route};
+})();
+lwDaily.examples();
+renderHomeHero();
 </script>
 <div id="lu-overlay" hidden style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;"></div>
 <div id="share-pv-modal" class="share-pv-modal" hidden>
